@@ -31,6 +31,12 @@ import HifzTrainerPage from "@/pages/HifzTrainerPage";
 import CompareTafsirPage from "@/pages/CompareTafsirPage";
 import ProphetStoriesPage from "@/pages/ProphetStoriesPage";
 import DeepStatsPage from "@/pages/DeepStatsPage";
+import HifzPlanPage from "@/pages/HifzPlanPage";
+import HifzChallengePage from "@/pages/HifzChallengePage";
+import RuqyahPage from "@/pages/RuqyahPage";
+import TajweedLessonsPage from "@/pages/TajweedLessonsPage";
+import HijriCalendarPage from "@/pages/HijriCalendarPage";
+import KidsModePage from "@/pages/KidsModePage";
 import NotFound from "@/pages/not-found";
 import BottomNav from "@/components/BottomNav";
 import { refreshLocationIfStale, ensurePrayerRemindersScheduled } from "@/data/prayer-times";
@@ -178,6 +184,13 @@ function AppRoutes() {
           </Route>
           <Route path="/prophets" component={() => <ProphetStoriesPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
           <Route path="/deep-stats" component={() => <DeepStatsPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          {/* [1.0.120] المميزات الست الجديدة */}
+          <Route path="/hifz-plan" component={() => <HifzPlanPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          <Route path="/hifz-challenge" component={() => <HifzChallengePage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          <Route path="/ruqyah" component={() => <RuqyahPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          <Route path="/tajweed-lessons" component={() => <TajweedLessonsPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          <Route path="/hijri-calendar" component={() => <HijriCalendarPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          <Route path="/kids" component={() => <KidsModePage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
           <Route component={NotFound} />
         </Switch>
       </div>

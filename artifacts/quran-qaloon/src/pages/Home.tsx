@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { Search, BookOpen, Moon, Sun, Info, SearchIcon, RotateCcw, CheckCircle2, Heart, Clock, BarChart3, Compass, Sparkles, Quote, Brain, ChartLine, Copy, Share2, Eye, Languages, ScrollText, Hash, HandHeart } from "lucide-react";
+import { Search, BookOpen, Moon, Sun, Info, SearchIcon, RotateCcw, CheckCircle2, Heart, Clock, BarChart3, Compass, Sparkles, Quote, Brain, ChartLine, Copy, Share2, Eye, Languages, ScrollText, Hash, HandHeart, CalendarCheck, Trophy, ShieldCheck, GraduationCap, CalendarDays, Baby } from "lucide-react";
 import { SURAHS, RECITERS, buildAudioUrl } from "@/data/surahs";
 import { getAyah, displayAyahText } from "@/data/quran-text";
 import { getVerseOfDay } from "@/data/verse-of-day";
@@ -517,6 +517,61 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
                 <span className="font-arabic text-[15px] font-bold text-foreground">إحصائيات القرآن العميقة</span>
               </div>
               <div className="text-xs text-muted-foreground">أكثر الكلمات تكرارًا والكلمات النادرة وإحصاء كل سورة</div>
+            </div>
+          </Link>
+          {/* [1.0.120] المميزات الست الجديدة */}
+          <Link href="/hifz-plan">
+            <div className="rounded-3xl border border-emerald-500/25 bg-emerald-500/[0.08] dark:bg-emerald-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-sm"><CalendarCheck className="w-5 h-5" /></span>
+                <span className="font-arabic text-[15px] font-bold text-foreground">خطة حفظ القرآن</span>
+              </div>
+              <div className="text-xs text-muted-foreground">احفظ القرآن كاملًا بخطة سنة أو سنتين أو ثلاث — هدف يومي ومراجعة</div>
+            </div>
+          </Link>
+          <Link href="/hifz-challenge">
+            <div className="rounded-3xl border border-amber-500/25 bg-amber-500/[0.08] dark:bg-amber-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-sm"><Trophy className="w-5 h-5" /></span>
+                <span className="font-arabic text-[15px] font-bold text-foreground">تحدي الحفظ</span>
+              </div>
+              <div className="text-xs text-muted-foreground">أكمل الآية ورتّب الآيات واختر الآية التالية — مستويات ونقاط</div>
+            </div>
+          </Link>
+          <Link href="/ruqyah">
+            <div className="rounded-3xl border border-teal-500/25 bg-teal-500/[0.08] dark:bg-teal-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 shadow-sm"><ShieldCheck className="w-5 h-5" /></span>
+                <span className="font-arabic text-[15px] font-bold text-foreground">الرقية الشرعية</span>
+              </div>
+              <div className="text-xs text-muted-foreground">آيات الرقية وأدعيتها — قراءة واستماع للسور كاملة</div>
+            </div>
+          </Link>
+          <Link href="/tajweed-lessons">
+            <div className="rounded-3xl border border-sky-500/25 bg-sky-500/[0.08] dark:bg-sky-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 shadow-sm"><GraduationCap className="w-5 h-5" /></span>
+                <span className="font-arabic text-[15px] font-bold text-foreground">دروس التجويد</span>
+              </div>
+              <div className="text-xs text-muted-foreground">١٨ درسًا خطوة بخطوة بأمثلة حقيقية من الآيات</div>
+            </div>
+          </Link>
+          <Link href="/hijri-calendar">
+            <div className="rounded-3xl border border-violet-500/25 bg-violet-500/[0.08] dark:bg-violet-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0 shadow-sm"><CalendarDays className="w-5 h-5" /></span>
+                <span className="font-arabic text-[15px] font-bold text-foreground">التقويم الهجري</span>
+              </div>
+              <div className="text-xs text-muted-foreground">تقويم شهري هجري والمناسبات الإسلامية والعد التنازلي لرمضان</div>
+            </div>
+          </Link>
+          <Link href="/kids">
+            <div className="rounded-3xl border border-rose-500/25 bg-rose-500/[0.08] dark:bg-rose-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 shadow-sm"><Baby className="w-5 h-5" /></span>
+                <span className="font-arabic text-[15px] font-bold text-foreground">وضع الأطفال</span>
+              </div>
+              <div className="text-xs text-muted-foreground">سور جزء عمّ بنص كبير ولعبة حفظ باللمس ونجوم</div>
             </div>
           </Link>
         </div>
