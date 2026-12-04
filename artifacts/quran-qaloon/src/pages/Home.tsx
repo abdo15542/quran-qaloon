@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { Search, BookOpen, Moon, Sun, Info, SearchIcon, RotateCcw, CheckCircle2, Heart, Clock, BarChart3, Compass, Sparkles, Quote, Brain, ChartLine, Copy, Share2, Eye, Languages, ScrollText, Hash, HandHeart, CalendarCheck, Trophy, ShieldCheck, GraduationCap, CalendarDays, Baby } from "lucide-react";
+import { Search, BookOpen, Moon, Sun, Info, SearchIcon, RotateCcw, CheckCircle2, Heart, Clock, BarChart3, Compass, Sparkles, Quote, Brain, ChartLine, Copy, Share2, Eye, Languages, ScrollText, Hash, HandHeart, CalendarCheck, Trophy, ShieldCheck, GraduationCap, CalendarDays, Baby, Users, PenLine, Mic } from "lucide-react";
 import { SURAHS, RECITERS, buildAudioUrl } from "@/data/surahs";
 import { getAyah, displayAyahText } from "@/data/quran-text";
 import { getVerseOfDay } from "@/data/verse-of-day";
@@ -572,6 +572,52 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
                 <span className="font-arabic text-[15px] font-bold text-foreground">وضع الأطفال</span>
               </div>
               <div className="text-xs text-muted-foreground">سور جزء عمّ بنص كبير ولعبة حفظ باللمس ونجوم</div>
+            </div>
+          </Link>
+          {/* [1.0.121] المميزات الست الجديدة */}
+          <Link href="/reciter-compare">
+            <div className="rounded-3xl border border-indigo-500/25 bg-indigo-500/[0.08] dark:bg-indigo-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 shadow-sm"><Users className="w-5 h-5" /></span>
+                <span className="font-arabic text-[15px] font-bold text-foreground">اسمع الآية بسبعة قرّاء</span>
+              </div>
+              <div className="text-xs text-muted-foreground">نفس الآية بصوت كل القراء السبعة — ضغطة لكل قارئ</div>
+            </div>
+          </Link>
+          <Link href="/writing-test">
+            <div className="rounded-3xl border border-orange-500/25 bg-orange-500/[0.08] dark:bg-orange-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0 shadow-sm"><PenLine className="w-5 h-5" /></span>
+                <span className="font-arabic text-[15px] font-bold text-foreground">اختبار الكتابة من الحفظ</span>
+              </div>
+              <div className="text-xs text-muted-foreground">اكتب الآية من حفظك والتصحيح كلمة بكلمة</div>
+            </div>
+          </Link>
+          <Link href="/fadael">
+            <div className="rounded-3xl border border-yellow-500/25 bg-yellow-500/[0.08] dark:bg-yellow-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-yellow-600 dark:text-yellow-400 flex items-center justify-center shrink-0 shadow-sm"><Sparkles className="w-5 h-5" /></span>
+                <span className="font-arabic text-[15px] font-bold text-foreground">فضائل السور</span>
+              </div>
+              <div className="text-xs text-muted-foreground">فضل كل سورة ثبت بالأحاديث الصحيحة مع ذكر المصدر</div>
+            </div>
+          </Link>
+          <Link href="/makharij">
+            <div className="rounded-3xl border border-cyan-500/25 bg-cyan-500/[0.08] dark:bg-cyan-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0 shadow-sm"><Mic className="w-5 h-5" /></span>
+                <span className="font-arabic text-[15px] font-bold text-foreground">مخارج الحروف</span>
+              </div>
+              <div className="text-xs text-muted-foreground">دليل تفاعلي لمخارج الحروف السبعة عشر بأمثلة من الآيات</div>
+            </div>
+          </Link>
+          <Link href="/monthly-prayer">
+            <div className="rounded-3xl border border-slate-500/25 bg-slate-500/[0.08] dark:bg-slate-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-400 flex items-center justify-center shrink-0 shadow-sm"><Clock className="w-5 h-5" /></span>
+                <span className="font-arabic text-[15px] font-bold text-foreground">جدول مواقيت الشهر</span>
+              </div>
+              <div className="text-xs text-muted-foreground">مواقيت الشهر كاملاً وتذكير بقراءة الكهف يوم الجمعة</div>
             </div>
           </Link>
         </div>

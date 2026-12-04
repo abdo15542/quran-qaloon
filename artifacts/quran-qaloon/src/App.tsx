@@ -37,6 +37,11 @@ import RuqyahPage from "@/pages/RuqyahPage";
 import TajweedLessonsPage from "@/pages/TajweedLessonsPage";
 import HijriCalendarPage from "@/pages/HijriCalendarPage";
 import KidsModePage from "@/pages/KidsModePage";
+import ReciterComparePage from "@/pages/ReciterComparePage";
+import WritingTestPage from "@/pages/WritingTestPage";
+import FadaelPage from "@/pages/FadaelPage";
+import MakharijPage from "@/pages/MakharijPage";
+import MonthlyPrayerPage from "@/pages/MonthlyPrayerPage";
 import NotFound from "@/pages/not-found";
 import BottomNav from "@/components/BottomNav";
 import { refreshLocationIfStale, ensurePrayerRemindersScheduled } from "@/data/prayer-times";
@@ -191,6 +196,12 @@ function AppRoutes() {
           <Route path="/tajweed-lessons" component={() => <TajweedLessonsPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
           <Route path="/hijri-calendar" component={() => <HijriCalendarPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
           <Route path="/kids" component={() => <KidsModePage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          {/* [1.0.121] المميزات الست الجديدة */}
+          <Route path="/reciter-compare" component={() => <ReciterComparePage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          <Route path="/writing-test" component={() => <WritingTestPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          <Route path="/fadael" component={() => <FadaelPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          <Route path="/makharij" component={() => <MakharijPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          <Route path="/monthly-prayer" component={() => <MonthlyPrayerPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
           <Route component={NotFound} />
         </Switch>
       </div>

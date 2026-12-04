@@ -8,6 +8,7 @@ import { getTranslation } from "@/data/translation-en";
 import { getPageOfAyah } from "@/data/mushaf-pages";
 import { getJamahiriyaPageOfAyah } from "@/data/jamahiriya";
 import { useAyahAudio } from "@/hooks/useAyahAudio";
+import { AYAH_TIMINGS } from "@/data/ayah-timings-qaloon";
 import AudioPlayer from "@/components/AudioPlayer";
 import TajweedChecker from "@/components/TajweedChecker";
 import TajweedText, { TAJWEED_LEGEND } from "@/components/TajweedText";
@@ -172,6 +173,21 @@ export default function SurahPlayer({
     return isNaN(n) ? null : n;
   }, [search]);
   const [highlightedAyah, setHighlightedAyah] = useState<number | null>(null);
+  // [1.0.121] Live follow (التتبع الحي أثناء التلاوة): the ayah
+  // currently sounding in whole-surah playback. Kept separate from
+  // highlightedAyah (search-target highlight, amber + ring) and
+  // selectedAyah (tapped ayah, primary tint) so the three never
+  // overwrite each other. Null = nothing sounding / no timing.
+  const [liveAyah, setLiveAyah] = useState<number | null>(null);
+  const liveAyahRef = useRef<number | null>(null);
+  // Timestamp of the last whole-surah progress tick (useAudio ticks
+  // every 5 s while playing + one final tick on pause). A long silence
+  // means the player is paused/stalled, and the highlight is cleared.
+  const lastSurahProgressAtRef = useRef(0);
+  const updateLiveAyah = useCallback((n: number | null) => {
+    liveAyahRef.current = n;
+    setLiveAyah(n);
+  }, []);
   // الآية المعروض تفسيرها (null = لا يوجد تفسير مفتوح).
   const [tafsirAyah, setTafsirAyah] = useState<number | null>(null);
   // [1.0.74] Word sheet for a tapped word (root / meanings).
@@ -246,6 +262,13 @@ export default function SurahPlayer({
   // resolves): handleAyahTap and the continuous-play callback need it
   // without a circular useCallback dependency.
   const playAyahForRef = useRef<(ayahNumber: number) => void>(() => {});
+  // [1.0.121] True while tap-ayah audio owns the speaker (set
+  // synchronously in playAyahFor — the hook's `playing` state only
+  // lands after its seek gate, which is too late to ignore the
+  // whole-surah player's final pause tick). While true, progress
+  // ticks must not light an ayah. Cleared when tap-ayah playback
+  // ends/stops/errors (see the effect below, by the target-ayah one).
+  const tapAyahActiveRef = useRef(false);
   // Index into surahPages (below) — the Madani page currently shown.
   const [pageIdx, setPageIdx] = useState(0);
   // [1.0.116] Per-surah 604-page Madani view (default — the user's
@@ -443,6 +466,10 @@ export default function SurahPlayer({
     (ayahNumber: number) => {
       const url = effectiveAudioUrl ?? networkAudioUrl;
       if (!url) return;
+      // [1.0.121] Tap-ayah takes the speaker and pauses the
+      // whole-surah player, so the live follow goes out immediately.
+      tapAyahActiveRef.current = true;
+      updateLiveAyah(null);
       setPauseSignal((s) => s + 1);
       ayahAudio.playAyah({
         url,
@@ -460,13 +487,16 @@ export default function SurahPlayer({
         },
       });
     },
-    [effectiveAudioUrl, networkAudioUrl, selectedReciterId, surahNumber, ayahRepeat, ayahContinuous, surah, ayahAudio, goToAyahPage]
+    [effectiveAudioUrl, networkAudioUrl, selectedReciterId, surahNumber, ayahRepeat, ayahContinuous, surah, ayahAudio, goToAyahPage, updateLiveAyah]
   );
   playAyahForRef.current = playAyahFor;
 
   // Reciter change: the tap-ayah audio belongs to the old recording.
   const handleReciterChange = (reciterId: string) => {
     ayahAudio.stop();
+    // [1.0.121] New recording, new timing table: drop the live follow.
+    tapAyahActiveRef.current = false;
+    updateLiveAyah(null);
     setSelectedReciterId(reciterId);
     localStorage.setItem("quran_reciter", reciterId);
   };
@@ -493,6 +523,10 @@ export default function SurahPlayer({
     setRevealedAyahs(new Set());
     setPageIdx(0);
     ayahAudio.stop();
+    // [1.0.121] Leaving the surah ends the live follow.
+    tapAyahActiveRef.current = false;
+    updateLiveAyah(null);
+    lastSurahProgressAtRef.current = 0;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [surahNumber]);
 
@@ -538,13 +572,15 @@ export default function SurahPlayer({
   // after the switch shows the normal banner with retry (the guard above
   // stops any loop).
   const handlePlayerError = useCallback(() => {
+    // [1.0.121] The whole-surah audio is dead — nothing is sounding.
+    updateLiveAyah(null);
     if (!isOffline || !networkAudioUrl) return;
     const key = `${surahNumber}-${currentReciter?.id ?? ""}`;
     if (audioFallbackTriedRef.current === key) return;
     audioFallbackTriedRef.current = key;
     setEffectiveAudioUrl(networkAudioUrl);
     setIsOffline(false);
-  }, [isOffline, networkAudioUrl, surahNumber, currentReciter?.id]);
+  }, [isOffline, networkAudioUrl, surahNumber, currentReciter?.id, updateLiveAyah]);
 
   // Downloading the currently open surah must switch the player to
   // the offline blob without leaving the page: isCached() is a
@@ -574,19 +610,57 @@ export default function SurahPlayer({
     };
   }, [surahNumber, currentReciter?.id, networkAudioUrl, getCachedBlobUrl, isCached(surahNumber, currentReciter?.id ?? "")]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // [1.0.121] Which ayah is sounding at `time` in the active
+  // reciter+surah timing table (AYAH_TIMINGS[reciter][surah], index =
+  // ayah - 1). Returns null when there is no table for this
+  // reciter+surah (the excluded files fall back to approximate
+  // playback — no highlight, never a crash) or when the playhead sits
+  // in a gap between windows (silence / pause between ayahs).
+  const findLiveAyah = useCallback(
+    (time: number): number | null => {
+      if (!isFinite(time) || time < 0) return null;
+      const windows = AYAH_TIMINGS[selectedReciterId]?.[surahNumber];
+      if (!windows) return null;
+      for (let i = 0; i < windows.length; i++) {
+        const w = windows[i];
+        if (w && time >= w[0] && time < w[1]) return i + 1;
+      }
+      return null;
+    },
+    [selectedReciterId, surahNumber]
+  );
+
   const handleProgress = useCallback(
     (currentTime: number, duration: number) => {
       saveProgress(surahNumber, currentTime, duration, currentReciter?.id);
+      // [1.0.121] Live follow, driven by the whole-surah player's
+      // progress ticks (useAudio: every 5 s while playing, plus one
+      // final tick on pause — SurahPlayer has no play/pause callback,
+      // so a tick < 4 s after the previous one can only be that pause
+      // tick: clear instead of lighting an ayah at a stopped
+      // position. A tick with no recent predecessor — e.g. the first
+      // tick after pressing play — is treated as a play tick.)
+      const now = Date.now();
+      const sinceLastTick = now - lastSurahProgressAtRef.current;
+      lastSurahProgressAtRef.current = now;
+      if (tapAyahActiveRef.current) return;
+      if (sinceLastTick > 0 && sinceLastTick < 4000) {
+        updateLiveAyah(null);
+        return;
+      }
+      updateLiveAyah(findLiveAyah(currentTime));
     },
-    [surahNumber, saveProgress, currentReciter?.id]
+    [surahNumber, saveProgress, currentReciter?.id, findLiveAyah, updateLiveAyah]
   );
 
   const handleFinished = useCallback(() => {
+    // [1.0.121] The surah ended — nothing is sounding any more.
+    updateLiveAyah(null);
     clearProgress(surahNumber, currentReciter?.id);
     markCompleted(surahNumber);
     setJustCompleted(true);
     setTimeout(() => setJustCompleted(false), 4000);
-  }, [surahNumber, clearProgress, markCompleted, currentReciter?.id]);
+  }, [surahNumber, clearProgress, markCompleted, currentReciter?.id, updateLiveAyah]);
 
   // Offline: the full Qaloon text is bundled in src/data/quran-text.ts —
   // no network is needed to read a surah. Only audio is streamed/downloaded.
@@ -614,6 +688,46 @@ export default function SurahPlayer({
     const el = document.querySelector(`[data-ayah="${targetAyah}"]`);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [ayahs, targetAyah]);
+
+  // [1.0.121] Tap-ayah audio no longer owns the speaker once its
+  // `playing` state clears (stopped / finished / failed loudly via
+  // `error`) — progress ticks may light ayahs again. (The ref is set
+  // synchronously in playAyahFor; this effect is the release.)
+  useEffect(() => {
+    if (!ayahAudio.playing) tapAyahActiveRef.current = false;
+  }, [ayahAudio.playing, ayahAudio.error]);
+
+  // [1.0.121] Pause detection by silence: the player has no
+  // play/pause callback into SurahPlayer, so if no progress tick has
+  // arrived for > 8 s (ticks come every 5 s while playing), the
+  // player is paused, stalled or gone and the highlight is cleared.
+  // The next tick after resuming re-lights it.
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (
+        liveAyahRef.current != null &&
+        Date.now() - lastSurahProgressAtRef.current > 8000
+      ) {
+        updateLiveAyah(null);
+      }
+    }, 2000);
+    return () => window.clearInterval(id);
+  }, [updateLiveAyah]);
+
+  // [1.0.121] Gentle follow: only when the sounding ayah is fully
+  // off-screen, bring it to the nearest edge. Never on every ayah
+  // change, never while the user is reading it, and never a page turn
+  // — in pages view an ayah on another Madani page simply has no
+  // element here, and the highlight waits until the user turns to it.
+  useEffect(() => {
+    if (liveAyah == null) return;
+    const el = document.querySelector(`[data-ayah="${liveAyah}"]`);
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) {
+      el.scrollIntoView({ block: "nearest" });
+    }
+  }, [liveAyah]);
 
   // [1.0.116] The ayah text of one view — the ayah-list view passes
   // all ayahs, the 604-page view passes only the current page's ayahs.
@@ -687,6 +801,10 @@ export default function SurahPlayer({
                                 highlightedAyah === ayah.numberInSurah
                                   ? "bg-amber-200/80 dark:bg-amber-800/60 ring-2 ring-amber-400/70"
                                   : ""
+                              } ${
+                                liveAyah === ayah.numberInSurah
+                                  ? "bg-amber-300/50 dark:bg-amber-700/40"
+                                  : ""
                               }`}
                             >
                               <div className="quran-text leading-loose" style={{ fontSize: `${fontSize}px` }}>
@@ -741,6 +859,10 @@ export default function SurahPlayer({
                                 } ${
                                   highlightedAyah === ayah.numberInSurah
                                     ? "bg-amber-200/80 dark:bg-amber-800/60 ring-2 ring-amber-400/70"
+                                    : ""
+                                } ${
+                                  liveAyah === ayah.numberInSurah
+                                    ? "bg-amber-300/50 dark:bg-amber-700/40"
                                     : ""
                                 }`}
                               >
