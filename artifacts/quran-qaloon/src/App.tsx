@@ -42,6 +42,12 @@ import WritingTestPage from "@/pages/WritingTestPage";
 import FadaelPage from "@/pages/FadaelPage";
 import MakharijPage from "@/pages/MakharijPage";
 import MonthlyPrayerPage from "@/pages/MonthlyPrayerPage";
+import TafsirSearchPage from "@/pages/TafsirSearchPage";
+import PlaylistsPage from "@/pages/PlaylistsPage";
+import TajweedDrillsPage from "@/pages/TajweedDrillsPage";
+import RevelationOrderPage from "@/pages/RevelationOrderPage";
+import KhatmaHistoryPage from "@/pages/KhatmaHistoryPage";
+import WaqfGuidePage from "@/pages/WaqfGuidePage";
 import NotFound from "@/pages/not-found";
 import BottomNav from "@/components/BottomNav";
 import { refreshLocationIfStale, ensurePrayerRemindersScheduled } from "@/data/prayer-times";
@@ -202,6 +208,13 @@ function AppRoutes() {
           <Route path="/fadael" component={() => <FadaelPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
           <Route path="/makharij" component={() => <MakharijPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
           <Route path="/monthly-prayer" component={() => <MonthlyPrayerPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          {/* [1.0.122] المميزات الست الجديدة */}
+          <Route path="/tafsir-search" component={() => <TafsirSearchPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          <Route path="/playlists" component={() => <PlaylistsPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          <Route path="/tajweed-drills" component={() => <TajweedDrillsPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          <Route path="/revelation-order" component={() => <RevelationOrderPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          <Route path="/khatma-history" component={() => <KhatmaHistoryPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          <Route path="/waqf-guide" component={() => <WaqfGuidePage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
           <Route component={NotFound} />
         </Switch>
       </div>
