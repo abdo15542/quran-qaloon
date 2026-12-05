@@ -1,7 +1,7 @@
 name: Build Quran Qaloon APK
 
 # Builds the Capacitor Android app from the quran-qaloon web app and
-# uploads a debug APK as a workflow artifact, plus a signed release APK
+# uploads a debug APK as a workflow artifact, plus a signed release APK and a signed release AAB
 # when the release-signing secrets are set (see below).
 # Trigger: every push to main, or manually from the Actions tab.
 #
@@ -107,6 +107,12 @@ jobs:
         with:
           gradle-version: "8.11.1"
 
+      - name: Set up Android SDK 36
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 36
+          build-tools: 36.0.0
+
       - name: Build debug APK
         # NOTE: run :app:assembleDebug explicitly. A bare `gradle
         # assembleDebug` only built the :capacitor-android and
@@ -136,12 +142,12 @@ jobs:
         run: |
           echo "keystore_b64_len=${#ANDROID_KEYSTORE_BASE64}"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > release.keystore
-          gradle :app:assembleRelease \
+          gradle :app:assembleRelease :app:bundleRelease \
             -Pandroid.injected.signing.store.file="$PWD/release.keystore" \
             -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$ANDROID_KEYSTORE_PASSWORD"
-          ls -lh app/build/outputs/apk/release/app-release.apk
+          ls -lh app/build/outputs/apk/release/app-release.apk app/build/outputs/bundle/release/app-release.aab
           rm -f release.keystore
 
       - name: Upload release APK
@@ -150,4 +156,12 @@ jobs:
         with:
           name: quran-qaloon-release-apk
           path: artifacts/quran-qaloon/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Upload release AAB
+        if: env.ANDROID_KEYSTORE_BASE64 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: quran-qaloon-release-aab
+          path: artifacts/quran-qaloon/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
