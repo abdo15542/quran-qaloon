@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "ly.quran.qaloon",
+  appId: "ly.tarteel.libya",
   appName: "ترتيل ليبيا",
   webDir: "dist/public",
 };

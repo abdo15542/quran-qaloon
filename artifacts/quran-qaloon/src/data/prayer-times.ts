@@ -674,7 +674,7 @@ export function openNotificationChannelSettings(channelId: string): void {
   window.location.href =
     "intent:#Intent;action=android.settings.CHANNEL_NOTIFICATION_SETTINGS" +
     `;S.android.provider.extra.CHANNEL_ID=${channelId}` +
-    ";S.android.provider.extra.APP_PACKAGE=ly.quran.qaloon;end";
+    ";S.android.provider.extra.APP_PACKAGE=ly.tarteel.libya;end";
 }
 
 const NOTIF_BASE_ID = 100;

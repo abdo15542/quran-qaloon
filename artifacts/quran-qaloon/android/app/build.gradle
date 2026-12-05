@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "ly.quran.qaloon"
+    namespace "ly.tarteel.libya"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "ly.quran.qaloon"
+        applicationId "ly.tarteel.libya"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 123
