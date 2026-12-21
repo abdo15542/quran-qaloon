@@ -13,6 +13,11 @@ const NAV_ITEMS = [
 export default function BottomNav() {
   const [location] = useLocation();
 
+  // الرئيسية (1.0.125) بلا شريط سفلي كما في الواجهة المرجعية —
+  // كل وجهاته موجودة في بلاطات الرئيسية وقائمة الثلاث شرطات.
+  // الشريط باقٍ في بقية الصفحات.
+  if (location === "/" || location === "") return null;
+
   const isActive = (path: string, exact?: boolean) => {
     if (exact) return location === path || location === path + "/";
     return location.startsWith(path);

@@ -373,3 +373,38 @@ h1, h2 {
   height: 6px;
   background: linear-gradient(90deg, #01493e, #0a7d5c 45%, #f2ce6b);
 }
+
+/* ===== رئيسية 1.0.125: شريط علوي أبيض وقائمة جانبية ===== */
+
+/* الشريط العلوي في الرئيسية أبيض كما في الواجهة المرجعية،
+   بينما بقية الصفحات على الشريط الزمردي. */
+header.sticky.home-topbar {
+  background: hsl(var(--card) / 0.97);
+  color: hsl(var(--foreground));
+  border-bottom: 1px solid hsl(var(--border));
+  box-shadow: 0 8px 20px -16px rgb(1 73 62 / 0.4);
+}
+header.sticky.home-topbar .text-foreground {
+  color: hsl(var(--foreground));
+}
+header.sticky.home-topbar .text-muted-foreground {
+  color: hsl(var(--muted-foreground));
+}
+header.sticky.home-topbar button {
+  color: hsl(var(--foreground));
+}
+header.sticky.home-topbar button:hover {
+  background: hsl(var(--muted));
+}
+
+/* دخول قائمة الثلاث شرطات من جهة البداية (اليمين في RTL). */
+@keyframes drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+.drawer-panel {
+  animation: drawer-in 0.28s cubic-bezier(0.32, 0.72, 0.24, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer-panel { animation: none; }
+}

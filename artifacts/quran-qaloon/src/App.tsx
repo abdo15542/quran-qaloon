@@ -5,6 +5,7 @@ import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { OfflineProvider } from "@/context/OfflineContext";
 import Home from "@/pages/Home";
+import SurahListPage from "@/pages/SurahListPage";
 import SurahPlayer from "@/pages/SurahPlayer";
 import Athkar from "@/pages/Athkar";
 import AthkarDetail from "@/pages/AthkarDetail";
@@ -143,9 +144,10 @@ function AppRoutes() {
 
   return (
     <>
-      <div className="pb-28">
+      <div className={location === "/" ? "pb-2" : "pb-28"}>
         <Switch>
           <Route path="/" component={() => <Home darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          <Route path="/surahs" component={() => <SurahListPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
           <Route path="/surah/:number">
             {(params) => {
               const num = parseInt(params.number, 10);

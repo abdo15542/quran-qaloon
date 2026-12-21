@@ -18,6 +18,13 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "home-1125",
+    kind: "news",
+    title: "رئيسية جديدة",
+    body: "واجهة واحدة: بطاقة آية وشبكة أقسام، وكل الأقسام في قائمة الثلاث شرطات أعلى الشاشة.",
+    expiresAt: "2027-01-22",
+  },
+  {
     id: "redesign-1070",
     kind: "news",
     title: "تصميم أدق وأجمل",

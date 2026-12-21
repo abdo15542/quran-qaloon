@@ -1,109 +1,219 @@
-import { useState, useMemo, useEffect } from "react";
-import { Search, BookOpen, Moon, Sun, Info, SearchIcon, RotateCcw, CheckCircle2, Heart, Clock, BarChart3, Compass, Sparkles, Quote, Brain, ChartLine, Copy, Share2, Eye, Languages, ScrollText, Hash, HandHeart, CalendarCheck, Trophy, ShieldCheck, GraduationCap, CalendarDays, Baby, Users, PenLine, Mic, ListMusic, Target, History, Pause } from "lucide-react";
-import { SURAHS, RECITERS, buildAudioUrl } from "@/data/surahs";
+import { useState, useMemo, useEffect, useRef } from "react";
+import {
+  Menu, Search, X, BookOpen, BookMarked, Clock, HandHeart, Hash,
+  CalendarDays, Sparkles, Heart, Ellipsis, Moon, Sun, ChevronLeft,
+  ScrollText, Download, Users, ListMusic, Brain, Eye, CalendarCheck,
+  Trophy, PenLine, GraduationCap, Target, Mic, Baby, BarChart3,
+  ChartLine, History, Languages, Share2, Copy, Pause, ShieldCheck,
+  CalendarClock, ListOrdered, Quote,
+} from "lucide-react";
+import { SURAHS } from "@/data/surahs";
 import { getAyah, displayAyahText } from "@/data/quran-text";
 import { getVerseOfDay } from "@/data/verse-of-day";
 import { formatHijriDate } from "@/data/hijri";
-import { getQibla } from "@/data/qibla";
-import { useListeningProgress } from "@/hooks/useListeningProgress";
 import { useKhatma } from "@/hooks/useKhatma";
 import { useFavourites } from "@/hooks/useFavourites";
 import { useWird } from "@/hooks/useWird";
-import { getNextPrayerForCoords, getActiveLocation, formatPrayerTime, formatCountdown, PRAYER_NAMES, ensurePrayerRemindersScheduled, refreshLocationIfStale, isPrayerReminderEnabled, isExactAlarmGranted, openExactAlarmSettingsPage } from "@/data/prayer-times";
+import {
+  getNextPrayerForCoords, getActiveLocation, formatPrayerTime,
+  formatCountdown, PRAYER_NAMES, ensurePrayerRemindersScheduled,
+  refreshLocationIfStale, isPrayerReminderEnabled, isExactAlarmGranted,
+  openExactAlarmSettingsPage,
+} from "@/data/prayer-times";
 import { refreshAfterPrayerAthkar } from "@/hooks/useAthkarReminders";
 import { updateWidgetData } from "@/lib/widget-data";
 import { Capacitor } from "@capacitor/core";
 import { getLastJamahiriyaPage } from "@/data/jamahiriya";
-import DownloadButton from "@/components/DownloadButton";
 import AnnouncementBar from "@/components/AnnouncementBar";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 interface HomeProps {
   darkMode: boolean;
   toggleDarkMode: () => void;
 }
 
-function formatTime(seconds: number): string {
-  if (!isFinite(seconds) || isNaN(seconds)) return "";
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
-  return `${m}:${s.toString().padStart(2, "0")}`;
-}
-
-function formatDate(ts: number): string {
-  return new Intl.DateTimeFormat("ar-SA", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(ts));
-}
-
 function toArabicNum(n: number): string {
   return n.toString().replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[parseInt(d)]);
 }
 
-function getSelectedReciter() {
-  const reciterId = localStorage.getItem("quran_reciter") ?? "hudhaify-qaloon";
+/* شعار التطبيق مرسومًا: مصحف مفتوح وهلال — زمردي وذهبي كهوية التطبيق. */
+function AppEmblem({ size = 40 }: { size?: number }) {
   return (
-    RECITERS.find((r) => r.id === reciterId) ??
-    RECITERS.find((r) => r.id === "hudhaify-qaloon") ??
-    RECITERS[0]
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="shrink-0">
+      <rect x="1.5" y="1.5" width="45" height="45" rx="12" fill="#01493E" />
+      <rect x="1.5" y="1.5" width="45" height="45" rx="12" fill="none" stroke="#D9A92C" strokeWidth="1.6" />
+      <path d="M24 15c-3-2.6-7.4-3.6-12-3.4v21c4.6-.2 9 .8 12 3.4 3-2.6 7.4-3.6 12-3.4v-21c-4.6-.2-9 .8-12 3.4Z" fill="#F7EFDA" />
+      <path d="M24 15v21" stroke="#D9A92C" strokeWidth="1.6" />
+      <path d="M15.5 17.5c2.4-.1 4.6.4 6.5 1.6M15.5 22c2.4-.1 4.6.4 6.5 1.6M15.5 26.5c2.4-.1 4.6.4 6.5 1.6M32.5 17.5c-2.4-.1-4.6.4-6.5 1.6M32.5 22c-2.4-.1-4.6.4-6.5 1.6M32.5 26.5c-2.4-.1-4.6.4-6.5 1.6" stroke="#0A7D5C" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+      <path d="M31.5 6.2a4.6 4.6 0 1 0 3.4 7.6 5.6 5.6 0 0 1-3.4-7.6Z" fill="#F2CE6B" />
+    </svg>
   );
 }
 
+/**
+ * مشهد بطاقة الآية (الويدج): مسجد عند الغروب مرسوم بـ SVG داخل الكود —
+ * يعمل دون إنترنت، لا صور خارجية. سماء فاتحة في الأعلى ليبقى نص الآية
+ * الداكن مقروءًا كما في الواجهة المرجعية، وصورة المسجد في الأسفل.
+ */
+function MosqueSunsetScene() {
+  return (
+    <svg
+      viewBox="0 0 400 200"
+      preserveAspectRatio="xMidYMid slice"
+      className="absolute inset-0 w-full h-full"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="heroSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#BFE3F2" />
+          <stop offset="42%" stopColor="#FDE9C8" />
+          <stop offset="72%" stopColor="#F7B267" />
+          <stop offset="100%" stopColor="#E8835A" />
+        </linearGradient>
+        <radialGradient id="heroSun" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FFF6D8" />
+          <stop offset="55%" stopColor="#FFE9A8" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#FFE9A8" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="400" height="200" fill="url(#heroSky)" />
+      <circle cx="322" cy="118" r="58" fill="url(#heroSun)" />
+      <circle cx="322" cy="118" r="21" fill="#FFF3C4" opacity="0.95" />
+      {/* غيوم */}
+      <g fill="#FFFFFF" opacity="0.55">
+        <ellipse cx="70" cy="42" rx="42" ry="9" />
+        <ellipse cx="104" cy="34" rx="28" ry="7" />
+        <ellipse cx="300" cy="30" rx="46" ry="8" />
+        <ellipse cx="196" cy="52" rx="34" ry="6" opacity="0.7" />
+      </g>
+      {/* طيور */}
+      <g stroke="#5B4636" strokeWidth="1.6" fill="none" strokeLinecap="round" opacity="0.75">
+        <path d="M52 66q5-5 10 0q5-5 10 0" />
+        <path d="M84 78q4-4 8 0q4-4 8 0" />
+        <path d="M330 58q4-4 8 0q4-4 8 0" />
+      </g>
+      {/* أفق بعيد */}
+      <path
+        d="M0 168 L0 150 L26 150 L26 138 L40 138 L40 150 L64 150 L64 142 L96 142 L96 152 L128 152 L128 144 L160 144 L160 154 L240 154 L240 144 L272 144 L272 152 L304 152 L304 142 L336 142 L336 150 L362 150 L362 140 L378 140 L378 150 L400 150 L400 168 Z"
+        fill="#8A5A44"
+        opacity="0.45"
+      />
+      {/* المسجد */}
+      <g fill="#063F35">
+        {/* مئذنة يمين */}
+        <rect x="330" y="86" width="9" height="86" />
+        <rect x="325" y="104" width="19" height="5" rx="2" />
+        <rect x="326" y="126" width="17" height="5" rx="2" />
+        <path d="M334.5 62 L342 86 L327 86 Z" />
+        <rect x="333.6" y="52" width="1.8" height="12" />
+        {/* مئذنة يسار */}
+        <rect x="61" y="86" width="9" height="86" />
+        <rect x="56" y="104" width="19" height="5" rx="2" />
+        <rect x="57" y="126" width="17" height="5" rx="2" />
+        <path d="M65.5 62 L73 86 L58 86 Z" />
+        <rect x="64.6" y="52" width="1.8" height="12" />
+        {/* قباب جانبية */}
+        <path d="M96 172 v-22 a24 24 0 0 1 48 0 v22 Z" />
+        <path d="M256 172 v-22 a24 24 0 0 1 48 0 v22 Z" />
+        <rect x="118.8" y="118" width="2.4" height="10" />
+        <rect x="278.8" y="118" width="2.4" height="10" />
+        {/* القبة الكبرى */}
+        <path d="M148 172 v-26 a52 46 0 0 1 104 0 v26 Z" />
+        <path d="M200 96 c3 6 3 10 0 14 c-3-4-3-8 0-14Z" />
+        <rect x="198.8" y="80" width="2.4" height="18" />
+        {/* جسم المسجد */}
+        <rect x="84" y="158" width="232" height="20" />
+        <rect x="40" y="168" width="320" height="14" />
+      </g>
+      {/* أهلة ذهبية */}
+      <g fill="#F2CE6B">
+        <path d="M203.5 72a6 6 0 1 0 4.4 9.8 7.2 7.2 0 0 1-4.4-9.8Z" />
+        <path d="M68.6 44a4.4 4.4 0 1 0 3.2 7.2 5.3 5.3 0 0 1-3.2-7.2Z" />
+        <path d="M337.6 44a4.4 4.4 0 1 0 3.2 7.2 5.3 5.3 0 0 1-3.2-7.2Z" />
+      </g>
+      {/* نوافذ مضيئة */}
+      <g fill="#F2CE6B" opacity="0.95">
+        <path d="M192 178 v-9 a8 8 0 0 1 16 0 v9 Z" />
+        <path d="M158 178 v-7 a6 6 0 0 1 12 0 v7 Z" />
+        <path d="M230 178 v-7 a6 6 0 0 1 12 0 v7 Z" />
+        <path d="M112 178 v-6 a5 5 0 0 1 10 0 v6 Z" />
+        <path d="M278 178 v-6 a5 5 0 0 1 10 0 v6 Z" />
+        <circle cx="65.5" cy="118" r="2.4" />
+        <circle cx="334.5" cy="118" r="2.4" />
+      </g>
+      {/* أشجار أمامية */}
+      <g fill="#052E27">
+        <path d="M0 200 v-16 q30-12 62-4 q40-10 84 0 q54-10 108 0 q54-10 84 0 q34-8 62 2 v18 Z" />
+        <circle cx="26" cy="178" r="13" />
+        <circle cx="374" cy="176" r="15" />
+        <circle cx="348" cy="184" r="10" />
+        <circle cx="52" cy="186" r="9" />
+      </g>
+    </svg>
+  );
+}
+
+/* آيات بطاقة الويدج: تُقرأ من النص المضمّن برواية قالون، لا تُكتب يدويًا. */
+const HERO_VERSES: Array<[number, number]> = [
+  [94, 6],
+  [2, 152],
+  [55, 13],
+  [13, 28],
+];
+
+interface TileDef {
+  label: string;
+  icon: typeof BookOpen;
+  color: string;
+  href?: string;
+  action?: "drawer";
+}
+
+interface DrawerItem {
+  label: string;
+  icon: typeof BookOpen;
+  color: string;
+  href: string;
+  badge?: string;
+}
+
+interface DrawerGroup {
+  title: string;
+  items: DrawerItem[];
+}
+
+/**
+ * الرئيسية (1.0.125) على هيئة الواجهة المرجعية بالضبط:
+ * شريط علوي أبيض (ثلاث شرطات • الشعار والاسم • بحث)، لوحة الأخبار
+ * نحيفة تحته (لا تُخفى أبدًا)، بطاقة آية كبيرة بمشهد مسجد عند الغروب
+ * ونقاط تنقّل، شريط الصلاة القادمة، شبكة ٣×٣ من البلاطات البيضاء
+ * بأيقونات ملوّنة، ثم آية اليوم. كل ما عداها في قائمة الثلاث شرطات.
+ * الشريط السفلي مخفي في الرئيسية فقط (كما في المرجع) وباقٍ في بقية
+ * الصفحات.
+ */
 export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "meccan" | "medinan" | "disputed">("all");
-  const [showLegend, setShowLegend] = useState(false);
-  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [, navigate] = useLocation();
+  const touchX = useRef<number | null>(null);
 
-  const { getAllProgress } = useListeningProgress();
-  const allProgress = getAllProgress();
-  const inProgressSurahs = Object.values(allProgress);
-
-  const {
-    totalCompleted,
-    isKhatmaComplete,
-    startedAt,
-    isCompleted,
-    resetKhatma,
-  } = useKhatma();
-
+  const { totalCompleted, isKhatmaComplete } = useKhatma();
   const { count: favouritesCount } = useFavourites();
-
   const { startPage, endPage, streak, todayDone } = useWird();
+  const khatmaPct = Math.round((totalCompleted / 114) * 100);
 
-  // Next prayer for the Home card (live countdown, 30s tick) + keep the
-  // prayer-reminder window fresh whenever the app opens. The location is
-  // the active one: stored GPS coordinates in auto mode, the selected
-  // city otherwise. Opening the app refreshes the position by itself
-  // (refreshLocationIfStale — auto mode only, and only when the stored
-  // position is older than 15 minutes), so travelling to another city
-  // changes the times without any tap; the card re-renders on its 1s
-  // tick once the new position lands.
+  // الصلاة القادمة + تحديث الموقع والأذان عند فتح التطبيق (كما كان).
   const [now, setNow] = useState(() => new Date());
   const activeLoc = getActiveLocation();
   const nextPrayer = useMemo(
     () => getNextPrayerForCoords(now, activeLoc.lat, activeLoc.lng),
     [now, activeLoc.lat, activeLoc.lng]
   );
-  // True when the reminder is on but the exact-alarm permission is
-  // denied, so the adhan falls back to the notification sound: the
-  // prayer card shows a one-line status for it (native only — the web
-  // preview has no exact alarms at all).
   const [exactAlarmDenied, setExactAlarmDenied] = useState(false);
   useEffect(() => {
-    // Tick every second: the countdown shows seconds in the last
-    // minute, and a 30s tick left the seconds frozen for up to half
-    // a minute before jumping.
     const t = window.setInterval(() => setNow(new Date()), 1000);
-    // Automatic position refresh on app open (1.0.88): travelling to
-    // another city updates the times by itself — no tap on any GPS
-    // button. Runs before the reminder refresh, so the alarms follow
-    // the new position too. Silent on failure (keeps stored position).
     refreshLocationIfStale().catch(() => {});
     ensurePrayerRemindersScheduled().catch(() => {});
-    // تذكيرات أذكار بعد الصلاة (اليوم وغدًا) + بيانات ويدجت الشاشة الرئيسية.
     refreshAfterPrayerAthkar().catch(() => {});
     updateWidgetData().catch(() => {});
     if (Capacitor.isNativePlatform() && isPrayerReminderEnabled()) {
@@ -113,776 +223,439 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // تنقّل بطاقة الآية تلقائيًا كل ٦ ثوانٍ.
+  useEffect(() => {
+    const t = window.setInterval(
+      () => setHeroIndex((i) => (i + 1) % HERO_VERSES.length),
+      6000
+    );
+    return () => window.clearInterval(t);
+  }, []);
+
+  // قفل تمرير الصفحة والقائمة مفتوحة.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [drawerOpen]);
+
   const lastMushafPage = getLastJamahiriyaPage();
 
-  // آية اليوم — ثابتة لكل يوم (بذرة من التاريخ)، اضغط للانتقال إليها.
+  const heroSlides = HERO_VERSES.map(([surah, ayah]) => {
+    const a = getAyah(surah, ayah);
+    const s = SURAHS.find((x) => x.number === surah);
+    return {
+      surah,
+      ayah,
+      text: a ? displayAyahText(surah, ayah, a.text) : "",
+      surahName: s?.name ?? "",
+    };
+  }).filter((v) => v.text);
+  const hero = heroSlides[heroIndex % heroSlides.length];
+
+  // آية اليوم — ثابتة لكل يوم، اضغط للانتقال إليها.
   const verseOfDay = useMemo(() => getVerseOfDay(new Date()), []);
   const verseAyah = getAyah(verseOfDay.surah, verseOfDay.ayah);
   const verseSurah = SURAHS.find((s) => s.number === verseOfDay.surah);
 
-  const reciter = getSelectedReciter();
+  const tiles: TileDef[] = [
+    { label: "القرآن الكريم", icon: BookOpen, color: "#059669", href: `/reading/${lastMushafPage}` },
+    { label: "التفسير", icon: BookMarked, color: "#2563EB", href: "/compare-tafsir" },
+    { label: "مواقيت الصلاة", icon: Clock, color: "#EA580C", href: "/prayer-times" },
+    { label: "الأذكار", icon: HandHeart, color: "#7C3AED", href: "/athkar" },
+    { label: "التسبيح", icon: Hash, color: "#DC2626", href: "/tasbeeh" },
+    { label: "التقويم الهجري", icon: CalendarDays, color: "#0D9488", href: "/hijri-calendar" },
+    { label: "الأدعية", icon: Sparkles, color: "#D97706", href: "/duas" },
+    { label: "المفضلة", icon: Heart, color: "#DB2777", href: "/favourites" },
+    { label: "المزيد", icon: Ellipsis, color: "#6B7280", action: "drawer" },
+  ];
 
-  const filtered = useMemo(() => {
-    const searchDigits = search.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d).toString());
-    return SURAHS.filter((s) => {
-      const matchesSearch =
-        search === "" ||
-        s.name.includes(search) ||
-        s.englishName.toLowerCase().includes(search.toLowerCase()) ||
-        String(s.number).includes(searchDigits);
-      const matchesFilter =
-        filter === "all" ||
-        (filter === "meccan" && s.revelationType === "Meccan") ||
-        (filter === "medinan" && s.revelationType === "Medinan") ||
-        (filter === "disputed" && s.revelationType === "Disputed");
-      return matchesSearch && matchesFilter;
-    });
-  }, [search, filter]);
+  const drawerGroups: DrawerGroup[] = [
+    {
+      title: "القرآن والقراءة",
+      items: [
+        { label: "فهرس السور", icon: ListOrdered, color: "#059669", href: "/surahs" },
+        { label: "المصحف — وضع القراءة", icon: BookOpen, color: "#047857", href: `/reading/${lastMushafPage}`, badge: lastMushafPage > 1 ? `صفحة ${lastMushafPage}` : undefined },
+        { label: "وردي اليومي", icon: CalendarCheck, color: "#D97706", href: "/wird", badge: todayDone ? "✓ أُكمل" : startPage === endPage ? `صفحة ${startPage}` : `${startPage} – ${endPage}` },
+        { label: "الأجزاء", icon: BookOpen, color: "#0D9488", href: "/juz" },
+        { label: "الأحزاب وآيات السجدة", icon: BookOpen, color: "#7C3AED", href: "/hizb" },
+        { label: "المفضلة", icon: Heart, color: "#DB2777", href: "/favourites", badge: favouritesCount > 0 ? `${favouritesCount}` : undefined },
+        { label: "القرّاء", icon: Users, color: "#4F46E5", href: "/reciters" },
+        { label: "اسمع الآية بسبعة قرّاء", icon: Users, color: "#6366F1", href: "/reciter-compare" },
+        { label: "قوائم التشغيل الصوتية", icon: ListMusic, color: "#E11D48", href: "/playlists" },
+        { label: "التحميلات", icon: Download, color: "#0284C7", href: "/downloads" },
+        { label: "البحث في القرآن", icon: Search, color: "#E11D48", href: "/search" },
+        { label: "بحث داخل التفسير", icon: Search, color: "#0F766E", href: "/tafsir-search" },
+        { label: "التفسير المقارن", icon: Languages, color: "#0891B2", href: "/compare-tafsir" },
+        { label: "ترتيب النزول", icon: Hash, color: "#D97706", href: "/revelation-order" },
+        { label: "فضائل السور", icon: Sparkles, color: "#CA8A04", href: "/fadael" },
+        { label: "خريطة مواضيع القرآن", icon: Share2, color: "#7C3AED", href: "/topic-map" },
+        { label: "المتشابهات", icon: Copy, color: "#E11D48", href: "/mutashabihat" },
+        { label: "قصص الأنبياء", icon: ScrollText, color: "#EA580C", href: "/prophets" },
+        { label: "إحصائيات القرآن العميقة", icon: Hash, color: "#C026D3", href: "/deep-stats" },
+        { label: "دليل الوقف والابتداء", icon: Pause, color: "#0284C7", href: "/waqf-guide" },
+      ],
+    },
+    {
+      title: "الحفظ والتجويد",
+      items: [
+        { label: "الحفظ الذكي", icon: Brain, color: "#059669", href: "/hifz" },
+        { label: "مدرّب الحفظ", icon: Eye, color: "#D97706", href: "/hifz-trainer" },
+        { label: "خطة حفظ القرآن", icon: CalendarCheck, color: "#047857", href: "/hifz-plan" },
+        { label: "تحدي الحفظ", icon: Trophy, color: "#D97706", href: "/hifz-challenge" },
+        { label: "اختبار الكتابة من الحفظ", icon: PenLine, color: "#EA580C", href: "/writing-test" },
+        { label: "دروس التجويد", icon: GraduationCap, color: "#0284C7", href: "/tajweed-lessons" },
+        { label: "تدريب أحكام التجويد", icon: Target, color: "#7C3AED", href: "/tajweed-drills" },
+        { label: "مخارج الحروف", icon: Mic, color: "#0891B2", href: "/makharij" },
+        { label: "وضع الأطفال", icon: Baby, color: "#DB2777", href: "/kids" },
+      ],
+    },
+    {
+      title: "العبادة",
+      items: [
+        { label: "مواقيت الصلاة والأذان", icon: Clock, color: "#EA580C", href: "/prayer-times" },
+        { label: "جدول مواقيت الشهر", icon: CalendarClock, color: "#475569", href: "/monthly-prayer" },
+        { label: "الأذكار", icon: HandHeart, color: "#7C3AED", href: "/athkar" },
+        { label: "الأدعية", icon: Sparkles, color: "#D97706", href: "/duas" },
+        { label: "التسبيح", icon: Hash, color: "#DC2626", href: "/tasbeeh" },
+        { label: "أسماء الله الحسنى", icon: Sparkles, color: "#4F46E5", href: "/asma" },
+        { label: "الرقية الشرعية", icon: ShieldCheck, color: "#0F766E", href: "/ruqyah" },
+        { label: "التقويم الهجري", icon: CalendarDays, color: "#0D9488", href: "/hijri-calendar" },
+      ],
+    },
+    {
+      title: "تقدّمي",
+      items: [
+        { label: "سجل الختمات", icon: History, color: "#059669", href: "/khatma-history", badge: `${khatmaPct}٪` },
+        { label: "إحصائياتي", icon: BarChart3, color: "#0284C7", href: "/stats" },
+        { label: "تحليلات القراءة", icon: ChartLine, color: "#0EA5E9", href: "/analytics" },
+      ],
+    },
+  ];
 
-  const meccanCount = SURAHS.filter((s) => s.revelationType === "Meccan").length;
-  const medinanCount = SURAHS.filter((s) => s.revelationType === "Medinan").length;
-  const disputedCount = SURAHS.filter((s) => s.revelationType === "Disputed").length;
-
-  const khatmaPct = Math.round((totalCompleted / 114) * 100);
+  const onHeroTouchStart = (e: React.TouchEvent) => {
+    touchX.current = e.touches[0].clientX;
+  };
+  const onHeroTouchEnd = (e: React.TouchEvent) => {
+    if (touchX.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    touchX.current = null;
+    if (Math.abs(dx) < 40) return;
+    // في RTL السحب لليمين يعني الآية التالية بصريًا.
+    setHeroIndex((i) =>
+      dx > 0
+        ? (i + 1) % heroSlides.length
+        : (i - 1 + heroSlides.length) % heroSlides.length
+    );
+  };
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="w-10 h-10 rounded-2xl bg-[#F2CE6B] text-emerald-950 flex items-center justify-center shadow-sm">
-              <BookOpen className="w-5 h-5" />
+      {/* الشريط العلوي الأبيض: ثلاث شرطات • الشعار والاسم • بحث */}
+      <header className="sticky top-0 z-20 home-topbar">
+        <div className="max-w-md mx-auto px-3 pb-2.5 flex items-center justify-between relative">
+          <button
+            onClick={() => setDrawerOpen(true)}
+            className="p-2.5 rounded-full hover:bg-muted transition-colors active:scale-95"
+            title="كل الأقسام"
+            aria-label="فتح قائمة كل الأقسام"
+          >
+            <Menu className="w-6 h-6" />
+          </button>
+          <div className="absolute inset-x-0 flex items-center justify-center gap-2 pointer-events-none">
+            <AppEmblem size={38} />
+            <span className="text-[1.35rem] font-extrabold leading-none text-foreground">
+              ترتيل <span className="text-[#0A7D5C]">ليبيا</span>
             </span>
-            <div>
-              <div className="font-bold text-lg text-foreground leading-tight">ترتيل ليبيا</div>
-              <div className="text-[11px] text-muted-foreground leading-tight">القرآن الكريم</div>
-            </div>
           </div>
-          <div className="flex items-center gap-1">
-            <Link href="/search">
-              <button className="p-2.5 rounded-full hover:bg-muted transition-colors text-muted-foreground active:scale-95" title="البحث في القرآن">
-                <SearchIcon className="w-5 h-5" />
-              </button>
-            </Link>
-            <button onClick={toggleDarkMode} className="p-2.5 rounded-full hover:bg-muted transition-colors text-muted-foreground active:scale-95" title={darkMode ? "الوضع النهاري" : "الوضع الليلي"}>
-              {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          <Link href="/search">
+            <button
+              className="p-2.5 rounded-full hover:bg-muted transition-colors active:scale-95"
+              title="البحث في القرآن"
+              aria-label="البحث في القرآن"
+            >
+              <Search className="w-6 h-6" />
             </button>
-          </div>
+          </Link>
         </div>
       </header>
 
-      <div className="max-w-5xl mx-auto px-4 py-8">
-        <AnnouncementBar />
+      <div className="max-w-md mx-auto px-4 pt-3 pb-4">
+        {/* لوحة الأخبار — نحيفة هنا ولا تُخفى أبدًا */}
+        <AnnouncementBar slim />
 
-        {/* البطل: البسملة + التاريخ الهجري + الصلاة القادمة */}
-        <div className="hero-gradient rounded-[2rem] p-6 pt-7 mb-6 shadow-xl relative overflow-hidden animate-fade-up">
-          <div className="hero-pattern absolute inset-0 pointer-events-none" />
-          <div className="relative">
-            <div className="bismillah-text text-[2rem] sm:text-4xl text-center mb-1.5 leading-relaxed" style={{ color: "#F2CE6B", textShadow: "0 2px 12px rgba(0,0,0,0.25)" }}>
-              بسم الله الرحمن الرحيم
+        {/* بطاقة الآية (الويدج): مسجد عند الغروب + آية + مرجعها + نقاط */}
+        <div
+          className="relative rounded-[1.6rem] overflow-hidden shadow-[0_18px_36px_-18px_rgb(1_73_62/0.55)] mb-3 animate-fade-up cursor-pointer select-none"
+          style={{ height: 170 }}
+          onClick={() => hero && navigate(`/surah/${hero.surah}?ayah=${hero.ayah}`)}
+          onTouchStart={onHeroTouchStart}
+          onTouchEnd={onHeroTouchEnd}
+          role="button"
+          aria-label="آية — اضغط للانتقال إليها"
+        >
+          <MosqueSunsetScene />
+          <div className="relative h-full flex flex-col items-center px-5 pt-3 pb-7 text-center">
+            <div key={heroIndex} className="animate-fade-up flex flex-col items-center">
+              <div
+                className="quran-text"
+                dir="rtl"
+                style={{
+                  color: "#123B33",
+                  fontSize: hero && hero.text.length > 90 ? "1.12rem" : hero && hero.text.length > 38 ? "1.32rem" : "1.75rem",
+                  lineHeight: 2.05,
+                  textShadow: "0 0 14px rgba(255,248,225,0.95), 0 1px 3px rgba(255,248,225,0.9)",
+                }}
+              >
+                ﴿ {hero?.text} ﴾
+              </div>
+              <div className="text-[13px] font-bold mt-0.5" style={{ color: "#5B4636" }}>
+                [{hero?.surahName}: {hero ? toArabicNum(hero.ayah) : ""}]
+              </div>
+              <div className="text-[11.5px] font-semibold mt-1 px-2.5 py-0.5 rounded-full bg-white/55 backdrop-blur-sm" style={{ color: "#5B4636" }}>
+                {formatHijriDate(now)} — {activeLoc.label}
+              </div>
             </div>
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <span className="w-8 h-px bg-[#F2CE6B]/50" />
-              <span className="w-1.5 h-1.5 rotate-45 bg-[#F2CE6B]" />
-              <span className="w-8 h-px bg-[#F2CE6B]/50" />
-            </div>
-            <div className="text-center text-xl font-extrabold mb-1">رفيقك اليومي مع القرآن</div>
-            <div className="flex flex-wrap justify-center gap-1.5 mb-4">
-              {["القرآن برواية قالون", "الأذكار", "مواقيت الصلاة", "التسبيح", "الأدعية"].map((c) => (
-                <span key={c} className="text-[11px] font-bold bg-white/15 backdrop-blur px-2.5 py-1 rounded-full">{c}</span>
+            {/* نقاط التنقّل */}
+            <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5">
+              {heroSlides.map((_, i) => (
+                <button
+                  key={i}
+                  aria-label={`الآية ${i + 1}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setHeroIndex(i);
+                  }}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    i === heroIndex % heroSlides.length
+                      ? "w-5 bg-white shadow"
+                      : "w-2 bg-white/55"
+                  }`}
+                />
               ))}
             </div>
-            <div className="flex justify-center mb-5">
-              <span className="hero-muted text-xs bg-white/10 backdrop-blur px-3 py-1.5 rounded-full">
-                {formatHijriDate(now)} — {activeLoc.label}
+          </div>
+        </div>
+
+        {/* شريط الصلاة القادمة */}
+        <Link href="/prayer-times">
+          <div className="rounded-2xl px-4 py-2 mb-3 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-[0_12px_24px_-14px_rgb(1_73_62/0.7)] animate-fade-up"
+            style={{ background: "linear-gradient(120deg,#01493E,#0A7D5C)", animationDelay: "60ms" }}>
+            <div className="flex items-center gap-2.5 text-white min-w-0">
+              <Clock className="w-5 h-5 shrink-0" style={{ color: "#F2CE6B" }} />
+              <span className="font-bold text-[15px] truncate">
+                القادمة: {PRAYER_NAMES[nextPrayer.key]}
+              </span>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F2CE6B] text-emerald-950 shrink-0">
+                متبقٍّ {formatCountdown(nextPrayer.time.getTime() - now.getTime())}
               </span>
             </div>
-            <Link href="/prayer-times">
-              <div className="bg-white/10 backdrop-blur rounded-2xl px-4 py-3.5 flex items-center justify-between cursor-pointer hover:bg-white/15 active:scale-[0.99] transition-all">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                    <Clock className="w-5 h-5" style={{ color: "#F2CE6B" }} />
-                  </span>
-                  <div>
-                    <div className="text-[15px] font-bold">الصلاة القادمة: {PRAYER_NAMES[nextPrayer.key]}</div>
-                    <div className="hero-muted text-xs mt-0.5">اضغط لعرض أوقات الصلاة والأذان</div>
-                  </div>
-                </div>
-                <div className="text-left shrink-0">
-                  <div className="text-[1.7rem] leading-none font-bold tabular-nums">{formatPrayerTime(nextPrayer.time)}</div>
-                  <div className="text-[11px] font-bold mt-1.5 px-2 py-0.5 rounded-full bg-[#F2CE6B] text-emerald-950 inline-block">
-                    متبقٍّ {formatCountdown(nextPrayer.time.getTime() - now.getTime())}
-                  </div>
-                </div>
-              </div>
-            </Link>
-          </div>
-        </div>
-
-        {/* [1.0.94] المتابعة اليومية في الأعلى — بطاقتان كاملتان مكدّستان فوق،
-            بنفس تصميمهما الأصلي (الشارات والسلسلة كما كانت)؛ نُقلا من أسفل
-            الشبكة، لا نسخة مكررة. (1.0.93 وضعتهما في صف ضيّق من عمودين —
-            المستخدم: «أريدهما فوق على شكل بطاقات».) */}
-        <Link href="/wird">
-          <div className="tile tile-amber rounded-3xl p-4 mb-3 hover:shadow-lg active:scale-[0.99] transition-all cursor-pointer animate-fade-up" style={{ animationDelay: "60ms" }}>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-lg">📖</span>
-              <span className="font-arabic text-base text-foreground">وردي اليومي</span>
-              {todayDone ? (
-                <span className="text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 px-2 py-0.5 rounded-full">✓ أُكمل اليوم</span>
-              ) : (
-                <span className="text-xs text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30 px-2 py-0.5 rounded-full">
-                  {startPage === endPage ? `صفحة ${startPage}` : `الصفحات ${startPage} – ${endPage}`}
-                </span>
-              )}
-              {streak > 0 && (
-                <span className="text-xs text-muted-foreground">🔥 {streak} {streak === 1 ? "يوم" : streak === 2 ? "يومين" : "أيام"}</span>
-              )}
-            </div>
-            <div className="text-xs text-muted-foreground">
-              {todayDone
-                ? "أحسنت! ورد الغد بانتظارك"
-                : "وردك اليومي بانتظارك — اضغط لتبدأ القراءة"}
+            <div className="text-white text-xl font-bold tabular-nums shrink-0">
+              {formatPrayerTime(nextPrayer.time)}
             </div>
           </div>
         </Link>
-
-        {/* المصحف — مصحف الجماهيرية بملء الشاشة للقراءة السريعة */}
-        <Link href={`/reading/${lastMushafPage}`}>
-          <div className="tile tile-emerald rounded-3xl p-4 mb-6 hover:shadow-lg active:scale-[0.99] transition-all cursor-pointer animate-fade-up" style={{ animationDelay: "100ms" }}>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-10 h-10 rounded-2xl icon-chip flex items-center justify-center shrink-0"><BookOpen className="w-5 h-5" /></span>
-              <span className="font-arabic text-base text-foreground">المصحف</span>
-              <span className="text-xs text-white bg-white/25 px-2 py-0.5 rounded-full">مصحف الجماهيرية • ٦٠٢ صفحة</span>
-            </div>
-            <div className="text-xs text-muted-foreground">
-              {lastMushafPage > 1
-                ? `متابعة القراءة — صفحة ${lastMushafPage}`
-                : "وضع القراءة بملء الشاشة — اسحب للتنقل بين الصفحات"}
-            </div>
-          </div>
-        </Link>
-
-        {/* Khatma Progress Card — حلقة تقدم */}
-        <div className={`mb-6 card-modern overflow-hidden animate-fade-up ${
-          isKhatmaComplete
-            ? "border-emerald-400 dark:border-emerald-600 bg-emerald-50 dark:bg-emerald-950/20"
-            : "border-border bg-card"
-        }`} style={{ animationDelay: "120ms" }}>
-          <div className="px-5 py-4 flex items-center gap-4">
-            <div className="relative w-[76px] h-[76px] shrink-0">
-              <svg viewBox="0 0 76 76" className="w-full h-full -rotate-90">
-                <circle cx="38" cy="38" r="30" fill="none" strokeWidth="7" className="stroke-muted" />
-                <circle
-                  cx="38" cy="38" r="30" fill="none" strokeWidth="7" strokeLinecap="round"
-                  strokeDasharray={188.5}
-                  strokeDashoffset={188.5 * (1 - khatmaPct / 100)}
-                  className={isKhatmaComplete ? "stroke-emerald-500" : "stroke-primary"}
-                  style={{ transition: "stroke-dashoffset 0.6s ease" }}
-                />
-              </svg>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className={`text-lg font-bold leading-none ${isKhatmaComplete ? "text-emerald-600 dark:text-emerald-400" : "text-primary"}`}>{khatmaPct}٪</span>
-              </div>
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-lg">{isKhatmaComplete ? "🎉" : "📿"}</span>
-                <div className="font-arabic text-[15px] font-bold text-foreground">
-                  {isKhatmaComplete ? "تبارك الله! أتممت الختمة" : "ختمة القرآن الكريم"}
-                </div>
-              </div>
-              <div className="text-xs text-muted-foreground mt-1">
-                بدأت بتاريخ {formatDate(startedAt)} · {totalCompleted}/114 سورة مكتملة
-              </div>
-              <div className="text-xs text-muted-foreground mt-0.5">
-                {114 - totalCompleted > 0 ? `${114 - totalCompleted} سورة متبقية` : "الختمة مكتملة"}
-              </div>
-            </div>
-            {totalCompleted > 0 && (
-              <button
-                onClick={() => setShowResetConfirm(true)}
-                className="p-2 rounded-full hover:bg-muted transition-colors text-muted-foreground shrink-0 active:scale-95"
-                title="بدء ختمة جديدة"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          {showResetConfirm && (
-            <div className="border-t border-border bg-muted/50 px-5 py-3 flex items-center justify-between gap-3">
-              <span className="text-sm font-arabic text-foreground">هل تريد بدء ختمة جديدة؟ سيتم مسح تقدمك الحالي.</span>
-              <div className="flex gap-2 flex-shrink-0">
-                <button
-                  onClick={() => { resetKhatma(); setShowResetConfirm(false); }}
-                  className="px-3 py-1.5 rounded-lg bg-destructive text-destructive-foreground text-xs hover:opacity-90 transition-opacity"
-                >
-                  نعم، ابدأ من جديد
-                </button>
-                <button
-                  onClick={() => setShowResetConfirm(false)}
-                  className="px-3 py-1.5 rounded-lg bg-card border border-border text-xs hover:bg-muted transition-colors"
-                >
-                  إلغاء
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* آية اليوم */}
-        {verseAyah && verseSurah && (
-          <Link href={`/surah/${verseOfDay.surah}?ayah=${verseOfDay.ayah}`}>
-            <div className="card-modern verse-card p-5 pt-6 mb-6 cursor-pointer hover:shadow-lg active:scale-[0.99] transition-all animate-fade-up" style={{ animationDelay: "180ms" }}>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="w-9 h-9 rounded-full tile tile-amber flex items-center justify-center shrink-0">
-                  <Quote className="w-4 h-4" />
-                </span>
-                <span className="font-bold text-[15px] text-foreground">آية اليوم</span>
-                <span className="text-xs text-amber-700 dark:text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full">
-                  سورة {verseSurah.name} — الآية {toArabicNum(verseOfDay.ayah)}
-                </span>
-              </div>
-              <div className="quran-text text-foreground text-center" dir="rtl" style={{ fontSize: "1.65rem" }}>
-                {displayAyahText(verseOfDay.surah, verseOfDay.ayah, verseAyah.text)} ﴿{toArabicNum(verseOfDay.ayah)}﴾
-              </div>
-              <div className="text-center text-xs text-muted-foreground mt-1">اضغط للاستماع إلى الآية</div>
-            </div>
-          </Link>
-        )}
-
-        {/* الوصول السريع */}
-        <div className="flex items-center gap-2 mb-3 animate-fade-up" style={{ animationDelay: "240ms" }}>
-          <span className="section-label text-sm">الوصول السريع</span>
-          <span className="flex-1 h-px bg-border" />
-        </div>
-        <div className="grid grid-cols-2 gap-3 mb-6 animate-fade-up" style={{ animationDelay: "240ms" }}>
-          <Link href="/favourites">
-            <div className="tile tile-rose rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Heart className="w-5 h-5 fill-rose-500" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">المفضلة</span>
-              </div>
-              <div className="text-xs text-muted-foreground">
-                {favouritesCount > 0
-                  ? `${favouritesCount} آية محفوظة`
-                  : "احفظ آياتك المفضلة هنا"}
-              </div>
-            </div>
-          </Link>
-          <Link href="/juz">
-            <div className="tile tile-emerald rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><BookOpen className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">الأجزاء</span>
-              </div>
-              <div className="text-xs text-muted-foreground">تصفح المصحف بالجزء — ٣٠ جزءًا</div>
-            </div>
-          </Link>
-          <Link href="/hizb">
-            <div className="tile tile-violet rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><BookOpen className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">الأحزاب</span>
-              </div>
-              <div className="text-xs text-muted-foreground">تصفح المصحف بالحزب — ٦٠ حزبًا وآيات السجدة</div>
-            </div>
-          </Link>
-          <Link href="/prayer-times">
-            <div className="tile tile-amber rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Clock className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">أوقات الصلاة</span>
-              </div>
-              <div className="text-xs text-muted-foreground">أوقات الصلوات الخمس والأذان الكامل · {activeLoc.label}</div>
-              {exactAlarmDenied && (
-                <div
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    openExactAlarmSettingsPage();
-                  }}
-                  className="text-xs font-bold text-white underline underline-offset-2 mt-1.5 cursor-pointer"
-                >
-                  الأذان الكامل غير مفعّل — اضغط لفتحه
-                </div>
-              )}
-            </div>
-          </Link>
-          <Link href="/stats">
-            <div className="tile tile-sky rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><BarChart3 className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">إحصائياتي</span>
-              </div>
-              <div className="text-xs text-muted-foreground">
-                {totalCompleted}/١١٤ سورة مكتملة — وسلسلة الورد {streak} {streak === 1 ? "يوم" : streak === 2 ? "يومين" : "أيام"}
-              </div>
-            </div>
-          </Link>
-          <Link href="/qibla">
-            <div className="tile tile-teal rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Compass className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">اتجاه القبلة</span>
-              </div>
-              <div className="text-xs text-muted-foreground">
-                القبلة {getQibla(activeLoc.lat, activeLoc.lng).bearing.toFixed(1)}° من الشمال — {getQibla(activeLoc.lat, activeLoc.lng).distanceKm.toLocaleString("ar-EG")} كم من مكة
-              </div>
-            </div>
-          </Link>
-          <Link href="/asma">
-            <div className="tile tile-indigo rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Sparkles className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">أسماء الله الحسنى</span>
-              </div>
-              <div className="text-xs text-muted-foreground">الأسماء التسعة والتسعون ومعانيها</div>
-            </div>
-          </Link>
-          {/* [1.0.74] المميزات العميقة دون إنترنت */}
-          <Link href="/hifz">
-            <div className="tile tile-emerald rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Brain className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">الحفظ الذكي</span>
-              </div>
-              <div className="text-xs text-muted-foreground">مراجعة اليوم بتكرار متباعد — قيّم حفظك بعد القراءة</div>
-            </div>
-          </Link>
-          <Link href="/analytics">
-            <div className="tile tile-sky rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><ChartLine className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">تحليلات القراءة</span>
-              </div>
-              <div className="text-xs text-muted-foreground">الوتيرة والسلاسل وأضعف السور وتوقع إتمام الختمة</div>
-            </div>
-          </Link>
-          {/* [1.0.114] المميزات الأعمق — ست بطاقات جديدة؛ الشبكة الآن 16 بطاقة (8 صفوف × عمودين) */}
-          <Link href="/mutashabihat">
-            <div className="tile tile-rose rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Copy className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">المتشابهات</span>
-              </div>
-              <div className="text-xs text-muted-foreground">آيات متشابهة جنبًا إلى جنب والكلمة المختلفة مظللة + اختبار «من أي سورة؟»</div>
-            </div>
-          </Link>
-          <Link href="/topic-map">
-            <div className="tile tile-violet rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Share2 className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">خريطة مواضيع القرآن</span>
-              </div>
-              <div className="text-xs text-muted-foreground">تصفح مواضيع القرآن وآيات كل موضوع والمواضيع القريبة منها</div>
-            </div>
-          </Link>
-          <Link href="/hifz-trainer">
-            <div className="tile tile-amber rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Eye className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">مدرّب الحفظ</span>
-              </div>
-              <div className="text-xs text-muted-foreground">تلميح الكلمة الأولى وإعادة ترتيب الكلمات — باللمس فقط، بلا مايك</div>
-            </div>
-          </Link>
-          <Link href="/compare-tafsir">
-            <div className="tile tile-cyan rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Languages className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">التفسير المقارن</span>
-              </div>
-              <div className="text-xs text-muted-foreground">تفسير الميسر والجلالين جنبًا إلى جنب لنفس الآية</div>
-            </div>
-          </Link>
-          <Link href="/prophets">
-            <div className="tile tile-orange rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><ScrollText className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">قصص الأنبياء</span>
-              </div>
-              <div className="text-xs text-muted-foreground">قصة كل نبي من الآيات التي ذكرته، مرتبة بترتيب المصحف</div>
-            </div>
-          </Link>
-          {/* [1.0.118] قسم الأدعية */}
-          <Link href="/duas">
-            <div className="tile tile-rose rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><HandHeart className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">الأدعية</span>
-              </div>
-              <div className="text-xs text-muted-foreground">أدعية نصية كاملة + تسجيلات حصن المسلم — ٢٩٠ دعاءً و١٣١ تسجيلاً</div>
-            </div>
-          </Link>
-          <Link href="/deep-stats">
-            <div className="tile tile-fuchsia rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Hash className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">إحصائيات القرآن العميقة</span>
-              </div>
-              <div className="text-xs text-muted-foreground">أكثر الكلمات تكرارًا والكلمات النادرة وإحصاء كل سورة</div>
-            </div>
-          </Link>
-          {/* [1.0.120] المميزات الست الجديدة */}
-          <Link href="/hifz-plan">
-            <div className="tile tile-emerald rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><CalendarCheck className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">خطة حفظ القرآن</span>
-              </div>
-              <div className="text-xs text-muted-foreground">احفظ القرآن كاملًا بخطة سنة أو سنتين أو ثلاث — هدف يومي ومراجعة</div>
-            </div>
-          </Link>
-          <Link href="/hifz-challenge">
-            <div className="tile tile-amber rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Trophy className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">تحدي الحفظ</span>
-              </div>
-              <div className="text-xs text-muted-foreground">أكمل الآية ورتّب الآيات واختر الآية التالية — مستويات ونقاط</div>
-            </div>
-          </Link>
-          <Link href="/ruqyah">
-            <div className="tile tile-teal rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><ShieldCheck className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">الرقية الشرعية</span>
-              </div>
-              <div className="text-xs text-muted-foreground">آيات الرقية وأدعيتها — قراءة واستماع للسور كاملة</div>
-            </div>
-          </Link>
-          <Link href="/tajweed-lessons">
-            <div className="tile tile-sky rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><GraduationCap className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">دروس التجويد</span>
-              </div>
-              <div className="text-xs text-muted-foreground">١٨ درسًا خطوة بخطوة بأمثلة حقيقية من الآيات</div>
-            </div>
-          </Link>
-          <Link href="/hijri-calendar">
-            <div className="tile tile-violet rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><CalendarDays className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">التقويم الهجري</span>
-              </div>
-              <div className="text-xs text-muted-foreground">تقويم شهري هجري والمناسبات الإسلامية والعد التنازلي لرمضان</div>
-            </div>
-          </Link>
-          <Link href="/kids">
-            <div className="tile tile-rose rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Baby className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">وضع الأطفال</span>
-              </div>
-              <div className="text-xs text-muted-foreground">سور جزء عمّ بنص كبير ولعبة حفظ باللمس ونجوم</div>
-            </div>
-          </Link>
-          {/* [1.0.121] المميزات الست الجديدة */}
-          <Link href="/reciter-compare">
-            <div className="tile tile-indigo rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Users className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">اسمع الآية بسبعة قرّاء</span>
-              </div>
-              <div className="text-xs text-muted-foreground">نفس الآية بصوت كل القراء السبعة — ضغطة لكل قارئ</div>
-            </div>
-          </Link>
-          <Link href="/writing-test">
-            <div className="tile tile-orange rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><PenLine className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">اختبار الكتابة من الحفظ</span>
-              </div>
-              <div className="text-xs text-muted-foreground">اكتب الآية من حفظك والتصحيح كلمة بكلمة</div>
-            </div>
-          </Link>
-          <Link href="/fadael">
-            <div className="tile tile-yellow rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Sparkles className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">فضائل السور</span>
-              </div>
-              <div className="text-xs text-muted-foreground">فضل كل سورة ثبت بالأحاديث الصحيحة مع ذكر المصدر</div>
-            </div>
-          </Link>
-          <Link href="/makharij">
-            <div className="tile tile-cyan rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Mic className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">مخارج الحروف</span>
-              </div>
-              <div className="text-xs text-muted-foreground">دليل تفاعلي لمخارج الحروف السبعة عشر بأمثلة من الآيات</div>
-            </div>
-          </Link>
-          <Link href="/monthly-prayer">
-            <div className="tile tile-slate rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Clock className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">جدول مواقيت الشهر</span>
-              </div>
-              <div className="text-xs text-muted-foreground">مواقيت الشهر كاملاً وتذكير بقراءة الكهف يوم الجمعة</div>
-            </div>
-          </Link>
-          {/* [1.0.122] المميزات الست الجديدة */}
-          <Link href="/tafsir-search">
-            <div className="tile tile-teal rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Search className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">بحث داخل التفسير</span>
-              </div>
-              <div className="text-xs text-muted-foreground">ابحث في التيسير والجلالين والنتيجة توصلك للآية</div>
-            </div>
-          </Link>
-          <Link href="/playlists">
-            <div className="tile tile-rose rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><ListMusic className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">قوائم التشغيل الصوتية</span>
-              </div>
-              <div className="text-xs text-muted-foreground">جزء عمّ وسور الصباح وقبل النوم وقائمتك الخاصة</div>
-            </div>
-          </Link>
-          <Link href="/tajweed-drills">
-            <div className="tile tile-violet rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Target className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">تدريب أحكام التجويد</span>
-              </div>
-              <div className="text-xs text-muted-foreground">حدّد الحكم في الآية من آيات حقيقية مع نقاط ومستويات</div>
-            </div>
-          </Link>
-          <Link href="/revelation-order">
-            <div className="tile tile-amber rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Hash className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">ترتيب النزول</span>
-              </div>
-              <div className="text-xs text-muted-foreground">السور بترتيب نزولها مكية ومدنية مع سياق كل سورة</div>
-            </div>
-          </Link>
-          <Link href="/khatma-history">
-            <div className="tile tile-emerald rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><History className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">سجل الختمات</span>
-              </div>
-              <div className="text-xs text-muted-foreground">ختماتك الكاملة بتاريخها وتقدم الختمة الحالية</div>
-            </div>
-          </Link>
-          <Link href="/waqf-guide">
-            <div className="tile tile-sky rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Pause className="w-5 h-5" /></span>
-                <span className="font-arabic text-[15px] font-bold text-foreground">دليل الوقف والابتداء</span>
-              </div>
-              <div className="text-xs text-muted-foreground">علامات الوقف في المصحف بشرحها وأمثلة من الآيات</div>
-            </div>
-          </Link>
-        </div>
-
-        {/* Resume Listening */}
-        {inProgressSurahs.length > 0 && (
-          <div className="mb-6 bg-primary/5 border border-primary/20 rounded-3xl p-4">
-            <div className="text-sm text-primary font-arabic mb-3 flex items-center gap-2">
-              <span>▶</span>
-              <span>متابعة الاستماع</span>
-            </div>
-            <div className="flex gap-2 flex-wrap">
-              {inProgressSurahs
-                .sort((a, b) => b.updatedAt - a.updatedAt)
-                .slice(0, 5)
-                .map((p) => {
-                  const surah = SURAHS.find((s) => s.number === p.surahNumber);
-                  if (!surah) return null;
-                  const pct = Math.round((p.currentTime / p.duration) * 100);
-                  return (
-                    <Link key={p.surahNumber} href={`/surah/${p.surahNumber}`}>
-                      <div className="bg-card border border-primary/30 rounded-xl px-3 py-2 hover:border-primary/60 transition-colors cursor-pointer min-w-[100px]">
-                        <div className="font-arabic text-sm text-primary mb-1">{surah.name}</div>
-                        <div className="w-full h-1 bg-muted rounded-full overflow-hidden mb-1">
-                          <div className="h-full bg-primary rounded-full" style={{ width: `${pct}%` }} />
-                        </div>
-                        <div className="flex justify-between text-xs text-muted-foreground">
-                          <span>{formatTime(p.currentTime)}</span>
-                          <span>{pct}٪</span>
-                        </div>
-                      </div>
-                    </Link>
-                  );
-                })}
-            </div>
-          </div>
-        )}
-
-        {/* Classification Legend */}
-        <div className="card-modern mb-6 overflow-hidden">
+        {exactAlarmDenied && (
           <button
-            onClick={() => setShowLegend(!showLegend)}
-            className="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors"
+            onClick={openExactAlarmSettingsPage}
+            className="w-full text-center text-xs font-bold text-destructive underline underline-offset-2 -mt-1.5 mb-3"
           >
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Info className="w-4 h-4 text-primary" />
-              <span>تصنيف السور المكية والمدنية</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">مكية {meccanCount}</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">مدنية {medinanCount}</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">مختلف فيها {disputedCount}</span>
-              <svg className={`w-4 h-4 text-muted-foreground transition-transform ${showLegend ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
+            الأذان الكامل غير مفعّل — اضغط لفتحه
           </button>
+        )}
 
-          {showLegend && (
-            <div className="border-t border-border px-4 py-4 text-sm space-y-4 text-right">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-amber-50 dark:bg-amber-950/20 rounded-xl p-3 border border-amber-100 dark:border-amber-900">
-                  <div className="font-arabic text-base text-amber-700 dark:text-amber-400 mb-1.5">السور المكية ({meccanCount} سورة)</div>
-                  <div className="text-xs text-muted-foreground leading-relaxed">نزلت قبل الهجرة النبوية الشريفة. تركز على العقيدة والتوحيد والقصص وأحوال اليوم الآخر.</div>
-                </div>
-                <div className="bg-emerald-50 dark:bg-emerald-950/20 rounded-xl p-3 border border-emerald-100 dark:border-emerald-900">
-                  <div className="font-arabic text-base text-emerald-700 dark:text-emerald-400 mb-1.5">السور المدنية ({medinanCount} سورة)</div>
-                  <div className="text-xs text-muted-foreground leading-relaxed">نزلت بعد الهجرة. تتناول التشريعات والأحكام والمعاملات وقضايا المجتمع الإسلامي.</div>
-                </div>
-                <div className="bg-purple-50 dark:bg-purple-950/20 rounded-xl p-3 border border-purple-100 dark:border-purple-900">
-                  <div className="font-arabic text-base text-purple-700 dark:text-purple-400 mb-1.5">مختلف فيها ({disputedCount} سورة)</div>
-                  <div className="text-xs text-muted-foreground leading-relaxed">اختلف العلماء في تصنيفها مكيةً أو مدنية.</div>
-                </div>
+        {/* شبكة ٣×٣ */}
+        <div className="grid grid-cols-3 gap-2.5 mb-4 animate-fade-up" style={{ animationDelay: "120ms" }}>
+          {tiles.map(({ label, icon: Icon, color, href, action }) => {
+            const inner = (
+              <div className="bg-card border border-border rounded-[1.4rem] shadow-[0_10px_22px_-16px_rgb(1_73_62/0.45)] h-[82px] flex flex-col items-center justify-center gap-1.5 px-1 cursor-pointer active:scale-[0.96] transition-all">
+                <Icon className="w-9 h-9" style={{ color }} strokeWidth={1.9} />
+                <span className="text-[13px] font-bold text-foreground leading-tight text-center">
+                  {label}
+                </span>
               </div>
-            </div>
-          )}
-        </div>
-
-        {/* Search & Filter */}
-        <div className="flex flex-col sm:flex-row gap-3 mb-6 animate-fade-up" style={{ animationDelay: "320ms" }}>
-          <div className="relative flex-1">
-            <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input
-              type="search"
-              placeholder="ابحث عن سورة..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-card border border-border rounded-full pr-10 pl-4 py-3.5 text-sm shadow-md focus:outline-none focus:ring-2 focus:ring-primary/50 placeholder:text-muted-foreground"
-            />
-          </div>
-          <div className="flex gap-2">
-            {(["all", "meccan", "medinan", "disputed"] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-3 py-2.5 rounded-full text-sm font-sans transition-colors flex-1 sm:flex-none ${
-                  filter === f
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-card border border-border hover:bg-muted text-foreground"
-                }`}
-              >
-                {f === "all" ? "الكل" : f === "meccan" ? "مكية" : f === "medinan" ? "مدنية" : "مختلف فيها"}
+            );
+            return action === "drawer" ? (
+              <button key={label} onClick={() => setDrawerOpen(true)} aria-label="المزيد — كل الأقسام">
+                {inner}
               </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="text-xs text-muted-foreground mb-4">{filtered.length} سورة</div>
-
-        {/* Surah Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-          {filtered.map((surah) => {
-            const progress = allProgress[surah.number];
-            const pct = progress ? Math.round((progress.currentTime / progress.duration) * 100) : 0;
-            const done = isCompleted(surah.number);
-            const audioUrl = buildAudioUrl(reciter, surah.number);
-
-            return (
-              <div key={surah.number} className="relative group">
-                <Link href={`/surah/${surah.number}`}>
-                  <div className={`surah-card card-modern p-4 cursor-pointer hover:shadow-md relative overflow-hidden ${
-                    done
-                      ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50/50 dark:bg-emerald-950/10"
-                      : "border-border hover:border-primary/50"
-                  }`}>
-                    {progress && !done && (
-                      <div
-                        className="absolute bottom-0 left-0 h-0.5 bg-primary/50"
-                        style={{ width: `${pct}%` }}
-                      />
-                    )}
-                    {done && (
-                      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-400/60" />
-                    )}
-
-                    <div className="flex items-start justify-between mb-2">
-                      <span className={`text-sm font-bold rounded-full w-8 h-8 flex items-center justify-center font-sans flex-shrink-0 ${
-                        done
-                          ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400"
-                          : "bg-primary text-primary-foreground shadow-sm"
-                      }`}>
-                        {done ? <CheckCircle2 className="w-3.5 h-3.5" /> : surah.number}
-                      </span>
-                      <span className={`text-xs px-1.5 py-0.5 rounded-full ${
-                        surah.revelationType === "Meccan"
-                          ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-                          : surah.revelationType === "Medinan"
-                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-                          : "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400"
-                      }`}>
-                        {surah.revelationType === "Meccan" ? "مكية" : surah.revelationType === "Medinan" ? "مدنية" : "مختلف فيها"}
-                      </span>
-                    </div>
-
-                    <div className={`surah-name mb-1 text-center transition-colors ${
-                      done
-                        ? "text-emerald-700 dark:text-emerald-400"
-                        : "text-foreground group-hover:text-primary"
-                    }`}>
-                      {surah.name}
-                    </div>
-
-                    <div className="text-center">
-                      {done ? (
-                        <div className="text-xs text-emerald-600 dark:text-emerald-400">✓ مكتملة</div>
-                      ) : progress ? (
-                        <div className="text-xs text-primary">{pct}٪ مكتمل</div>
-                      ) : (
-                        <div className="text-xs text-muted-foreground">{surah.numberOfAyahs} آية</div>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-
-                {/* Download button — floats over bottom-right of card.
-                    Always visible: on a touch device there is no hover,
-                    so a hover-only button never appears. */}
-                <div className="absolute bottom-2 left-2 z-10">
-                  <DownloadButton
-                    surahNumber={surah.number}
-                    surahName={surah.name}
-                    reciterId={reciter.id}
-                    reciterName={reciter.name}
-                    audioUrl={audioUrl}
-                    compact
-                  />
-                </div>
-              </div>
+            ) : (
+              <Link key={label} href={href!}>
+                {inner}
+              </Link>
             );
           })}
         </div>
 
-        {filtered.length === 0 && (
-          <div className="text-center py-16 text-muted-foreground">
-            <div className="text-4xl mb-3">🔍</div>
-            <div>لا توجد نتائج للبحث "{search}"</div>
+        {/* آية اليوم */}
+        {verseAyah && verseSurah && (
+          <div className="animate-fade-up" style={{ animationDelay: "180ms" }}>
+            <div className="flex items-center gap-3 mb-2.5">
+              <span className="text-[15px] font-extrabold text-foreground">آية اليوم</span>
+              <span className="flex-1 h-px bg-border" />
+            </div>
+            <Link href={`/surah/${verseOfDay.surah}?ayah=${verseOfDay.ayah}`}>
+              <div
+                className="rounded-[1.4rem] border px-4 py-4 flex items-center gap-3 cursor-pointer active:scale-[0.99] transition-all shadow-[0_12px_26px_-18px_rgb(1_73_62/0.5)]"
+                style={{
+                  background: "linear-gradient(135deg,#FBF3DC,#F7EBC8)",
+                  borderColor: "#E8D9AC",
+                }}
+              >
+                {/* ميدالية زخرفية */}
+                <svg width="52" height="52" viewBox="0 0 52 52" className="shrink-0" aria-hidden="true">
+                  <path d="M26 3 L32 14 L44 10 L41 22 L50 26 L41 30 L44 42 L32 38 L26 49 L20 38 L8 42 L11 30 L2 26 L11 22 L8 10 L20 14 Z"
+                    fill="#01493E" stroke="#D9A92C" strokeWidth="1.6" />
+                  <circle cx="26" cy="26" r="10.5" fill="#F7EFDA" stroke="#D9A92C" strokeWidth="1.4" />
+                  <path d="M26 19c-1.8-1.6-4.4-2.2-7-2.1v12.4c2.6-.1 5.2.5 7 2.1 1.8-1.6 4.4-2.2 7-2.1V16.9c-2.6-.1-5.2.5-7 2.1Z" fill="#0A7D5C" />
+                </svg>
+                <div className="flex-1 min-w-0 text-center">
+                  <div
+                    className="quran-text"
+                    dir="rtl"
+                    style={{ color: "#123B33", fontSize: "1.45rem", lineHeight: 1.95 }}
+                  >
+                    {displayAyahText(verseOfDay.surah, verseOfDay.ayah, verseAyah.text)}
+                  </div>
+                  <div className="text-xs font-bold mt-0.5" style={{ color: "#8A6D2F" }}>
+                    [{verseSurah.name}: {toArabicNum(verseOfDay.ayah)}]
+                  </div>
+                </div>
+              </div>
+            </Link>
           </div>
         )}
+
+        <div className="text-center text-[11px] text-muted-foreground mt-4">
+          رواية قالون عن نافع — القرآن الكريم
+        </div>
       </div>
 
-      <footer className="text-center py-6 text-xs text-muted-foreground border-t border-border mt-8">
-        <div>رواية قالون عن نافع — القرآن الكريم</div>
-        <div className="mt-1 text-muted-foreground/60">مصدر الصوت: موقع القرآن الكريم</div>
-      </footer>
+      {/* قائمة الثلاث شرطات: كل الأقسام */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-[60]" role="dialog" aria-label="كل الأقسام">
+          <div
+            className="absolute inset-0 bg-black/45 backdrop-blur-[2px] animate-fade-up"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <aside className="drawer-panel absolute top-0 bottom-0 right-0 w-[86%] max-w-sm bg-background shadow-2xl flex flex-col overflow-hidden">
+            {/* رأس القائمة */}
+            <div
+              className="px-4 pb-4 text-white relative overflow-hidden shrink-0"
+              style={{
+                background: "linear-gradient(130deg,#01493E,#0A7D5C)",
+                paddingTop: "max(2.25rem, calc(env(safe-area-inset-top, 0px) + 1.25rem))",
+              }}
+            >
+              <div className="hero-pattern absolute inset-0 pointer-events-none" />
+              <div className="relative flex items-center gap-3">
+                <AppEmblem size={46} />
+                <div className="flex-1 min-w-0">
+                  <div className="text-lg font-extrabold leading-tight">ترتيل ليبيا</div>
+                  <div className="text-[11.5px] text-white/80 leading-tight">
+                    القرآن الكريم برواية قالون عن نافع
+                  </div>
+                </div>
+                <button
+                  onClick={() => setDrawerOpen(false)}
+                  className="p-2 rounded-full bg-white/15 hover:bg-white/25 transition-colors active:scale-95"
+                  aria-label="إغلاق القائمة"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="relative mt-3.5 bg-white/12 rounded-2xl px-3.5 py-2.5 backdrop-blur-sm">
+                <div className="flex items-center justify-between text-[12.5px] font-bold">
+                  <span>{isKhatmaComplete ? "🎉 أتممت الختمة" : "ختمة القرآن الكريم"}</span>
+                  <span className="tabular-nums">{totalCompleted}/114 · {khatmaPct}٪</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-white/25 mt-1.5 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#F2CE6B] transition-all duration-500"
+                    style={{ width: `${khatmaPct}%` }}
+                  />
+                </div>
+                <div className="text-[11.5px] text-white/85 mt-1.5">
+                  {todayDone
+                    ? "✓ ورد اليوم مكتمل"
+                    : `ورد اليوم: ${startPage === endPage ? `صفحة ${startPage}` : `الصفحات ${startPage} – ${endPage}`}`}
+                  {streak > 0 && ` · 🔥 ${streak} ${streak === 1 ? "يوم" : streak === 2 ? "يومين" : "أيام"}`}
+                </div>
+              </div>
+            </div>
+
+            {/* الأقسام */}
+            <div className="flex-1 overflow-y-auto px-3 py-3">
+              {drawerGroups.map((group) => (
+                <div key={group.title} className="mb-4">
+                  <div className="section-label text-sm px-1.5 mb-1.5">{group.title}</div>
+                  <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-[0_10px_22px_-18px_rgb(1_73_62/0.45)]">
+                    {group.items.map(({ label, icon: Icon, color, href, badge }, i) => (
+                      <Link key={label} href={href}>
+                        <button
+                          onClick={() => setDrawerOpen(false)}
+                          className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-right hover:bg-muted/60 active:bg-muted transition-colors ${
+                            i > 0 ? "border-t border-border/70" : ""
+                          }`}
+                        >
+                          <span
+                            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                            style={{ background: `${color}1F`, color }}
+                          >
+                            <Icon className="w-5 h-5" strokeWidth={2} />
+                          </span>
+                          <span className="flex-1 text-[14.5px] font-bold text-foreground leading-snug">
+                            {label}
+                          </span>
+                          {badge && (
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary shrink-0">
+                              {badge}
+                            </span>
+                          )}
+                          <ChevronLeft className="w-4 h-4 text-muted-foreground shrink-0" />
+                        </button>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+              {/* التطبيق */}
+              <div className="mb-2">
+                <div className="section-label text-sm px-1.5 mb-1.5">التطبيق</div>
+                <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-[0_10px_22px_-18px_rgb(1_73_62/0.45)]">
+                  <button
+                    onClick={toggleDarkMode}
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 text-right hover:bg-muted/60 active:bg-muted transition-colors"
+                  >
+                    <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#4755691F", color: "#475569" }}>
+                      {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                    </span>
+                    <span className="flex-1 text-[14.5px] font-bold text-foreground">
+                      {darkMode ? "الوضع النهاري" : "الوضع الليلي"}
+                    </span>
+                  </button>
+                  <div className="flex items-center gap-3 px-3.5 py-2.5 border-t border-border/70">
+                    <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#01493E1F", color: "#01493E" }}>
+                      <Quote className="w-5 h-5" />
+                    </span>
+                    <span className="flex-1 text-[14.5px] font-bold text-foreground">حول التطبيق</span>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                      الإصدار 1.0.125
+                    </span>
+                  </div>
+                </div>
+                <div className="text-center text-[11px] text-muted-foreground mt-3 pb-2">
+                  رواية قالون عن نافع — يعمل دون إنترنت
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
     </div>
   );
 }
