@@ -402,18 +402,19 @@ export default function PrayerTimesPage({ darkMode, toggleDarkMode }: PrayerTime
         </div>
 
         {/* Next prayer */}
-        <div className="bg-gradient-to-l from-primary/15 to-primary/5 border border-primary/30 rounded-2xl p-5 text-center">
-          <div className="text-xs text-muted-foreground mb-1">الصلاة القادمة</div>
-          <div className="font-arabic text-3xl text-primary mb-1">{PRAYER_NAMES[next.key]}</div>
-          <div className="text-2xl font-bold tabular-nums">{formatPrayerTime(next.time)}</div>
-          <div className="text-sm text-muted-foreground mt-1">
+        <div className="hero-gradient rounded-[2rem] p-6 text-center shadow-xl relative overflow-hidden"><div className="hero-pattern absolute inset-0 pointer-events-none" /><div className="relative">
+          <div className="text-xs hero-muted mb-1">الصلاة القادمة</div>
+          <div className="font-arabic text-4xl font-bold mb-1" style={{ color: "#F2CE6B" }}>{PRAYER_NAMES[next.key]}</div>
+          <div className="text-4xl font-extrabold tabular-nums">{formatPrayerTime(next.time)}</div>
+          <div className="text-sm hero-muted mt-1">
             متبقٍّ {formatCountdown(next.time.getTime() - now.getTime())}
           </div>
           {currentIqama && (
-            <div className="text-sm text-emerald-600 dark:text-emerald-400 mt-2">
+            <div className="text-sm font-bold mt-2" style={{ color: "#F2CE6B" }}>
               الإقامة بعد {formatCountdown(currentIqama.time.getTime() - now.getTime())} — صلاة {PRAYER_NAMES[currentIqama.key]}
             </div>
           )}
+          </div>
         </div>
 
         {/* Today's prayers */}

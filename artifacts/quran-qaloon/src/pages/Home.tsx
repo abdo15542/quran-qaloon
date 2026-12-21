@@ -150,7 +150,7 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
       <header className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="w-10 h-10 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-sm">
+            <span className="w-10 h-10 rounded-2xl bg-[#F2CE6B] text-emerald-950 flex items-center justify-center shadow-sm">
               <BookOpen className="w-5 h-5" />
             </span>
             <div>
@@ -186,6 +186,12 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
               <span className="w-1.5 h-1.5 rotate-45 bg-[#F2CE6B]" />
               <span className="w-8 h-px bg-[#F2CE6B]/50" />
             </div>
+            <div className="text-center text-xl font-extrabold mb-1">رفيقك اليومي مع القرآن</div>
+            <div className="flex flex-wrap justify-center gap-1.5 mb-4">
+              {["القرآن برواية قالون", "الأذكار", "مواقيت الصلاة", "التسبيح", "الأدعية"].map((c) => (
+                <span key={c} className="text-[11px] font-bold bg-white/15 backdrop-blur px-2.5 py-1 rounded-full">{c}</span>
+              ))}
+            </div>
             <div className="flex justify-center mb-5">
               <span className="hero-muted text-xs bg-white/10 backdrop-blur px-3 py-1.5 rounded-full">
                 {formatHijriDate(now)} — {activeLoc.label}
@@ -218,7 +224,7 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
             الشبكة، لا نسخة مكررة. (1.0.93 وضعتهما في صف ضيّق من عمودين —
             المستخدم: «أريدهما فوق على شكل بطاقات».) */}
         <Link href="/wird">
-          <div className="bg-gradient-to-l from-amber-500/15 to-amber-500/5 border border-amber-500/30 rounded-3xl p-4 mb-3 hover:border-amber-500/60 hover:shadow-md active:scale-[0.99] transition-all cursor-pointer animate-fade-up" style={{ animationDelay: "60ms" }}>
+          <div className="tile tile-amber rounded-3xl p-4 mb-3 hover:shadow-lg active:scale-[0.99] transition-all cursor-pointer animate-fade-up" style={{ animationDelay: "60ms" }}>
             <div className="flex items-center gap-2 mb-1.5">
               <span className="text-lg">📖</span>
               <span className="font-arabic text-base text-foreground">وردي اليومي</span>
@@ -243,11 +249,11 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
 
         {/* المصحف — مصحف الجماهيرية بملء الشاشة للقراءة السريعة */}
         <Link href={`/reading/${lastMushafPage}`}>
-          <div className="bg-gradient-to-l from-primary/15 to-primary/5 border border-primary/30 rounded-3xl p-4 mb-6 hover:border-primary/60 hover:shadow-md active:scale-[0.99] transition-all cursor-pointer animate-fade-up" style={{ animationDelay: "100ms" }}>
+          <div className="tile tile-emerald rounded-3xl p-4 mb-6 hover:shadow-lg active:scale-[0.99] transition-all cursor-pointer animate-fade-up" style={{ animationDelay: "100ms" }}>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0"><BookOpen className="w-5 h-5" /></span>
+              <span className="w-10 h-10 rounded-2xl icon-chip flex items-center justify-center shrink-0"><BookOpen className="w-5 h-5" /></span>
               <span className="font-arabic text-base text-foreground">المصحف</span>
-              <span className="text-xs text-primary bg-primary/10 px-2 py-0.5 rounded-full">مصحف الجماهيرية • ٦٠٢ صفحة</span>
+              <span className="text-xs text-white bg-white/25 px-2 py-0.5 rounded-full">مصحف الجماهيرية • ٦٠٢ صفحة</span>
             </div>
             <div className="text-xs text-muted-foreground">
               {lastMushafPage > 1
@@ -328,9 +334,9 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
         {/* آية اليوم */}
         {verseAyah && verseSurah && (
           <Link href={`/surah/${verseOfDay.surah}?ayah=${verseOfDay.ayah}`}>
-            <div className="card-modern p-5 pt-4 mb-6 cursor-pointer hover:shadow-lg active:scale-[0.99] transition-all border-r-4 border-r-amber-500 animate-fade-up" style={{ animationDelay: "180ms" }}>
+            <div className="card-modern verse-card p-5 pt-6 mb-6 cursor-pointer hover:shadow-lg active:scale-[0.99] transition-all animate-fade-up" style={{ animationDelay: "180ms" }}>
               <div className="flex items-center gap-2 mb-2">
-                <span className="w-9 h-9 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full tile tile-amber flex items-center justify-center shrink-0">
                   <Quote className="w-4 h-4" />
                 </span>
                 <span className="font-bold text-[15px] text-foreground">آية اليوم</span>
@@ -353,9 +359,9 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
         </div>
         <div className="grid grid-cols-2 gap-3 mb-6 animate-fade-up" style={{ animationDelay: "240ms" }}>
           <Link href="/favourites">
-            <div className="rounded-3xl border border-rose-500/25 bg-rose-500/[0.08] dark:bg-rose-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-rose rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-rose-500 flex items-center justify-center shrink-0 shadow-sm"><Heart className="w-5 h-5 fill-rose-500" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Heart className="w-5 h-5 fill-rose-500" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">المفضلة</span>
               </div>
               <div className="text-xs text-muted-foreground">
@@ -366,27 +372,27 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
             </div>
           </Link>
           <Link href="/juz">
-            <div className="rounded-3xl border border-emerald-500/25 bg-emerald-500/[0.08] dark:bg-emerald-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-emerald rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-primary flex items-center justify-center shrink-0 shadow-sm"><BookOpen className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><BookOpen className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">الأجزاء</span>
               </div>
               <div className="text-xs text-muted-foreground">تصفح المصحف بالجزء — ٣٠ جزءًا</div>
             </div>
           </Link>
           <Link href="/hizb">
-            <div className="rounded-3xl border border-violet-500/25 bg-violet-500/[0.08] dark:bg-violet-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-violet rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0 shadow-sm"><BookOpen className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><BookOpen className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">الأحزاب</span>
               </div>
               <div className="text-xs text-muted-foreground">تصفح المصحف بالحزب — ٦٠ حزبًا وآيات السجدة</div>
             </div>
           </Link>
           <Link href="/prayer-times">
-            <div className="rounded-3xl border border-amber-500/25 bg-amber-500/[0.08] dark:bg-amber-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-amber rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-sm"><Clock className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Clock className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">أوقات الصلاة</span>
               </div>
               <div className="text-xs text-muted-foreground">أوقات الصلوات الخمس والأذان الكامل · {activeLoc.label}</div>
@@ -397,7 +403,7 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
                     e.stopPropagation();
                     openExactAlarmSettingsPage();
                   }}
-                  className="text-xs text-amber-600 dark:text-amber-400 mt-1.5 cursor-pointer"
+                  className="text-xs font-bold text-white underline underline-offset-2 mt-1.5 cursor-pointer"
                 >
                   الأذان الكامل غير مفعّل — اضغط لفتحه
                 </div>
@@ -405,9 +411,9 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
             </div>
           </Link>
           <Link href="/stats">
-            <div className="rounded-3xl border border-sky-500/25 bg-sky-500/[0.08] dark:bg-sky-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-sky rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 shadow-sm"><BarChart3 className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><BarChart3 className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">إحصائياتي</span>
               </div>
               <div className="text-xs text-muted-foreground">
@@ -416,9 +422,9 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
             </div>
           </Link>
           <Link href="/qibla">
-            <div className="rounded-3xl border border-teal-500/25 bg-teal-500/[0.08] dark:bg-teal-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-teal rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 shadow-sm"><Compass className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Compass className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">اتجاه القبلة</span>
               </div>
               <div className="text-xs text-muted-foreground">
@@ -427,9 +433,9 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
             </div>
           </Link>
           <Link href="/asma">
-            <div className="rounded-3xl border border-indigo-500/25 bg-indigo-500/[0.08] dark:bg-indigo-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-indigo rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 shadow-sm"><Sparkles className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Sparkles className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">أسماء الله الحسنى</span>
               </div>
               <div className="text-xs text-muted-foreground">الأسماء التسعة والتسعون ومعانيها</div>
@@ -437,18 +443,18 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
           </Link>
           {/* [1.0.74] المميزات العميقة دون إنترنت */}
           <Link href="/hifz">
-            <div className="rounded-3xl border border-emerald-500/25 bg-emerald-500/[0.08] dark:bg-emerald-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-emerald rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-sm"><Brain className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Brain className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">الحفظ الذكي</span>
               </div>
               <div className="text-xs text-muted-foreground">مراجعة اليوم بتكرار متباعد — قيّم حفظك بعد القراءة</div>
             </div>
           </Link>
           <Link href="/analytics">
-            <div className="rounded-3xl border border-sky-500/25 bg-sky-500/[0.08] dark:bg-sky-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-sky rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 shadow-sm"><ChartLine className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><ChartLine className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">تحليلات القراءة</span>
               </div>
               <div className="text-xs text-muted-foreground">الوتيرة والسلاسل وأضعف السور وتوقع إتمام الختمة</div>
@@ -456,45 +462,45 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
           </Link>
           {/* [1.0.114] المميزات الأعمق — ست بطاقات جديدة؛ الشبكة الآن 16 بطاقة (8 صفوف × عمودين) */}
           <Link href="/mutashabihat">
-            <div className="rounded-3xl border border-rose-500/25 bg-rose-500/[0.08] dark:bg-rose-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-rose rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 shadow-sm"><Copy className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Copy className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">المتشابهات</span>
               </div>
               <div className="text-xs text-muted-foreground">آيات متشابهة جنبًا إلى جنب والكلمة المختلفة مظللة + اختبار «من أي سورة؟»</div>
             </div>
           </Link>
           <Link href="/topic-map">
-            <div className="rounded-3xl border border-violet-500/25 bg-violet-500/[0.08] dark:bg-violet-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-violet rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0 shadow-sm"><Share2 className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Share2 className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">خريطة مواضيع القرآن</span>
               </div>
               <div className="text-xs text-muted-foreground">تصفح مواضيع القرآن وآيات كل موضوع والمواضيع القريبة منها</div>
             </div>
           </Link>
           <Link href="/hifz-trainer">
-            <div className="rounded-3xl border border-amber-500/25 bg-amber-500/[0.08] dark:bg-amber-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-amber rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-sm"><Eye className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Eye className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">مدرّب الحفظ</span>
               </div>
               <div className="text-xs text-muted-foreground">تلميح الكلمة الأولى وإعادة ترتيب الكلمات — باللمس فقط، بلا مايك</div>
             </div>
           </Link>
           <Link href="/compare-tafsir">
-            <div className="rounded-3xl border border-cyan-500/25 bg-cyan-500/[0.08] dark:bg-cyan-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-cyan rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0 shadow-sm"><Languages className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Languages className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">التفسير المقارن</span>
               </div>
               <div className="text-xs text-muted-foreground">تفسير الميسر والجلالين جنبًا إلى جنب لنفس الآية</div>
             </div>
           </Link>
           <Link href="/prophets">
-            <div className="rounded-3xl border border-orange-500/25 bg-orange-500/[0.08] dark:bg-orange-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-orange rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0 shadow-sm"><ScrollText className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><ScrollText className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">قصص الأنبياء</span>
               </div>
               <div className="text-xs text-muted-foreground">قصة كل نبي من الآيات التي ذكرته، مرتبة بترتيب المصحف</div>
@@ -502,18 +508,18 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
           </Link>
           {/* [1.0.118] قسم الأدعية */}
           <Link href="/duas">
-            <div className="rounded-3xl border border-rose-500/25 bg-rose-500/[0.08] dark:bg-rose-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-rose rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 shadow-sm"><HandHeart className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><HandHeart className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">الأدعية</span>
               </div>
               <div className="text-xs text-muted-foreground">أدعية نصية كاملة + تسجيلات حصن المسلم — ٢٩٠ دعاءً و١٣١ تسجيلاً</div>
             </div>
           </Link>
           <Link href="/deep-stats">
-            <div className="rounded-3xl border border-fuchsia-500/25 bg-fuchsia-500/[0.08] dark:bg-fuchsia-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-fuchsia rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center shrink-0 shadow-sm"><Hash className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Hash className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">إحصائيات القرآن العميقة</span>
               </div>
               <div className="text-xs text-muted-foreground">أكثر الكلمات تكرارًا والكلمات النادرة وإحصاء كل سورة</div>
@@ -521,54 +527,54 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
           </Link>
           {/* [1.0.120] المميزات الست الجديدة */}
           <Link href="/hifz-plan">
-            <div className="rounded-3xl border border-emerald-500/25 bg-emerald-500/[0.08] dark:bg-emerald-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-emerald rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-sm"><CalendarCheck className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><CalendarCheck className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">خطة حفظ القرآن</span>
               </div>
               <div className="text-xs text-muted-foreground">احفظ القرآن كاملًا بخطة سنة أو سنتين أو ثلاث — هدف يومي ومراجعة</div>
             </div>
           </Link>
           <Link href="/hifz-challenge">
-            <div className="rounded-3xl border border-amber-500/25 bg-amber-500/[0.08] dark:bg-amber-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-amber rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-sm"><Trophy className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Trophy className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">تحدي الحفظ</span>
               </div>
               <div className="text-xs text-muted-foreground">أكمل الآية ورتّب الآيات واختر الآية التالية — مستويات ونقاط</div>
             </div>
           </Link>
           <Link href="/ruqyah">
-            <div className="rounded-3xl border border-teal-500/25 bg-teal-500/[0.08] dark:bg-teal-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-teal rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 shadow-sm"><ShieldCheck className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><ShieldCheck className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">الرقية الشرعية</span>
               </div>
               <div className="text-xs text-muted-foreground">آيات الرقية وأدعيتها — قراءة واستماع للسور كاملة</div>
             </div>
           </Link>
           <Link href="/tajweed-lessons">
-            <div className="rounded-3xl border border-sky-500/25 bg-sky-500/[0.08] dark:bg-sky-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-sky rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 shadow-sm"><GraduationCap className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><GraduationCap className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">دروس التجويد</span>
               </div>
               <div className="text-xs text-muted-foreground">١٨ درسًا خطوة بخطوة بأمثلة حقيقية من الآيات</div>
             </div>
           </Link>
           <Link href="/hijri-calendar">
-            <div className="rounded-3xl border border-violet-500/25 bg-violet-500/[0.08] dark:bg-violet-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-violet rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0 shadow-sm"><CalendarDays className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><CalendarDays className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">التقويم الهجري</span>
               </div>
               <div className="text-xs text-muted-foreground">تقويم شهري هجري والمناسبات الإسلامية والعد التنازلي لرمضان</div>
             </div>
           </Link>
           <Link href="/kids">
-            <div className="rounded-3xl border border-rose-500/25 bg-rose-500/[0.08] dark:bg-rose-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-rose rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 shadow-sm"><Baby className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Baby className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">وضع الأطفال</span>
               </div>
               <div className="text-xs text-muted-foreground">سور جزء عمّ بنص كبير ولعبة حفظ باللمس ونجوم</div>
@@ -576,45 +582,45 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
           </Link>
           {/* [1.0.121] المميزات الست الجديدة */}
           <Link href="/reciter-compare">
-            <div className="rounded-3xl border border-indigo-500/25 bg-indigo-500/[0.08] dark:bg-indigo-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-indigo rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 shadow-sm"><Users className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Users className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">اسمع الآية بسبعة قرّاء</span>
               </div>
               <div className="text-xs text-muted-foreground">نفس الآية بصوت كل القراء السبعة — ضغطة لكل قارئ</div>
             </div>
           </Link>
           <Link href="/writing-test">
-            <div className="rounded-3xl border border-orange-500/25 bg-orange-500/[0.08] dark:bg-orange-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-orange rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0 shadow-sm"><PenLine className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><PenLine className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">اختبار الكتابة من الحفظ</span>
               </div>
               <div className="text-xs text-muted-foreground">اكتب الآية من حفظك والتصحيح كلمة بكلمة</div>
             </div>
           </Link>
           <Link href="/fadael">
-            <div className="rounded-3xl border border-yellow-500/25 bg-yellow-500/[0.08] dark:bg-yellow-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-yellow rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-yellow-600 dark:text-yellow-400 flex items-center justify-center shrink-0 shadow-sm"><Sparkles className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Sparkles className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">فضائل السور</span>
               </div>
               <div className="text-xs text-muted-foreground">فضل كل سورة ثبت بالأحاديث الصحيحة مع ذكر المصدر</div>
             </div>
           </Link>
           <Link href="/makharij">
-            <div className="rounded-3xl border border-cyan-500/25 bg-cyan-500/[0.08] dark:bg-cyan-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-cyan rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0 shadow-sm"><Mic className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Mic className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">مخارج الحروف</span>
               </div>
               <div className="text-xs text-muted-foreground">دليل تفاعلي لمخارج الحروف السبعة عشر بأمثلة من الآيات</div>
             </div>
           </Link>
           <Link href="/monthly-prayer">
-            <div className="rounded-3xl border border-slate-500/25 bg-slate-500/[0.08] dark:bg-slate-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-slate rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-400 flex items-center justify-center shrink-0 shadow-sm"><Clock className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Clock className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">جدول مواقيت الشهر</span>
               </div>
               <div className="text-xs text-muted-foreground">مواقيت الشهر كاملاً وتذكير بقراءة الكهف يوم الجمعة</div>
@@ -622,54 +628,54 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
           </Link>
           {/* [1.0.122] المميزات الست الجديدة */}
           <Link href="/tafsir-search">
-            <div className="rounded-3xl border border-teal-500/25 bg-teal-500/[0.08] dark:bg-teal-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-teal rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 shadow-sm"><Search className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Search className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">بحث داخل التفسير</span>
               </div>
               <div className="text-xs text-muted-foreground">ابحث في التيسير والجلالين والنتيجة توصلك للآية</div>
             </div>
           </Link>
           <Link href="/playlists">
-            <div className="rounded-3xl border border-rose-500/25 bg-rose-500/[0.08] dark:bg-rose-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-rose rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 shadow-sm"><ListMusic className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><ListMusic className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">قوائم التشغيل الصوتية</span>
               </div>
               <div className="text-xs text-muted-foreground">جزء عمّ وسور الصباح وقبل النوم وقائمتك الخاصة</div>
             </div>
           </Link>
           <Link href="/tajweed-drills">
-            <div className="rounded-3xl border border-violet-500/25 bg-violet-500/[0.08] dark:bg-violet-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-violet rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0 shadow-sm"><Target className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Target className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">تدريب أحكام التجويد</span>
               </div>
               <div className="text-xs text-muted-foreground">حدّد الحكم في الآية من آيات حقيقية مع نقاط ومستويات</div>
             </div>
           </Link>
           <Link href="/revelation-order">
-            <div className="rounded-3xl border border-amber-500/25 bg-amber-500/[0.08] dark:bg-amber-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-amber rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-sm"><Hash className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Hash className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">ترتيب النزول</span>
               </div>
               <div className="text-xs text-muted-foreground">السور بترتيب نزولها مكية ومدنية مع سياق كل سورة</div>
             </div>
           </Link>
           <Link href="/khatma-history">
-            <div className="rounded-3xl border border-emerald-500/25 bg-emerald-500/[0.08] dark:bg-emerald-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-emerald rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-sm"><History className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><History className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">سجل الختمات</span>
               </div>
               <div className="text-xs text-muted-foreground">ختماتك الكاملة بتاريخها وتقدم الختمة الحالية</div>
             </div>
           </Link>
           <Link href="/waqf-guide">
-            <div className="rounded-3xl border border-sky-500/25 bg-sky-500/[0.08] dark:bg-sky-500/10 p-4 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer">
+            <div className="tile tile-sky rounded-3xl p-4 h-full hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-11 h-11 rounded-2xl bg-white/80 dark:bg-white/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 shadow-sm"><Pause className="w-5 h-5" /></span>
+                <span className="w-11 h-11 rounded-2xl icon-chip flex items-center justify-center shrink-0"><Pause className="w-5 h-5" /></span>
                 <span className="font-arabic text-[15px] font-bold text-foreground">دليل الوقف والابتداء</span>
               </div>
               <div className="text-xs text-muted-foreground">علامات الوقف في المصحف بشرحها وأمثلة من الآيات</div>
@@ -812,7 +818,7 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
                       <span className={`text-sm font-bold rounded-full w-8 h-8 flex items-center justify-center font-sans flex-shrink-0 ${
                         done
                           ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400"
-                          : "bg-primary/10 text-primary"
+                          : "bg-primary text-primary-foreground shadow-sm"
                       }`}>
                         {done ? <CheckCircle2 className="w-3.5 h-3.5" /> : surah.number}
                       </span>

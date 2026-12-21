@@ -1160,7 +1160,7 @@ export default function ReadingMode({
           the bottom bar is shown — the bar is the interface then). */}
       {!showTools && !showBottomBar && (
         <div
-          className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-card/85 backdrop-blur border border-border px-3 py-1.5 rounded-full text-xs text-muted-foreground pointer-events-none whitespace-nowrap"
+          className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-[#01493e]/90 backdrop-blur border border-[#d9a92c]/60 px-3 py-1.5 rounded-full text-xs text-white/90 shadow-md pointer-events-none whitespace-nowrap"
           data-testid="reading-page-pill"
         >
           مصحف الجماهيرية • صفحة {toArabicNum(page)} / {toArabicNum(JAMAHIRIYA_TOTAL_PAGES)}
@@ -1172,7 +1172,7 @@ export default function ReadingMode({
       {!showTools && !showBottomBar && (
         <button
           onClick={() => setShowTools(true)}
-          className="absolute bottom-4 left-4 w-11 h-11 rounded-full bg-card/85 backdrop-blur border border-border text-foreground flex items-center justify-center shadow-md active:scale-95 transition-transform"
+          className="absolute bottom-4 left-4 w-11 h-11 rounded-full bg-[#01493e]/90 backdrop-blur border border-[#d9a92c]/60 text-white flex items-center justify-center shadow-md active:scale-95 transition-transform"
           aria-label="إظهار أدوات القراءة"
           title="أدوات القراءة"
         >
@@ -1185,7 +1185,7 @@ export default function ReadingMode({
       {!showTools && !showBottomBar && (
         <button
           onClick={() => setShowBottomBar(true)}
-          className="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-card/85 backdrop-blur border border-border text-foreground flex items-center justify-center shadow-md active:scale-95 transition-transform"
+          className="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-[#01493e]/90 backdrop-blur border border-[#d9a92c]/60 text-white flex items-center justify-center shadow-md active:scale-95 transition-transform"
           aria-label="إظهار شريط الأيقونات"
           title="شريط الأيقونات"
         >
@@ -1196,7 +1196,7 @@ export default function ReadingMode({
       {/* Tools overlay */}
       {showTools && (
         <div data-testid="reading-tools">
-          <div ref={toolsTopRef} className="absolute inset-x-0 top-0 bg-background/95 backdrop-blur border-b border-border">
+          <div ref={toolsTopRef} className="absolute inset-x-0 top-0 bg-[#01493e]/95 backdrop-blur border-b-2 border-[#d9a92c] text-white shadow-lg">
             {/* [1.0.107] pt-5 بدل py-3: الشريط كان ملاصقاً للحافة العليا
                 (العنوان على بعد ~16px فقط) فطلب المستخدم إنزاله تحت
                 قليلاً — +8px من الأعلى مع بقاء الحشوة السفلية كما هي،
@@ -1209,20 +1209,20 @@ export default function ReadingMode({
                     `/mushaf/${firstPageAyah ? getPageOfAyah(firstPageAyah.surah, firstPageAyah.ayah.numberInSurah) : 1}`
                   )
                 }
-                className="p-2 rounded-full hover:bg-muted transition-colors"
+                className="p-2 rounded-full hover:bg-white/15 transition-colors"
                 aria-label="العودة إلى المصحف"
                 title="العودة إلى المصحف المدني (٦٠٤)"
               >
                 <ArrowRight className="w-5 h-5" />
               </button>
-              <span className="font-arabic text-lg text-primary flex-1 whitespace-nowrap">وضع القراءة</span>
+              <span className="font-arabic text-lg font-bold text-white flex-1 whitespace-nowrap">وضع القراءة</span>
               {/* [1.0.106] حُذفت حبّة رقم الصفحة من الشريط العلوي: كانت
                   تجعل الصف ~455px فيتجاوز 360px فيلتف العنوان سطرين.
                   الرقم ما زال ظاهراً في الشريط السفلي (أدوات ظاهرة)
                   والحبّة العائمة (أدوات مخفية). */}
               <button
                 onClick={toggleTajweed}
-                className={`p-2 rounded-full hover:bg-muted transition-colors ${tajweed ? "bg-primary/10 text-primary" : ""}`}
+                className={`p-2 rounded-full hover:bg-white/15 transition-colors ${tajweed ? "bg-white/20 text-[#F2CE6B]" : ""}`}
                 aria-label="تفعيل تلوين التجويد أو إيقافه"
                 title="تلوين التجويد"
               >
@@ -1230,18 +1230,18 @@ export default function ReadingMode({
               </button>
               <button
                 onClick={() => setShowIndex(true)}
-                className="p-2 rounded-full hover:bg-muted transition-colors"
+                className="p-2 rounded-full hover:bg-white/15 transition-colors"
                 aria-label="فهرس السور"
                 title="فهرس السور"
               >
                 <List className="w-4 h-4" />
               </button>
-              <button onClick={toggleDarkMode} className="p-2 rounded-full hover:bg-muted transition-colors" aria-label="تبديل الوضع الليلي">
+              <button onClick={toggleDarkMode} className="p-2 rounded-full hover:bg-white/15 transition-colors" aria-label="تبديل الوضع الليلي">
                 {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
               <button
                 onClick={() => setShowTools(false)}
-                className="p-2 rounded-full hover:bg-muted transition-colors"
+                className="p-2 rounded-full hover:bg-white/15 transition-colors"
                 aria-label="إخفاء الأدوات"
                 title="إخفاء الأدوات"
               >
@@ -1250,7 +1250,7 @@ export default function ReadingMode({
             </div>
             {tajweed && (
               <div className="px-4 pt-2 pb-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-                <span className="text-xs text-muted-foreground">أحكام التجويد — اضغط أي حرف ملوّن لشرح حكمه:</span>
+                <span className="text-xs text-white/85">أحكام التجويد — اضغط أي حرف ملوّن لشرح حكمه:</span>
                 {TAJWEED_LEGEND.map((item) => (
                   <span key={item.label} className="flex items-center gap-1 text-xs">
                     <span className={`w-2.5 h-2.5 rounded-full bg-current ${item.className}`} />
@@ -1260,23 +1260,23 @@ export default function ReadingMode({
               </div>
             )}
           </div>
-          <div className="absolute inset-x-0 bottom-0 bg-background/95 backdrop-blur border-t border-border px-4 py-3">
+          <div className="absolute inset-x-0 bottom-0 bg-[#01493e]/95 backdrop-blur border-t-2 border-[#d9a92c] text-white px-4 py-3 shadow-lg">
             <div className="flex items-center justify-between gap-2">
               {/* [1.0.80] لا أزرار لتقليب الصفحات — التقليب باليد فقط. */}
-              <span className="text-xs text-muted-foreground text-center flex-1">
+              <span className="text-xs text-white/85 text-center flex-1">
                 اضغط على أي آية لتشغيل صوتها، وعلى أي كلمة لمعانيها وجذرها والتفسير
               </span>
-              <span className="text-sm text-muted-foreground bg-card border border-border px-3 py-1.5 rounded-full whitespace-nowrap">
+              <span className="text-sm text-white bg-white/15 border border-white/25 px-3 py-1.5 rounded-full whitespace-nowrap">
                 صفحة {toArabicNum(page)} / {toArabicNum(JAMAHIRIYA_TOTAL_PAGES)}
               </span>
             </div>
             {/* [1.0.81] تكبير/تصغير الخط — يدوي (١٥–٣٦) أو تلقائي
                 (ملاءمة الصفحة كاملة). */}
             <div className="mt-3 flex items-center justify-center gap-2">
-              <span className="text-sm text-muted-foreground">حجم الخط</span>
+              <span className="text-sm text-white/85">حجم الخط</span>
               <button
                 onClick={() => bumpFont(-2)}
-                className="w-9 h-9 rounded-full bg-card border border-border text-lg leading-none active:scale-95 transition-transform"
+                className="w-9 h-9 rounded-full bg-white/15 border border-white/25 text-white text-lg leading-none active:scale-95 transition-transform"
                 aria-label="تصغير الخط"
                 title="تصغير الخط"
               >
@@ -1287,7 +1287,7 @@ export default function ReadingMode({
               </span>
               <button
                 onClick={() => bumpFont(2)}
-                className="w-9 h-9 rounded-full bg-card border border-border text-lg leading-none active:scale-95 transition-transform"
+                className="w-9 h-9 rounded-full bg-white/15 border border-white/25 text-white text-lg leading-none active:scale-95 transition-transform"
                 aria-label="تكبير الخط"
                 title="تكبير الخط"
               >
@@ -1296,7 +1296,7 @@ export default function ReadingMode({
               {manualFont > 0 && (
                 <button
                   onClick={() => setManualFont(0)}
-                  className="px-3 py-1.5 rounded-full bg-card border border-border text-xs active:scale-95 transition-transform"
+                  className="px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-white text-xs active:scale-95 transition-transform"
                 >
                   تلقائي
                 </button>
@@ -1317,7 +1317,7 @@ export default function ReadingMode({
                 inputMode="numeric"
                 placeholder="رقم الصفحة (١–٦٠٢)"
                 aria-label="رقم الصفحة"
-                className="w-44 px-3 py-2 rounded-xl bg-card border border-border text-sm text-center placeholder:text-muted-foreground"
+                className="w-44 px-3 py-2 rounded-xl bg-white text-emerald-950 border border-white/40 text-sm text-center placeholder:text-emerald-900/50"
               />
               <button
                 type="submit"
@@ -1451,7 +1451,7 @@ export default function ReadingMode({
           >
             <div className="font-arabic text-2xl text-primary">ترتيل ليبيا</div>
             <div className="text-sm text-muted-foreground mt-1">
-              الإصدار 1.0.123
+              الإصدار 1.0.124
             </div>
             <p className="text-sm mt-3 leading-relaxed">
               مصحف الجماهيرية — ٦٠٢ صفحة بالترقيم المطبوع، ٧ قرّاء برواية قالون

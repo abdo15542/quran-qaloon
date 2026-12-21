@@ -160,19 +160,19 @@ const TOTAL_TEXT = TEXT_CATEGORIES.reduce((s, c) => s + c.items.length, 0);
 const TOTAL_AUDIO = HISN_CHAPTERS.filter((c) => c.audio).length;
 
 const colorMap: Record<string, string> = {
-  amber: "bg-amber-50 border-amber-200 dark:bg-amber-950/30 dark:border-amber-800",
-  emerald: "bg-emerald-50 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800",
-  orange: "bg-orange-50 border-orange-200 dark:bg-orange-950/30 dark:border-orange-800",
-  rose: "bg-rose-50 border-rose-200 dark:bg-rose-950/30 dark:border-rose-800",
-  sky: "bg-sky-50 border-sky-200 dark:bg-sky-950/30 dark:border-sky-800",
+  amber: "tile tile-amber",
+  emerald: "tile tile-emerald",
+  orange: "tile tile-orange",
+  rose: "tile tile-rose",
+  sky: "tile tile-sky",
 };
 
 const textColorMap: Record<string, string> = {
-  amber: "text-amber-700 dark:text-amber-400",
-  emerald: "text-emerald-700 dark:text-emerald-400",
-  orange: "text-orange-700 dark:text-orange-400",
-  rose: "text-rose-700 dark:text-rose-400",
-  sky: "text-sky-700 dark:text-sky-400",
+  amber: "text-white",
+  emerald: "text-white",
+  orange: "text-white",
+  rose: "text-white",
+  sky: "text-white",
 };
 
 const bgColorMap: Record<string, string> = {
@@ -692,7 +692,7 @@ export default function DuasPage({ darkMode, toggleDarkMode }: DuasPageProps) {
                       key={cat.id}
                       data-testid={`duas-cat-${cat.id}`}
                       onClick={() => setOpenCat(cat.id)}
-                      className={`rounded-2xl border p-4 text-right transition-all active:scale-[0.98] ${colorMap[cat.color]}`}
+                      className={`rounded-3xl p-4 text-right transition-all active:scale-[0.98] hover:shadow-lg ${colorMap[cat.color]}`}
                     >
                       <div className="flex items-center gap-3">
                         <span className="text-2xl">{cat.icon}</span>
@@ -700,7 +700,7 @@ export default function DuasPage({ darkMode, toggleDarkMode }: DuasPageProps) {
                           <span className="block font-arabic text-base font-bold">{cat.name}</span>
                           <span className="block text-xs text-muted-foreground mt-0.5">{cat.description}</span>
                         </span>
-                        <span className={`text-xs font-sans px-2 py-1 rounded-full bg-white/70 dark:bg-black/20 ${textColorMap[cat.color]}`}>
+                        <span className={`text-xs font-sans px-2 py-1 rounded-full bg-white/25 ${textColorMap[cat.color]}`}>
                           {toArabicNum(cat.items.length)} دعاءً
                         </span>
                       </div>

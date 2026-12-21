@@ -185,25 +185,21 @@ export default function KidsModePage({ darkMode, toggleDarkMode }: KidsModePageP
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              {KIDS_SURAHS.map((s) => {
+              {KIDS_SURAHS.map((s, i) => {
                 const done = stars.includes(s.number);
                 return (
                   <button
                     key={s.number}
                     data-testid={`kids-surah-${s.number}`}
                     onClick={() => openSurah(s.number)}
-                    className={`rounded-3xl border p-4 text-right transition-all active:scale-[0.98] ${
-                      done
-                        ? "bg-amber-50 border-amber-300 dark:bg-amber-950/30 dark:border-amber-700"
-                        : "bg-card border-border hover:border-primary/50"
-                    }`}
+                    className={`tile ${["tile-emerald","tile-sky","tile-violet","tile-rose","tile-amber","tile-teal","tile-orange","tile-indigo"][i % 8]} rounded-3xl p-4 text-right transition-all active:scale-[0.98] hover:shadow-lg`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="w-10 h-10 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base font-bold flex-shrink-0">
+                      <span className="w-10 h-10 rounded-full icon-chip flex items-center justify-center text-base font-bold flex-shrink-0">
                         {toArabicNum(s.number)}
                       </span>
                       {done && (
-                        <Star className="w-7 h-7 text-amber-500 fill-amber-500 flex-shrink-0" />
+                        <Star className="w-7 h-7 text-white fill-white flex-shrink-0" />
                       )}
                     </div>
                     <span className="block font-arabic text-xl font-bold mt-2">{s.name}</span>

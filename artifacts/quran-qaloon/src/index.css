@@ -30,24 +30,26 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* التصميم الجديد (1.0.69): عاجي دافئ + زمردي عميق + ذهبي.
+/* التصميم الجديد (1.0.124): بطاقات بيضاء نظيفة وبلاطات أيقونات ملوّنة
+   زاهية لكل قسم (بروح واجهات IslamBook التي أرسلها المستخدم)، مع بقاء
+   هوية التطبيق: زمردي عميق #01493E + ذهبي.
    الخطوط (1.0.90): IBM Plex Sans Arabic للواجهة كلها، وUthman Taha لنص القرآن. */
 :root {
-  --background: 40 40% 96%;
-  --foreground: 160 30% 12%;
-  --border: 40 22% 86%;
-  --input: 40 22% 90%;
-  --ring: 160 55% 24%;
-  --card: 40 45% 100%;
-  --card-foreground: 160 30% 12%;
-  --primary: 160 58% 24%;
-  --primary-foreground: 40 40% 97%;
-  --secondary: 40 35% 92%;
-  --secondary-foreground: 160 30% 18%;
-  --muted: 40 30% 94%;
-  --muted-foreground: 40 14% 42%;
-  --accent: 43 78% 42%;
-  --accent-foreground: 40 40% 97%;
+  --background: 42 50% 98%;
+  --foreground: 163 35% 11%;
+  --border: 150 18% 88%;
+  --input: 150 18% 90%;
+  --ring: 160 65% 28%;
+  --card: 0 0% 100%;
+  --card-foreground: 163 35% 11%;
+  --primary: 163 76% 19%;
+  --primary-foreground: 42 50% 97%;
+  --secondary: 150 30% 93%;
+  --secondary-foreground: 163 35% 16%;
+  --muted: 150 25% 94%;
+  --muted-foreground: 160 12% 40%;
+  --accent: 43 85% 45%;
+  --accent-foreground: 42 50% 97%;
   --destructive: 0 70% 50%;
   --destructive-foreground: 40 40% 97%;
   --app-font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
@@ -225,4 +227,149 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* ===== إعادة تصميم 1.0.124: بلاطات ملوّنة وبطاقات بيضاء ===== */
+
+/* خلفية فاتحة نظيفة بتدرج خفيف من الأعلى (أخضر باهت إلى عاجي). */
+html:not(.dark) body {
+  background:
+    linear-gradient(180deg, hsl(152 45% 93%) 0%, hsl(42 50% 98%) 220px, hsl(42 50% 98%) 100%);
+  background-attachment: fixed;
+}
+
+/* الشريط العلوي في كل الصفحات: زمردي عميق متدرج بنص أبيض وخط ذهبي سفلي.
+   كل الصفحات تشترك في header.sticky نفسه، فتتوحد الواجهات كلها. */
+header.sticky {
+  background: linear-gradient(120deg, #01493e 0%, #046a52 60%, #0a7d5c 100%);
+  color: #fff;
+  border-bottom: 3px solid #d9a92c;
+  box-shadow: 0 10px 24px -14px rgb(1 73 62 / 0.55);
+}
+header.sticky .text-foreground,
+header.sticky .text-primary {
+  color: #fff;
+}
+header.sticky .text-muted-foreground {
+  color: rgb(255 255 255 / 0.78);
+}
+header.sticky button {
+  color: #fff;
+}
+header.sticky button:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+header.sticky input {
+  background: #fff;
+  color: hsl(163 35% 11%);
+}
+header.sticky .bg-primary\/10,
+header.sticky .bg-muted {
+  background: rgb(255 255 255 / 0.16);
+}
+
+/* الأزرار والشارات الأساسية: تدرج زمردي بدل لون مسطح. */
+html:not(.dark) .bg-primary {
+  background-image: linear-gradient(135deg, #0a7d5c 0%, #01493e 100%);
+}
+
+/* بطاقات بيضاء بظل ناعم أوضح — كل البطاقات في كل الصفحات. */
+.card-modern {
+  border-color: hsl(150 18% 90%);
+  box-shadow: 0 1px 2px rgb(1 73 62 / 0.05), 0 14px 30px -18px rgb(1 73 62 / 0.28);
+}
+div.bg-card {
+  box-shadow: 0 1px 2px rgb(1 73 62 / 0.04), 0 12px 28px -20px rgb(1 73 62 / 0.25);
+}
+.dark div.bg-card {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 28px -20px rgb(0 0 0 / 0.6);
+}
+
+/* عناوين أكبر وأوضح في كل الصفحات. */
+h1, h2 {
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+/* عنوان قسم مع شريط ذهبي جانبي. */
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: hsl(var(--primary));
+}
+.section-label::before {
+  content: "";
+  width: 5px;
+  height: 1.15em;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f2ce6b, #d9a92c);
+}
+
+/* بلاطة قسم ملوّنة: لون زاهٍ كامل، أيقونة بيضاء، نص أبيض. */
+.tile {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  border: none;
+  box-shadow: 0 14px 26px -14px rgb(0 0 0 / 0.45);
+}
+.tile::after {
+  content: "";
+  position: absolute;
+  top: -34px;
+  left: -34px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.13);
+  pointer-events: none;
+}
+.tile .text-foreground,
+.tile .font-arabic {
+  color: #fff;
+}
+.tile .text-muted-foreground {
+  color: rgb(255 255 255 / 0.9);
+}
+.tile svg {
+  color: #fff;
+}
+.tile .fill-rose-500 {
+  fill: #fff;
+}
+.icon-chip {
+  background: rgb(255 255 255 / 0.24);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+.tile-emerald { background: linear-gradient(140deg, #10b981, #047857); }
+.tile-teal    { background: linear-gradient(140deg, #14b8a6, #0f766e); }
+.tile-cyan    { background: linear-gradient(140deg, #06b6d4, #0369a1); }
+.tile-sky     { background: linear-gradient(140deg, #0ea5e9, #1d4ed8); }
+.tile-blue    { background: linear-gradient(140deg, #3b82f6, #1e40af); }
+.tile-indigo  { background: linear-gradient(140deg, #6366f1, #4338ca); }
+.tile-violet  { background: linear-gradient(140deg, #8b5cf6, #6d28d9); }
+.tile-purple  { background: linear-gradient(140deg, #a855f7, #7e22ce); }
+.tile-fuchsia { background: linear-gradient(140deg, #d946ef, #a21caf); }
+.tile-rose    { background: linear-gradient(140deg, #fb7185, #e11d48); }
+.tile-orange  { background: linear-gradient(140deg, #fb923c, #ea580c); }
+.tile-amber   { background: linear-gradient(140deg, #fbbf24, #d97706); }
+.tile-yellow  { background: linear-gradient(140deg, #eab308, #a16207); }
+.tile-slate   { background: linear-gradient(140deg, #64748b, #334155); }
+
+/* بطاقة آية اليوم: شريط علوي متدرج ذهبي-زمردي. */
+.verse-card {
+  position: relative;
+  overflow: hidden;
+}
+.verse-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 6px;
+  background: linear-gradient(90deg, #01493e, #0a7d5c 45%, #f2ce6b);
 }

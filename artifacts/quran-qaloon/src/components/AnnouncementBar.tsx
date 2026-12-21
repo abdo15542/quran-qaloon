@@ -5,13 +5,19 @@ import { getActiveAnnouncements, type Announcement, type AnnouncementKind } from
 import AnnouncementDetailSheet from "@/components/AnnouncementDetailSheet";
 
 function kindIcon(kind: AnnouncementKind) {
-  if (kind === "news") return <Megaphone className="w-5 h-5 text-amber-600 dark:text-amber-400" />;
-  if (kind === "tip") return <Lightbulb className="w-5 h-5 text-sky-600 dark:text-sky-400" />;
-  return <Bell className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />;
+  if (kind === "news") return <Megaphone className="w-5 h-5 text-white" />;
+  if (kind === "tip") return <Lightbulb className="w-5 h-5 text-white" />;
+  return <Bell className="w-5 h-5 text-white" />;
+}
+
+function kindChip(kind: AnnouncementKind) {
+  if (kind === "news") return "tile tile-amber";
+  if (kind === "tip") return "tile tile-sky";
+  return "tile tile-emerald";
 }
 
 function kindTint(kind: AnnouncementKind) {
-  if (kind === "news") return "from-amber-500/25 via-amber-500/10 to-card border-amber-500/40";
+  if (kind === "news") return "from-amber-400/35 via-amber-400/15 to-card border-amber-500/50";
   if (kind === "tip") return "from-sky-500/25 via-sky-500/10 to-card border-sky-500/40";
   return "from-emerald-500/25 via-emerald-500/10 to-card border-emerald-500/40";
 }
@@ -49,7 +55,7 @@ export default function AnnouncementBar() {
         }}
         className={`w-full rounded-3xl border bg-gradient-to-l p-4 mb-6 flex items-start gap-3 shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.99] cursor-pointer ${kindTint(current.kind)}`}
       >
-        <span className="w-11 h-11 rounded-2xl bg-card shadow-sm flex items-center justify-center shrink-0">
+        <span className={`w-11 h-11 rounded-2xl shadow-sm flex items-center justify-center shrink-0 ${kindChip(current.kind)}`}>
           {kindIcon(current.kind)}
         </span>
         <div key={current.id} className="flex-1 min-w-0 animate-fade-up">
