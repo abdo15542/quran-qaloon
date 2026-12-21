@@ -276,13 +276,13 @@ html:not(.dark) .bg-primary {
 /* بطاقات بيضاء بظل ناعم أوضح — كل البطاقات في كل الصفحات. */
 .card-modern {
   border-color: hsl(150 18% 90%);
-  box-shadow: 0 1px 2px rgb(1 73 62 / 0.05), 0 14px 30px -18px rgb(1 73 62 / 0.28);
+  box-shadow: 0 1px 2px rgb(1 73 62 / 0.05), 0 6px 16px -10px rgb(1 73 62 / 0.22);
 }
 div.bg-card {
-  box-shadow: 0 1px 2px rgb(1 73 62 / 0.04), 0 12px 28px -20px rgb(1 73 62 / 0.25);
+  box-shadow: 0 1px 2px rgb(1 73 62 / 0.04), 0 5px 14px -10px rgb(1 73 62 / 0.2);
 }
 .dark div.bg-card {
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 28px -20px rgb(0 0 0 / 0.6);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 5px 14px -10px rgb(0 0 0 / 0.5);
 }
 
 /* عناوين أكبر وأوضح في كل الصفحات. */
@@ -407,4 +407,31 @@ header.sticky.home-topbar button:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   .drawer-panel { animation: none; }
+}
+
+/* ===== 1.0.126: حركة ودجت الآية + أداء ===== */
+/* انجراف بطيء لمشهد المسجد (Ken Burns) بتحويلات GPU فقط. */
+@keyframes hero-kenburns {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.1) translate3d(-1.6%, -2.2%, 0); }
+}
+.hero-kenburns {
+  animation: hero-kenburns 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+/* دخول الآية عند تبديلها: انزلاق خفيف وتلاشٍ. */
+@keyframes hero-verse-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.hero-verse-in {
+  animation: hero-verse-in 0.65s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-kenburns, .hero-verse-in { animation: none; }
+}
+/* قوائم طويلة: المتصفح يتخطى رسم ما خارج الشاشة. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
 }

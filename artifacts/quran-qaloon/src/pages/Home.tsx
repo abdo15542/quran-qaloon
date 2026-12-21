@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, memo } from "react";
 import {
   Menu, Search, X, BookOpen, BookMarked, Clock, HandHeart, Hash,
   CalendarDays, Sparkles, Heart, Ellipsis, Moon, Sun, ChevronLeft,
@@ -8,7 +8,6 @@ import {
   CalendarClock, ListOrdered, Quote,
 } from "lucide-react";
 import { SURAHS } from "@/data/surahs";
-import { getAyah, displayAyahText } from "@/data/quran-text";
 import { getVerseOfDay } from "@/data/verse-of-day";
 import { formatHijriDate } from "@/data/hijri";
 import { useKhatma } from "@/hooks/useKhatma";
@@ -21,7 +20,6 @@ import {
   openExactAlarmSettingsPage,
 } from "@/data/prayer-times";
 import { refreshAfterPrayerAthkar } from "@/hooks/useAthkarReminders";
-import { updateWidgetData } from "@/lib/widget-data";
 import { Capacitor } from "@capacitor/core";
 import { getLastJamahiriyaPage } from "@/data/jamahiriya";
 import AnnouncementBar from "@/components/AnnouncementBar";
@@ -191,45 +189,266 @@ interface DrawerGroup {
  * الشريط السفلي مخفي في الرئيسية فقط (كما في المرجع) وباقٍ في بقية
  * الصفحات.
  */
+type QuranTextModule = typeof import("@/data/quran-text");
+let quranTextPromise: Promise<QuranTextModule> | null = null;
+/** نص القرآن (1.4MB) يُحمَّل بعد أول رسم حتى لا يؤخر بدء التشغيل. */
+function loadQuranText(): Promise<QuranTextModule> {
+  quranTextPromise ??= import("@/data/quran-text");
+  return quranTextPromise;
+}
+function useQuranText(): QuranTextModule | null {
+  const [mod, setMod] = useState<QuranTextModule | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const idle = (window as any).requestIdleCallback as
+      | ((cb: () => void, opts?: { timeout: number }) => number)
+      | undefined;
+    const run = () =>
+      loadQuranText()
+        .then((m) => { if (alive) setMod(m); })
+        .catch(() => {});
+    if (idle) idle(run, { timeout: 1500 });
+    else run();
+    return () => { alive = false; };
+  }, []);
+  return mod;
+}
+
+/**
+ * ودجت الآية المتحرك (1.0.126): مشهد المسجد ينجرف ببطء (Ken Burns
+ * بتحويلات GPU)، والآيات تتبدل بانزلاق وتلاشٍ ناعم، والمؤقّت معزول
+ * هنا فلا تُعاد رسم الرئيسية كلها، ويتوقف والصفحة مخفية.
+ */
+const HeroWidget = memo(function HeroWidget() {
+  const [, navigate] = useLocation();
+  const quran = useQuranText();
+  const [heroIndex, setHeroIndex] = useState(0);
+  const touchX = useRef<number | null>(null);
+  const activeLoc = getActiveLocation();
+
+  const heroSlides = useMemo(() => {
+    if (!quran) return [];
+    return HERO_VERSES.map(([surah, ayah]) => {
+      const a = quran.getAyah(surah, ayah);
+      const s = SURAHS.find((x) => x.number === surah);
+      return {
+        surah,
+        ayah,
+        text: a ? quran.displayAyahText(surah, ayah, a.text) : "",
+        surahName: s?.name ?? "",
+      };
+    }).filter((v) => v.text);
+  }, [quran]);
+  const hero = heroSlides[heroIndex % Math.max(heroSlides.length, 1)];
+
+  useEffect(() => {
+    if (heroSlides.length < 2) return;
+    const t = window.setInterval(() => {
+      if (!document.hidden) setHeroIndex((i) => (i + 1) % heroSlides.length);
+    }, 6000);
+    return () => window.clearInterval(t);
+  }, [heroSlides.length]);
+
+  return (
+    <div
+      className="relative rounded-[1.6rem] overflow-hidden shadow-[0_10px_24px_-16px_rgb(1_73_62/0.5)] mb-3 cursor-pointer select-none"
+      style={{ height: 170 }}
+      onClick={() => hero && navigate(`/surah/${hero.surah}?ayah=${hero.ayah}`)}
+      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+      onTouchEnd={(e) => {
+        if (touchX.current === null || heroSlides.length < 2) return;
+        const dx = e.changedTouches[0].clientX - touchX.current;
+        touchX.current = null;
+        if (Math.abs(dx) < 40) return;
+        setHeroIndex((i) =>
+          dx > 0
+            ? (i + 1) % heroSlides.length
+            : (i - 1 + heroSlides.length) % heroSlides.length
+        );
+      }}
+      role="button"
+      aria-label="آية — اضغط للانتقال إليها"
+    >
+      <div className="hero-kenburns absolute inset-0">
+        <MosqueSunsetScene />
+      </div>
+      <div className="relative h-full flex flex-col items-center px-5 pt-3 pb-7 text-center">
+        <div key={heroIndex} className="hero-verse-in flex flex-col items-center min-h-[104px]">
+          <div
+            className="quran-text"
+            dir="rtl"
+            style={{
+              color: "#123B33",
+              fontSize:
+                hero && hero.text.length > 90
+                  ? "1.12rem"
+                  : hero && hero.text.length > 38
+                    ? "1.32rem"
+                    : "1.75rem",
+              lineHeight: 2.05,
+              textShadow:
+                "0 0 14px rgba(255,248,225,0.95), 0 1px 3px rgba(255,248,225,0.9)",
+            }}
+          >
+            {hero ? `﴿ ${hero.text} ﴾` : "﴿ … ﴾"}
+          </div>
+          <div className="text-[13px] font-bold mt-0.5" style={{ color: "#5B4636" }}>
+            {hero ? `[${hero.surahName}: ${toArabicNum(hero.ayah)}]` : ""}
+          </div>
+          <div
+            className="text-[11.5px] font-semibold mt-1 px-2.5 py-0.5 rounded-full bg-white/70"
+            style={{ color: "#5B4636" }}
+          >
+            {formatHijriDate(new Date())} — {activeLoc.label}
+          </div>
+        </div>
+        <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5">
+          {(heroSlides.length ? heroSlides : HERO_VERSES).map((_, i) => (
+            <button
+              key={i}
+              aria-label={`الآية ${i + 1}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setHeroIndex(i);
+              }}
+              className={`h-2 rounded-full transition-[width,background-color] duration-300 ${
+                i === heroIndex % Math.max(heroSlides.length, 1)
+                  ? "w-5 bg-white shadow"
+                  : "w-2 bg-white/55"
+              }`}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+});
+
+/** شريط الصلاة القادمة — مؤقّت الثانية معزول هنا (1.0.126). */
+const NextPrayerStrip = memo(function NextPrayerStrip() {
+  const [now, setNow] = useState(() => new Date());
+  const [exactAlarmDenied, setExactAlarmDenied] = useState(false);
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      if (!document.hidden) setNow(new Date());
+    }, 1000);
+    if (Capacitor.isNativePlatform() && isPrayerReminderEnabled()) {
+      isExactAlarmGranted()
+        .then((ok) => setExactAlarmDenied(!ok))
+        .catch(() => {});
+    }
+    return () => window.clearInterval(t);
+  }, []);
+  const activeLoc = getActiveLocation();
+  const nextPrayer = getNextPrayerForCoords(now, activeLoc.lat, activeLoc.lng);
+  return (
+    <>
+      <Link href="/prayer-times">
+        <div
+          className="rounded-2xl px-4 py-2 mb-3 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-transform shadow-[0_8px_18px_-12px_rgb(1_73_62/0.65)]"
+          style={{ background: "linear-gradient(120deg,#01493E,#0A7D5C)" }}
+        >
+          <div className="flex items-center gap-2.5 text-white min-w-0">
+            <Clock className="w-5 h-5 shrink-0" style={{ color: "#F2CE6B" }} />
+            <span className="font-bold text-[15px] truncate">
+              القادمة: {PRAYER_NAMES[nextPrayer.key]}
+            </span>
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F2CE6B] text-emerald-950 shrink-0 tabular-nums">
+              متبقٍّ {formatCountdown(nextPrayer.time.getTime() - now.getTime())}
+            </span>
+          </div>
+          <div className="text-white text-xl font-bold tabular-nums shrink-0">
+            {formatPrayerTime(nextPrayer.time)}
+          </div>
+        </div>
+      </Link>
+      {exactAlarmDenied && (
+        <button
+          onClick={openExactAlarmSettingsPage}
+          className="w-full text-center text-xs font-bold text-destructive underline underline-offset-2 -mt-1.5 mb-3"
+        >
+          الأذان الكامل غير مفعّل — اضغط لفتحه
+        </button>
+      )}
+    </>
+  );
+});
+
+/** آية اليوم — النص يُحمَّل مع حزمة القرآن بعد أول رسم. */
+const VerseOfDayCard = memo(function VerseOfDayCard() {
+  const quran = useQuranText();
+  const verseOfDay = useMemo(() => getVerseOfDay(new Date()), []);
+  const verseSurah = SURAHS.find((s) => s.number === verseOfDay.surah);
+  const verseAyah = quran?.getAyah(verseOfDay.surah, verseOfDay.ayah);
+  return (
+    <div>
+      <div className="flex items-center gap-3 mb-2.5">
+        <span className="text-[15px] font-extrabold text-foreground">آية اليوم</span>
+        <span className="flex-1 h-px bg-border" />
+      </div>
+      <Link href={`/surah/${verseOfDay.surah}?ayah=${verseOfDay.ayah}`}>
+        <div
+          className="rounded-[1.4rem] border px-4 py-4 flex items-center gap-3 cursor-pointer active:scale-[0.99] transition-transform shadow-[0_8px_20px_-14px_rgb(1_73_62/0.45)]"
+          style={{
+            background: "linear-gradient(135deg,#FBF3DC,#F7EBC8)",
+            borderColor: "#E8D9AC",
+          }}
+        >
+          <svg width="52" height="52" viewBox="0 0 52 52" className="shrink-0" aria-hidden="true">
+            <path
+              d="M26 3 L32 14 L44 10 L41 22 L50 26 L41 30 L44 42 L32 38 L26 49 L20 38 L8 42 L11 30 L2 26 L11 22 L8 10 L20 14 Z"
+              fill="#01493E"
+              stroke="#D9A92C"
+              strokeWidth="1.6"
+            />
+            <circle cx="26" cy="26" r="10.5" fill="#F7EFDA" stroke="#D9A92C" strokeWidth="1.4" />
+            <path
+              d="M26 19c-1.8-1.6-4.4-2.2-7-2.1v12.4c2.6-.1 5.2.5 7 2.1 1.8-1.6 4.4-2.2 7-2.1V16.9c-2.6-.1-5.2.5-7 2.1Z"
+              fill="#0A7D5C"
+            />
+          </svg>
+          <div className="flex-1 min-w-0 text-center">
+            <div
+              className="quran-text"
+              dir="rtl"
+              style={{ color: "#123B33", fontSize: "1.45rem", lineHeight: 1.95 }}
+            >
+              {verseAyah && quran
+                ? quran.displayAyahText(verseOfDay.surah, verseOfDay.ayah, verseAyah.text)
+                : "…"}
+            </div>
+            <div className="text-xs font-bold mt-0.5" style={{ color: "#8A6D2F" }}>
+              {verseSurah ? `[${verseSurah.name}: ${toArabicNum(verseOfDay.ayah)}]` : ""}
+            </div>
+          </div>
+        </div>
+      </Link>
+    </div>
+  );
+});
+
 export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [heroIndex, setHeroIndex] = useState(0);
-  const [, navigate] = useLocation();
-  const touchX = useRef<number | null>(null);
 
   const { totalCompleted, isKhatmaComplete } = useKhatma();
   const { count: favouritesCount } = useFavourites();
   const { startPage, endPage, streak, todayDone } = useWird();
   const khatmaPct = Math.round((totalCompleted / 114) * 100);
 
-  // الصلاة القادمة + تحديث الموقع والأذان عند فتح التطبيق (كما كان).
-  const [now, setNow] = useState(() => new Date());
-  const activeLoc = getActiveLocation();
-  const nextPrayer = useMemo(
-    () => getNextPrayerForCoords(now, activeLoc.lat, activeLoc.lng),
-    [now, activeLoc.lat, activeLoc.lng]
-  );
-  const [exactAlarmDenied, setExactAlarmDenied] = useState(false);
+  // تحديث الموقع والأذان عند فتح التطبيق (كما كان) — الأذان فورًا،
+  // والباقي في وقت الخمول حتى لا ينافس أول رسم (1.0.126).
   useEffect(() => {
-    const t = window.setInterval(() => setNow(new Date()), 1000);
-    refreshLocationIfStale().catch(() => {});
     ensurePrayerRemindersScheduled().catch(() => {});
-    refreshAfterPrayerAthkar().catch(() => {});
-    updateWidgetData().catch(() => {});
-    if (Capacitor.isNativePlatform() && isPrayerReminderEnabled()) {
-      isExactAlarmGranted().then((ok) => setExactAlarmDenied(!ok)).catch(() => {});
-    }
-    return () => window.clearInterval(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // تنقّل بطاقة الآية تلقائيًا كل ٦ ثوانٍ.
-  useEffect(() => {
-    const t = window.setInterval(
-      () => setHeroIndex((i) => (i + 1) % HERO_VERSES.length),
-      6000
-    );
-    return () => window.clearInterval(t);
+    const idle = (window as any).requestIdleCallback as
+      | ((cb: () => void, opts?: { timeout: number }) => number)
+      | undefined;
+    const run = () => {
+      refreshLocationIfStale().catch(() => {});
+      refreshAfterPrayerAthkar().catch(() => {});
+      import("@/lib/widget-data").then((m) => m.updateWidgetData()).catch(() => {});
+    };
+    if (idle) idle(run, { timeout: 3000 });
+    else window.setTimeout(run, 1200);
   }, []);
 
   // قفل تمرير الصفحة والقائمة مفتوحة.
@@ -244,24 +463,7 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
 
   const lastMushafPage = getLastJamahiriyaPage();
 
-  const heroSlides = HERO_VERSES.map(([surah, ayah]) => {
-    const a = getAyah(surah, ayah);
-    const s = SURAHS.find((x) => x.number === surah);
-    return {
-      surah,
-      ayah,
-      text: a ? displayAyahText(surah, ayah, a.text) : "",
-      surahName: s?.name ?? "",
-    };
-  }).filter((v) => v.text);
-  const hero = heroSlides[heroIndex % heroSlides.length];
-
-  // آية اليوم — ثابتة لكل يوم، اضغط للانتقال إليها.
-  const verseOfDay = useMemo(() => getVerseOfDay(new Date()), []);
-  const verseAyah = getAyah(verseOfDay.surah, verseOfDay.ayah);
-  const verseSurah = SURAHS.find((s) => s.number === verseOfDay.surah);
-
-  const tiles: TileDef[] = [
+  const tiles: TileDef[] = useMemo(() => [
     { label: "القرآن الكريم", icon: BookOpen, color: "#059669", href: `/reading/${lastMushafPage}` },
     { label: "التفسير", icon: BookMarked, color: "#2563EB", href: "/compare-tafsir" },
     { label: "مواقيت الصلاة", icon: Clock, color: "#EA580C", href: "/prayer-times" },
@@ -271,9 +473,10 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
     { label: "الأدعية", icon: Sparkles, color: "#D97706", href: "/duas" },
     { label: "المفضلة", icon: Heart, color: "#DB2777", href: "/favourites" },
     { label: "المزيد", icon: Ellipsis, color: "#6B7280", action: "drawer" },
-  ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [lastMushafPage]);
 
-  const drawerGroups: DrawerGroup[] = [
+  const drawerGroups: DrawerGroup[] = useMemo(() => [
     {
       title: "القرآن والقراءة",
       items: [
@@ -334,23 +537,8 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
         { label: "تحليلات القراءة", icon: ChartLine, color: "#0EA5E9", href: "/analytics" },
       ],
     },
-  ];
-
-  const onHeroTouchStart = (e: React.TouchEvent) => {
-    touchX.current = e.touches[0].clientX;
-  };
-  const onHeroTouchEnd = (e: React.TouchEvent) => {
-    if (touchX.current === null) return;
-    const dx = e.changedTouches[0].clientX - touchX.current;
-    touchX.current = null;
-    if (Math.abs(dx) < 40) return;
-    // في RTL السحب لليمين يعني الآية التالية بصريًا.
-    setHeroIndex((i) =>
-      dx > 0
-        ? (i + 1) % heroSlides.length
-        : (i - 1 + heroSlides.length) % heroSlides.length
-    );
-  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [lastMushafPage, todayDone, startPage, endPage, favouritesCount, khatmaPct]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -387,91 +575,16 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
         {/* لوحة الأخبار — نحيفة هنا ولا تُخفى أبدًا */}
         <AnnouncementBar slim />
 
-        {/* بطاقة الآية (الويدج): مسجد عند الغروب + آية + مرجعها + نقاط */}
-        <div
-          className="relative rounded-[1.6rem] overflow-hidden shadow-[0_18px_36px_-18px_rgb(1_73_62/0.55)] mb-3 animate-fade-up cursor-pointer select-none"
-          style={{ height: 170 }}
-          onClick={() => hero && navigate(`/surah/${hero.surah}?ayah=${hero.ayah}`)}
-          onTouchStart={onHeroTouchStart}
-          onTouchEnd={onHeroTouchEnd}
-          role="button"
-          aria-label="آية — اضغط للانتقال إليها"
-        >
-          <MosqueSunsetScene />
-          <div className="relative h-full flex flex-col items-center px-5 pt-3 pb-7 text-center">
-            <div key={heroIndex} className="animate-fade-up flex flex-col items-center">
-              <div
-                className="quran-text"
-                dir="rtl"
-                style={{
-                  color: "#123B33",
-                  fontSize: hero && hero.text.length > 90 ? "1.12rem" : hero && hero.text.length > 38 ? "1.32rem" : "1.75rem",
-                  lineHeight: 2.05,
-                  textShadow: "0 0 14px rgba(255,248,225,0.95), 0 1px 3px rgba(255,248,225,0.9)",
-                }}
-              >
-                ﴿ {hero?.text} ﴾
-              </div>
-              <div className="text-[13px] font-bold mt-0.5" style={{ color: "#5B4636" }}>
-                [{hero?.surahName}: {hero ? toArabicNum(hero.ayah) : ""}]
-              </div>
-              <div className="text-[11.5px] font-semibold mt-1 px-2.5 py-0.5 rounded-full bg-white/55 backdrop-blur-sm" style={{ color: "#5B4636" }}>
-                {formatHijriDate(now)} — {activeLoc.label}
-              </div>
-            </div>
-            {/* نقاط التنقّل */}
-            <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5">
-              {heroSlides.map((_, i) => (
-                <button
-                  key={i}
-                  aria-label={`الآية ${i + 1}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setHeroIndex(i);
-                  }}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    i === heroIndex % heroSlides.length
-                      ? "w-5 bg-white shadow"
-                      : "w-2 bg-white/55"
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
+        {/* بطاقة الآية المتحركة (الويدج) */}
+        <HeroWidget />
 
-        {/* شريط الصلاة القادمة */}
-        <Link href="/prayer-times">
-          <div className="rounded-2xl px-4 py-2 mb-3 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-[0_12px_24px_-14px_rgb(1_73_62/0.7)] animate-fade-up"
-            style={{ background: "linear-gradient(120deg,#01493E,#0A7D5C)", animationDelay: "60ms" }}>
-            <div className="flex items-center gap-2.5 text-white min-w-0">
-              <Clock className="w-5 h-5 shrink-0" style={{ color: "#F2CE6B" }} />
-              <span className="font-bold text-[15px] truncate">
-                القادمة: {PRAYER_NAMES[nextPrayer.key]}
-              </span>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F2CE6B] text-emerald-950 shrink-0">
-                متبقٍّ {formatCountdown(nextPrayer.time.getTime() - now.getTime())}
-              </span>
-            </div>
-            <div className="text-white text-xl font-bold tabular-nums shrink-0">
-              {formatPrayerTime(nextPrayer.time)}
-            </div>
-          </div>
-        </Link>
-        {exactAlarmDenied && (
-          <button
-            onClick={openExactAlarmSettingsPage}
-            className="w-full text-center text-xs font-bold text-destructive underline underline-offset-2 -mt-1.5 mb-3"
-          >
-            الأذان الكامل غير مفعّل — اضغط لفتحه
-          </button>
-        )}
+        <NextPrayerStrip />
 
         {/* شبكة ٣×٣ */}
-        <div className="grid grid-cols-3 gap-2.5 mb-4 animate-fade-up" style={{ animationDelay: "120ms" }}>
+        <div className="grid grid-cols-3 gap-2.5 mb-4">
           {tiles.map(({ label, icon: Icon, color, href, action }) => {
             const inner = (
-              <div className="bg-card border border-border rounded-[1.4rem] shadow-[0_10px_22px_-16px_rgb(1_73_62/0.45)] h-[82px] flex flex-col items-center justify-center gap-1.5 px-1 cursor-pointer active:scale-[0.96] transition-all">
+              <div className="bg-card border border-border rounded-[1.4rem] shadow-[0_4px_12px_-8px_rgb(1_73_62/0.35)] h-[82px] flex flex-col items-center justify-center gap-1.5 px-1 cursor-pointer active:scale-[0.96] transition-transform">
                 <Icon className="w-9 h-9" style={{ color }} strokeWidth={1.9} />
                 <span className="text-[13px] font-bold text-foreground leading-tight text-center">
                   {label}
@@ -491,43 +604,7 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
         </div>
 
         {/* آية اليوم */}
-        {verseAyah && verseSurah && (
-          <div className="animate-fade-up" style={{ animationDelay: "180ms" }}>
-            <div className="flex items-center gap-3 mb-2.5">
-              <span className="text-[15px] font-extrabold text-foreground">آية اليوم</span>
-              <span className="flex-1 h-px bg-border" />
-            </div>
-            <Link href={`/surah/${verseOfDay.surah}?ayah=${verseOfDay.ayah}`}>
-              <div
-                className="rounded-[1.4rem] border px-4 py-4 flex items-center gap-3 cursor-pointer active:scale-[0.99] transition-all shadow-[0_12px_26px_-18px_rgb(1_73_62/0.5)]"
-                style={{
-                  background: "linear-gradient(135deg,#FBF3DC,#F7EBC8)",
-                  borderColor: "#E8D9AC",
-                }}
-              >
-                {/* ميدالية زخرفية */}
-                <svg width="52" height="52" viewBox="0 0 52 52" className="shrink-0" aria-hidden="true">
-                  <path d="M26 3 L32 14 L44 10 L41 22 L50 26 L41 30 L44 42 L32 38 L26 49 L20 38 L8 42 L11 30 L2 26 L11 22 L8 10 L20 14 Z"
-                    fill="#01493E" stroke="#D9A92C" strokeWidth="1.6" />
-                  <circle cx="26" cy="26" r="10.5" fill="#F7EFDA" stroke="#D9A92C" strokeWidth="1.4" />
-                  <path d="M26 19c-1.8-1.6-4.4-2.2-7-2.1v12.4c2.6-.1 5.2.5 7 2.1 1.8-1.6 4.4-2.2 7-2.1V16.9c-2.6-.1-5.2.5-7 2.1Z" fill="#0A7D5C" />
-                </svg>
-                <div className="flex-1 min-w-0 text-center">
-                  <div
-                    className="quran-text"
-                    dir="rtl"
-                    style={{ color: "#123B33", fontSize: "1.45rem", lineHeight: 1.95 }}
-                  >
-                    {displayAyahText(verseOfDay.surah, verseOfDay.ayah, verseAyah.text)}
-                  </div>
-                  <div className="text-xs font-bold mt-0.5" style={{ color: "#8A6D2F" }}>
-                    [{verseSurah.name}: {toArabicNum(verseOfDay.ayah)}]
-                  </div>
-                </div>
-              </div>
-            </Link>
-          </div>
-        )}
+        <VerseOfDayCard />
 
         <div className="text-center text-[11px] text-muted-foreground mt-4">
           رواية قالون عن نافع — القرآن الكريم
@@ -538,7 +615,7 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
       {drawerOpen && (
         <div className="fixed inset-0 z-[60]" role="dialog" aria-label="كل الأقسام">
           <div
-            className="absolute inset-0 bg-black/45 backdrop-blur-[2px] animate-fade-up"
+            className="absolute inset-0 bg-black/45"
             onClick={() => setDrawerOpen(false)}
           />
           <aside className="drawer-panel absolute top-0 bottom-0 right-0 w-[86%] max-w-sm bg-background shadow-2xl flex flex-col overflow-hidden">
@@ -567,14 +644,14 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <div className="relative mt-3.5 bg-white/12 rounded-2xl px-3.5 py-2.5 backdrop-blur-sm">
+              <div className="relative mt-3.5 bg-white/15 rounded-2xl px-3.5 py-2.5">
                 <div className="flex items-center justify-between text-[12.5px] font-bold">
                   <span>{isKhatmaComplete ? "🎉 أتممت الختمة" : "ختمة القرآن الكريم"}</span>
                   <span className="tabular-nums">{totalCompleted}/114 · {khatmaPct}٪</span>
                 </div>
                 <div className="h-1.5 rounded-full bg-white/25 mt-1.5 overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-[#F2CE6B] transition-all duration-500"
+                    className="h-full rounded-full bg-[#F2CE6B] transition-[width] duration-500"
                     style={{ width: `${khatmaPct}%` }}
                   />
                 </div>
@@ -592,7 +669,7 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
               {drawerGroups.map((group) => (
                 <div key={group.title} className="mb-4">
                   <div className="section-label text-sm px-1.5 mb-1.5">{group.title}</div>
-                  <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-[0_10px_22px_-18px_rgb(1_73_62/0.45)]">
+                  <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-[0_4px_12px_-8px_rgb(1_73_62/0.3)]">
                     {group.items.map(({ label, icon: Icon, color, href, badge }, i) => (
                       <Link key={label} href={href}>
                         <button
@@ -626,7 +703,7 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
               {/* التطبيق */}
               <div className="mb-2">
                 <div className="section-label text-sm px-1.5 mb-1.5">التطبيق</div>
-                <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-[0_10px_22px_-18px_rgb(1_73_62/0.45)]">
+                <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-[0_4px_12px_-8px_rgb(1_73_62/0.3)]">
                   <button
                     onClick={toggleDarkMode}
                     className="w-full flex items-center gap-3 px-3.5 py-2.5 text-right hover:bg-muted/60 active:bg-muted transition-colors"
@@ -644,7 +721,7 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
                     </span>
                     <span className="flex-1 text-[14.5px] font-bold text-foreground">حول التطبيق</span>
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                      الإصدار 1.0.125
+                      الإصدار 1.0.126
                     </span>
                   </div>
                 </div>

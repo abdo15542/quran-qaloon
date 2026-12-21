@@ -1,59 +1,70 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { OfflineProvider } from "@/context/OfflineContext";
 import Home from "@/pages/Home";
-import SurahListPage from "@/pages/SurahListPage";
-import SurahPlayer from "@/pages/SurahPlayer";
-import Athkar from "@/pages/Athkar";
-import AthkarDetail from "@/pages/AthkarDetail";
-import SearchPage from "@/pages/SearchPage";
-import DownloadsPage from "@/pages/DownloadsPage";
-import TasbeehPage from "@/pages/TasbeehPage";
-import DuasPage from "@/pages/DuasPage";
-import RecitersList from "@/pages/RecitersList";
-import FavouritesPage from "@/pages/FavouritesPage";
-import JuzPage from "@/pages/JuzPage";
-import HizbPage from "@/pages/HizbPage";
-import MushafPage from "@/pages/MushafPage";
-import ReadingMode from "@/pages/ReadingMode";
-import WirdPage from "@/pages/WirdPage";
-import PrayerTimesPage from "@/pages/PrayerTimesPage";
-import StatsPage from "@/pages/StatsPage";
-import QiblaPage from "@/pages/QiblaPage";
-import AsmaAlHusnaPage from "@/pages/AsmaAlHusnaPage";
-import HifzPage from "@/pages/HifzPage";
-import AnalyticsPage from "@/pages/AnalyticsPage";
-import MutashabihatPage from "@/pages/MutashabihatPage";
-import TopicMapPage from "@/pages/TopicMapPage";
-import HifzTrainerPage from "@/pages/HifzTrainerPage";
-import CompareTafsirPage from "@/pages/CompareTafsirPage";
-import ProphetStoriesPage from "@/pages/ProphetStoriesPage";
-import DeepStatsPage from "@/pages/DeepStatsPage";
-import HifzPlanPage from "@/pages/HifzPlanPage";
-import HifzChallengePage from "@/pages/HifzChallengePage";
-import RuqyahPage from "@/pages/RuqyahPage";
-import TajweedLessonsPage from "@/pages/TajweedLessonsPage";
-import HijriCalendarPage from "@/pages/HijriCalendarPage";
-import KidsModePage from "@/pages/KidsModePage";
-import ReciterComparePage from "@/pages/ReciterComparePage";
-import WritingTestPage from "@/pages/WritingTestPage";
-import FadaelPage from "@/pages/FadaelPage";
-import MakharijPage from "@/pages/MakharijPage";
-import MonthlyPrayerPage from "@/pages/MonthlyPrayerPage";
-import TafsirSearchPage from "@/pages/TafsirSearchPage";
-import PlaylistsPage from "@/pages/PlaylistsPage";
-import TajweedDrillsPage from "@/pages/TajweedDrillsPage";
-import RevelationOrderPage from "@/pages/RevelationOrderPage";
-import KhatmaHistoryPage from "@/pages/KhatmaHistoryPage";
-import WaqfGuidePage from "@/pages/WaqfGuidePage";
+const SurahListPage = lazy(() => import("@/pages/SurahListPage"));
+const SurahPlayer = lazy(() => import("@/pages/SurahPlayer"));
+const Athkar = lazy(() => import("@/pages/Athkar"));
+const AthkarDetail = lazy(() => import("@/pages/AthkarDetail"));
+const SearchPage = lazy(() => import("@/pages/SearchPage"));
+const DownloadsPage = lazy(() => import("@/pages/DownloadsPage"));
+const TasbeehPage = lazy(() => import("@/pages/TasbeehPage"));
+const DuasPage = lazy(() => import("@/pages/DuasPage"));
+const RecitersList = lazy(() => import("@/pages/RecitersList"));
+const FavouritesPage = lazy(() => import("@/pages/FavouritesPage"));
+const JuzPage = lazy(() => import("@/pages/JuzPage"));
+const HizbPage = lazy(() => import("@/pages/HizbPage"));
+const MushafPage = lazy(() => import("@/pages/MushafPage"));
+const ReadingMode = lazy(() => import("@/pages/ReadingMode"));
+const WirdPage = lazy(() => import("@/pages/WirdPage"));
+const PrayerTimesPage = lazy(() => import("@/pages/PrayerTimesPage"));
+const StatsPage = lazy(() => import("@/pages/StatsPage"));
+const QiblaPage = lazy(() => import("@/pages/QiblaPage"));
+const AsmaAlHusnaPage = lazy(() => import("@/pages/AsmaAlHusnaPage"));
+const HifzPage = lazy(() => import("@/pages/HifzPage"));
+const AnalyticsPage = lazy(() => import("@/pages/AnalyticsPage"));
+const MutashabihatPage = lazy(() => import("@/pages/MutashabihatPage"));
+const TopicMapPage = lazy(() => import("@/pages/TopicMapPage"));
+const HifzTrainerPage = lazy(() => import("@/pages/HifzTrainerPage"));
+const CompareTafsirPage = lazy(() => import("@/pages/CompareTafsirPage"));
+const ProphetStoriesPage = lazy(() => import("@/pages/ProphetStoriesPage"));
+const DeepStatsPage = lazy(() => import("@/pages/DeepStatsPage"));
+const HifzPlanPage = lazy(() => import("@/pages/HifzPlanPage"));
+const HifzChallengePage = lazy(() => import("@/pages/HifzChallengePage"));
+const RuqyahPage = lazy(() => import("@/pages/RuqyahPage"));
+const TajweedLessonsPage = lazy(() => import("@/pages/TajweedLessonsPage"));
+const HijriCalendarPage = lazy(() => import("@/pages/HijriCalendarPage"));
+const KidsModePage = lazy(() => import("@/pages/KidsModePage"));
+const ReciterComparePage = lazy(() => import("@/pages/ReciterComparePage"));
+const WritingTestPage = lazy(() => import("@/pages/WritingTestPage"));
+const FadaelPage = lazy(() => import("@/pages/FadaelPage"));
+const MakharijPage = lazy(() => import("@/pages/MakharijPage"));
+const MonthlyPrayerPage = lazy(() => import("@/pages/MonthlyPrayerPage"));
+const TafsirSearchPage = lazy(() => import("@/pages/TafsirSearchPage"));
+const PlaylistsPage = lazy(() => import("@/pages/PlaylistsPage"));
+const TajweedDrillsPage = lazy(() => import("@/pages/TajweedDrillsPage"));
+const RevelationOrderPage = lazy(() => import("@/pages/RevelationOrderPage"));
+const KhatmaHistoryPage = lazy(() => import("@/pages/KhatmaHistoryPage"));
+const WaqfGuidePage = lazy(() => import("@/pages/WaqfGuidePage"));
 import NotFound from "@/pages/not-found";
 import BottomNav from "@/components/BottomNav";
 import { refreshLocationIfStale, ensurePrayerRemindersScheduled } from "@/data/prayer-times";
 
 const queryClient = new QueryClient();
+
+
+// بديل تحميل الصفحات المنفصلة: شاشة هادئة بلون الخلفية مع مؤشر
+// زمردي صغير — تظهر لجزء من الثانية فقط لأن الحزم داخل التطبيق.
+function PageFallback() {
+  return (
+    <div className="min-h-[70vh] flex items-center justify-center" aria-label="جارٍ التحميل">
+      <div className="w-10 h-10 rounded-full border-[3px] border-emerald-700/20 border-t-emerald-700 animate-spin" />
+    </div>
+  );
+}
 
 function AppRoutes() {
   const [darkMode, setDarkMode] = useState(() => {
@@ -102,6 +113,24 @@ function AppRoutes() {
   // وفي أي صفحة أخرى يعود للصفحة السابقة في السجل، وإن لم يكن هناك
   // سجل (رابط عميق مباشر) يعود للرئيسية بدل الخروج. على الويب لا يوجد
   // زر رجوع نظامي فلا يُسجَّل شيء.
+
+// تحميل مسبق خفيف لأكثر الصفحات نقرًا بعد أول رسم (1.0.126):
+// الحزم منفصلة الآن، فنجهّز المصحف وفهرس السور والصلاة في وقت
+// الخمول حتى يكون أول نقر فوريًا دون إبطاء بدء التشغيل.
+useEffect(() => {
+  const idle = (window as any).requestIdleCallback as
+    | ((cb: () => void, opts?: { timeout: number }) => number)
+    | undefined;
+  const run = () => {
+    void import("@/pages/ReadingMode");
+    void import("@/pages/SurahListPage");
+    void import("@/pages/PrayerTimesPage");
+    void import("@/pages/Athkar");
+  };
+  if (idle) idle(run, { timeout: 4000 });
+  else window.setTimeout(run, 2500);
+}, []);
+
   const [, navigate] = useLocation();
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
@@ -145,6 +174,7 @@ function AppRoutes() {
   return (
     <>
       <div className={location === "/" ? "pb-2" : "pb-28"}>
+        <Suspense fallback={<PageFallback />}>
         <Switch>
           <Route path="/" component={() => <Home darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
           <Route path="/surahs" component={() => <SurahListPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
@@ -219,6 +249,7 @@ function AppRoutes() {
           <Route path="/waqf-guide" component={() => <WaqfGuidePage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
           <Route component={NotFound} />
         </Switch>
+        </Suspense>
       </div>
       <BottomNav />
     </>
