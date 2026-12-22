@@ -18,6 +18,13 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "hero-pairs-1132",
+    kind: "news",
+    title: "خلفيات تناسب الآية ومتزامنة معها",
+    body: "بطاقة الآية صارت كل خلفية فيها مختارة لتناسب آيتها — الكعبة مع الإخلاص والزيتون مع التين والزيتون — وتتبدل الآية وخلفيتها معًا في لحظة واحدة.",
+    expiresAt: "2027-01-22",
+  },
+  {
     id: "auto-theme-1131",
     kind: "news",
     title: "مظهر تلقائي وخلفيات جديدة كل يوم",

@@ -24,7 +24,7 @@ import { Capacitor } from "@capacitor/core";
 import { getLastJamahiriyaPage } from "@/data/jamahiriya";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import { HeroSceneArt, HERO_SCENE_RENDER } from "@/components/HeroScenes";
-import { heroScenesForDate } from "@/lib/heroDaily";
+import { heroPairsForDate } from "@/lib/heroDaily";
 import type { ThemeMode } from "@/lib/theme";
 import { shareText } from "@/lib/shareText";
 import { Link, useLocation } from "wouter";
@@ -55,20 +55,11 @@ function AppEmblem({ size = 40 }: { size?: number }) {
 }
 
 /**
- * خلفيات ودجت الآية (1.0.131): ستة عشر مشهدًا دينيًا مرسومًا
- * (HeroScenes) تُختار ستة منها كل يوم بترتيب جديد (heroDaily) —
- * خلفيات جديدة كل يوم، لا مشهد المسجد وحده.
+ * ودجت الآية (1.0.132): أزواج منسّقة — كل آية مع مشهد يناسب معناها
+ * (heroDaily: الكعبة مع الإخلاص، الزيتون مع التين والزيتون، البحر
+ * مع مرج البحرين…)، تُختار ستة أزواج كل يوم بترتيب جديد، والآية
+ * وخلفيتها ومرجعها يتبدلون معًا كشريحة واحدة متزامنة.
  */
-
-/* آيات بطاقة الويدج: تُقرأ من النص المضمّن برواية قالون، لا تُكتب يدويًا. */
-const HERO_VERSES: Array<[number, number]> = [
-  [94, 6],
-  [2, 152],
-  [55, 13],
-  [13, 28],
-  [94, 5],
-  [112, 1],
-];
 
 interface TileDef {
   label: string;
@@ -126,9 +117,11 @@ function useQuranText(): QuranTextModule | null {
 }
 
 /**
- * ودجت الآية المتحرك (1.0.126): مشهد المسجد ينجرف ببطء (Ken Burns
- * بتحويلات GPU)، والآيات تتبدل بانزلاق وتلاشٍ ناعم، والمؤقّت معزول
- * هنا فلا تُعاد رسم الرئيسية كلها، ويتوقف والصفحة مخفية.
+ * ودجت الآية المتحرك (1.0.132): كل شريحة وحدة واحدة — المشهد
+ * والآية ومرجعها داخل عنصر واحد يتلاشى كله معًا، فلا تظهر آية
+ * فوق خلفية غيرها ولا يسبق أحدهما الآخر. المشهد ينجرف ببطء
+ * (Ken Burns بتحويلات GPU)، والمؤقّت معزول هنا فلا تُعاد رسم
+ * الرئيسية كلها، ويتوقف والصفحة مخفية.
  */
 const HeroWidget = memo(function HeroWidget() {
   const [, navigate] = useLocation();
@@ -137,23 +130,24 @@ const HeroWidget = memo(function HeroWidget() {
   const touchX = useRef<number | null>(null);
   const activeLoc = getActiveLocation();
 
-  const heroSlides = useMemo(() => {
-    if (!quran) return [];
-    return HERO_VERSES.map(([surah, ayah]) => {
-      const a = quran.getAyah(surah, ayah);
-      const s = SURAHS.find((x) => x.number === surah);
-      return {
-        surah,
-        ayah,
-        text: a ? quran.displayAyahText(surah, ayah, a.text) : "",
-        surahName: s?.name ?? "",
-      };
-    }).filter((v) => v.text);
-  }, [quran]);
-  const hero = heroSlides[heroIndex % Math.max(heroSlides.length, 1)];
-  // مشاهد اليوم الستة — تتجدد كل يوم (1.0.131).
-  const dailyScenes = useMemo(() => heroScenesForDate(new Date()), []);
-  const activeScene = HERO_SCENE_RENDER[dailyScenes[heroIndex % dailyScenes.length]];
+  // أزواج اليوم الستة — آية ومشهدها المناسب، تتجدد كل يوم (1.0.132).
+  const dailyPairs = useMemo(() => heroPairsForDate(new Date()), []);
+  const heroSlides = useMemo(
+    () =>
+      dailyPairs.map((pair) => {
+        const a = quran?.getAyah(pair.surah, pair.ayah);
+        const s = SURAHS.find((x) => x.number === pair.surah);
+        return {
+          ...pair,
+          text: a && quran ? quran.displayAyahText(pair.surah, pair.ayah, a.text) : "",
+          surahName: s?.name ?? "",
+          dark: HERO_SCENE_RENDER[pair.scene].dark,
+        };
+      }),
+    [dailyPairs, quran]
+  );
+  const activeIndex = heroIndex % heroSlides.length;
+  const hero = heroSlides[activeIndex];
 
   useEffect(() => {
     if (heroSlides.length < 2) return;
@@ -183,63 +177,71 @@ const HeroWidget = memo(function HeroWidget() {
       role="button"
       aria-label="آية — اضغط للانتقال إليها"
     >
-      <div className="hero-kenburns absolute inset-0">
-        {dailyScenes.map((sceneId, i) => (
-          <div
-            key={sceneId}
-            className="absolute inset-0 transition-opacity duration-[900ms] ease-in-out"
-            style={{ opacity: i === heroIndex % dailyScenes.length ? 1 : 0 }}
-            aria-hidden="true"
-          >
-            <HeroSceneArt id={sceneId} uid={`hero${i}-`} />
-          </div>
-        ))}
-      </div>
-      {/* مناطق ثابتة (1.0.127): الآية في منطقة السماء بعيدًا عن
-          المئذنتين، والمرجع والتاريخ في صف واحد أسفلها، والنقاط
-          في الأسفل — لا تراكب مهما طالت الآية أو تحرك المشهد. */}
-      <div className="absolute inset-x-0 top-0 flex items-center justify-center px-16 pt-2" style={{ height: 112 }}>
+      {/* الشرائح: كل شريحة مشهدها وآيتها ومرجعها معًا، وتتلاشى
+          كوحدة واحدة (1.0.132) — تزامن تام، لا آية فوق خلفية
+          غيرها ولا شبح للآية السابقة. */}
+      {heroSlides.map((slide, i) => (
         <div
-          key={heroIndex}
-          className="hero-verse-in quran-text text-center rounded-[2rem] px-3 py-1"
-          dir="rtl"
+          key={`${slide.scene}-${slide.surah}-${slide.ayah}`}
+          data-hero-slide={i}
+          data-hero-scene={slide.scene}
+          data-hero-verse={`${slide.surah}:${slide.ayah}`}
+          className="absolute inset-0 transition-opacity duration-700 ease-in-out"
           style={{
-            color: activeScene.dark ? "#F7EFDA" : "#123B33",
-            fontSize:
-              hero && hero.text.length > 90
-                ? "1.02rem"
-                : hero && hero.text.length > 38
-                  ? "1.22rem"
-                  : "1.55rem",
-            lineHeight: 1.95,
-            background: activeScene.dark
-              ? "radial-gradient(ellipse 90% 100% at 50% 50%, rgba(4,20,28,0.55) 0%, rgba(4,20,28,0.30) 55%, rgba(4,20,28,0) 78%)"
-              : "radial-gradient(ellipse 90% 100% at 50% 50%, rgba(255,248,225,0.82) 0%, rgba(255,248,225,0.45) 55%, rgba(255,248,225,0) 78%)",
-            textShadow: activeScene.dark
-              ? "0 1px 3px rgba(0,0,0,0.8)"
-              : "0 1px 2px rgba(255,248,225,0.9)",
-            transition: "color 0.6s ease",
+            opacity: i === activeIndex ? 1 : 0,
+            pointerEvents: i === activeIndex ? "auto" : "none",
           }}
+          aria-hidden={i !== activeIndex}
         >
-          {hero ? `﴿ ${hero.text} ﴾` : "﴿ … ﴾"}
+          <div className="hero-kenburns absolute inset-0">
+            <HeroSceneArt id={slide.scene} uid={`hero${i}-`} />
+          </div>
+          {/* الآية في منطقة السماء بعيدًا عن المئذنتين (1.0.127). */}
+          <div className="absolute inset-x-0 top-0 flex items-center justify-center px-16 pt-2" style={{ height: 112 }}>
+            <div
+              className="quran-text text-center rounded-[2rem] px-3 py-1"
+              dir="rtl"
+              style={{
+                color: slide.dark ? "#F7EFDA" : "#123B33",
+                fontSize:
+                  slide.text.length > 90
+                    ? "1.02rem"
+                    : slide.text.length > 38
+                      ? "1.22rem"
+                      : "1.55rem",
+                lineHeight: 1.95,
+                background: slide.dark
+                  ? "radial-gradient(ellipse 90% 100% at 50% 50%, rgba(4,20,28,0.55) 0%, rgba(4,20,28,0.30) 55%, rgba(4,20,28,0) 78%)"
+                  : "radial-gradient(ellipse 90% 100% at 50% 50%, rgba(255,248,225,0.82) 0%, rgba(255,248,225,0.45) 55%, rgba(255,248,225,0) 78%)",
+                textShadow: slide.dark
+                  ? "0 1px 3px rgba(0,0,0,0.8)"
+                  : "0 1px 2px rgba(255,248,225,0.9)",
+              }}
+            >
+              {slide.text ? `﴿ ${slide.text} ﴾` : "﴿ … ﴾"}
+            </div>
+          </div>
+          <div className="absolute inset-x-0 bottom-8 flex items-center justify-center px-3">
+            <span
+              className="text-[12.5px] font-bold px-2.5 py-0.5 rounded-full text-white shrink-0"
+              style={{ background: "rgba(6,63,53,0.72)" }}
+            >
+              {slide.surahName ? `[${slide.surahName}: ${toArabicNum(slide.ayah)}]` : "…"}
+            </span>
+          </div>
         </div>
-      </div>
-      <div className="absolute inset-x-0 bottom-8 flex items-center justify-center gap-2 px-3">
+      ))}
+      {/* التاريخ والمدينة ثابتان فوق الشرائح — لا يتبدلان معها. */}
+      <div className="absolute top-2.5 start-3 flex pointer-events-none">
         <span
-          className="text-[12.5px] font-bold px-2.5 py-0.5 rounded-full text-white shrink-0"
-          style={{ background: "rgba(6,63,53,0.72)" }}
-        >
-          {hero ? `[${hero.surahName}: ${toArabicNum(hero.ayah)}]` : "…"}
-        </span>
-        <span
-          className="text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full bg-white/80 truncate"
+          className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/80 truncate max-w-[170px]"
           style={{ color: "#5B4636" }}
         >
           {formatHijriDate(new Date())} — {activeLoc.label}
         </span>
       </div>
       <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5">
-        {(heroSlides.length ? heroSlides : HERO_VERSES).map((_, i) => (
+        {heroSlides.map((_, i) => (
           <button
             key={i}
             aria-label={`الآية ${i + 1}`}
@@ -248,9 +250,7 @@ const HeroWidget = memo(function HeroWidget() {
               setHeroIndex(i);
             }}
             className={`h-2 rounded-full transition-[width,background-color] duration-300 ${
-              i === heroIndex % Math.max(heroSlides.length, 1)
-                ? "w-5 bg-white shadow"
-                : "w-2 bg-white/55"
+              i === activeIndex ? "w-5 bg-white shadow" : "w-2 bg-white/55"
             }`}
           />
         ))}
@@ -705,7 +705,7 @@ export default function Home({ darkMode, themeMode, onThemeModeChange }: HomePro
                     </span>
                     <span className="flex-1 text-[14.5px] font-bold text-foreground">حول التطبيق</span>
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                      الإصدار 1.0.131
+                      الإصدار 1.0.132
                     </span>
                   </div>
                 </div>
