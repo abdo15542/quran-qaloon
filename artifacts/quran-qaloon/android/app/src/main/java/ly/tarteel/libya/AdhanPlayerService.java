@@ -135,12 +135,13 @@ public class AdhanPlayerService extends Service {
             MediaPlayer mp = new MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC) // same proven path as adhan (1.0.141)
                 .build());
             mp.setDataSource(f.getAbsolutePath());
             mp.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
             mp.setOnCompletionListener(p -> { stopForeground(false); stopSelf(); });
             mp.setOnErrorListener((p, what, extra) -> { stopForeground(true); stopSelf(); return true; });
+            mp.setVolume(1f, 1f);
             mp.prepare();
             mp.start();
             player = mp;
