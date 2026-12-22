@@ -31,6 +31,9 @@ interface KhatmaHistoryPageProps {
 const KHATMA_HISTORY_KEY = "quran_khatma_history_v1";
 const TOTAL_SURAHS = 114;
 
+function statNum(n: number): string {
+  return n === 0 ? "0" : toArabicNum(n);
+}
 function toArabicNum(n: number | string): string {
   return n.toString().replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[parseInt(d)]);
 }
@@ -158,7 +161,7 @@ export default function KhatmaHistoryPage({ darkMode, toggleDarkMode }: KhatmaHi
               </div>
             </div>
           </div>
-          <div className="text-4xl font-bold text-emerald-500 tabular-nums">{toArabicNum(history.length)}</div>
+          <div className="text-4xl font-bold text-emerald-500 tabular-nums">{statNum(history.length)}</div>
         </div>
 
         {notice && (
@@ -224,7 +227,11 @@ export default function KhatmaHistoryPage({ darkMode, toggleDarkMode }: KhatmaHi
                 />
               </div>
               <div className="text-sm text-muted-foreground text-center">
-                بقي {toArabicNum(TOTAL_SURAHS - totalCompleted)} {TOTAL_SURAHS - totalCompleted === 1 ? "سورة" : "سور"}
+                {TOTAL_SURAHS - totalCompleted === 1
+                  ? "بقيت سورة واحدة"
+                  : TOTAL_SURAHS - totalCompleted === 2
+                    ? "بقيت سورتان"
+                    : `بقيت ${toArabicNum(TOTAL_SURAHS - totalCompleted)} سورة`}
                 {startedAtLabel ? ` — بدأتَ هذه الختمة في ${startedAtLabel}` : ""}
               </div>
               {nextSurah && (

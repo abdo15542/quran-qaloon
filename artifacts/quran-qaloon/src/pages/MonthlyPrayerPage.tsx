@@ -314,7 +314,9 @@ export default function MonthlyPrayerPage({ darkMode, toggleDarkMode }: MonthlyP
           {/* Month table: one row per day, five prayer columns */}
           <div className="mt-3 -mx-1 px-1">
             <table className="w-full border-collapse text-center table-fixed">
-              <colgroup><col style={{width:"26%"}} /><col style={{width:"14.8%"}} /><col style={{width:"14.8%"}} /><col style={{width:"14.8%"}} /><col style={{width:"14.8%"}} /><col style={{width:"14.8%"}} /></colgroup>
+              {/* (1.0.134) Day column widened so the «جمعة» badge is never
+                  clipped by the Fajr column. */}
+              <colgroup><col style={{width:"30%"}} /><col style={{width:"14%"}} /><col style={{width:"14%"}} /><col style={{width:"14%"}} /><col style={{width:"14%"}} /><col style={{width:"14%"}} /></colgroup>
               <thead>
                 <tr className="text-xs text-muted-foreground border-b border-border">
                   <th className="py-2 px-0.5 font-arabic font-normal text-right text-[11px]">اليوم</th>
@@ -342,19 +344,19 @@ export default function MonthlyPrayerPage({ darkMode, toggleDarkMode }: MonthlyP
                     >
                       <td className="py-2.5 px-0.5 text-right whitespace-nowrap overflow-hidden">
                         <span
-                          className={`inline-flex items-center gap-1 font-arabic text-sm ${
+                          className={`inline-flex items-center gap-0.5 font-arabic text-sm ${
                             isToday ? "text-primary font-bold" : "text-foreground"
                           }`}
                         >
                           {day}
-                          <span className="text-[11px] text-muted-foreground">{weekdayNameAr(date)}</span>
+                          <span className="text-[10px] text-muted-foreground">{weekdayNameAr(date)}</span>
                           {isFriday && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-600 text-white">
+                            <span className="text-[9px] px-1 py-0.5 rounded-full bg-emerald-600 text-white whitespace-nowrap">
                               جمعة
                             </span>
                           )}
                           {isToday && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground">
+                            <span className="text-[9px] px-1 py-0.5 rounded-full bg-primary text-primary-foreground whitespace-nowrap">
                               اليوم
                             </span>
                           )}
@@ -363,7 +365,7 @@ export default function MonthlyPrayerPage({ darkMode, toggleDarkMode }: MonthlyP
                       {(PRAYER_ORDER as PrayerKey[]).map((key) => (
                         <td
                           key={key}
-                          className={`py-2.5 px-0.5 text-[13px] tabular-nums whitespace-nowrap ${
+                          className={`py-2.5 px-0 text-[12.5px] tabular-nums whitespace-nowrap ${
                             isToday ? "text-primary font-bold" : "text-foreground"
                           }`}
                         >

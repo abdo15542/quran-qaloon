@@ -20,6 +20,9 @@ interface Props {
   toggleDarkMode: () => void;
 }
 
+function statNum(n: number): string {
+  return n === 0 ? "0" : toArabicNum(n);
+}
 function toArabicNum(n: number): string {
   return n.toString().replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[parseInt(d)]);
 }
@@ -347,7 +350,7 @@ export default function WritingTestPage({ darkMode, toggleDarkMode }: Props) {
           <div className="bg-card border border-border rounded-3xl p-3 text-center">
             <div className="text-xs text-muted-foreground mb-1">آيات كاملة</div>
             <div className="font-arabic text-xl font-bold text-emerald-600 dark:text-emerald-400">
-              {toArabicNum(sessionPerfect)} من {toArabicNum(sessionAyahs)}
+              {statNum(sessionPerfect)} من {statNum(sessionAyahs)}
             </div>
           </div>
           <div className="bg-card border border-border rounded-3xl p-3 text-center">
@@ -355,7 +358,7 @@ export default function WritingTestPage({ darkMode, toggleDarkMode }: Props) {
               <Trophy className="w-3.5 h-3.5 text-amber-500" /> أفضل جلسة
             </div>
             <div className="font-arabic text-xl font-bold text-amber-600 dark:text-amber-400">
-              {toArabicNum(bestRec.bestPerfect)} آية كاملة
+              {statNum(bestRec.bestPerfect)} آية كاملة
             </div>
           </div>
         </div>
@@ -371,7 +374,7 @@ export default function WritingTestPage({ darkMode, toggleDarkMode }: Props) {
                   : "bg-card border border-border text-muted-foreground"
               }`}
             >
-              جزء عمّ (٧٨–١١٤)
+              جزء عمّ (<bdi dir="ltr">78–114</bdi>)
             </button>
             <button
               onClick={() => changeScope("all")}

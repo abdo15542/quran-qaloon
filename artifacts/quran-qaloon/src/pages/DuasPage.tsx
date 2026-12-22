@@ -475,6 +475,7 @@ export default function DuasPage({ darkMode, toggleDarkMode }: DuasPageProps) {
                 disabled={fontSize <= 14}
                 className="p-1 rounded hover:bg-background transition-colors text-muted-foreground hover:text-foreground disabled:opacity-30"
                 title="تصغير الخط"
+                aria-label="تصغير الخط"
               >
                 <Minus className="w-3 h-3" />
               </button>
@@ -484,6 +485,7 @@ export default function DuasPage({ darkMode, toggleDarkMode }: DuasPageProps) {
                 disabled={fontSize >= 36}
                 className="p-1 rounded hover:bg-background transition-colors text-muted-foreground hover:text-foreground disabled:opacity-30"
                 title="تكبير الخط"
+                aria-label="تكبير الخط"
               >
                 <Plus className="w-3 h-3" />
               </button>
@@ -806,7 +808,9 @@ export default function DuasPage({ darkMode, toggleDarkMode }: DuasPageProps) {
                       <span className="flex-1 min-w-0">
                         <span className="block font-arabic text-[15px] truncate">{ch.titleAr}</span>
                         <span className="block text-xs text-muted-foreground">
-                          {toArabicNum(ch.duas)} {ch.duas === 1 ? "دعاء" : "أدعية"}
+                          {ch.duas > 0
+                            ? `${toArabicNum(ch.duas)} ${ch.duas === 1 ? "دعاء" : "أدعية"}`
+                            : "🔊 صوتي فقط"}
                           {isCurrent && audioState.duration > 0 && (
                             <span className="tabular-nums"> · {fmtTime(audioState.currentTime)} / {fmtTime(audioState.duration)}</span>
                           )}
@@ -815,6 +819,7 @@ export default function DuasPage({ darkMode, toggleDarkMode }: DuasPageProps) {
                       {ch.audio ? (
                         <button
                           data-testid={`duas-play-${ch.n}`}
+                          aria-label={isPlaying ? "إيقاف تشغيل الباب" : "تشغيل الباب"}
                           onClick={() => playChapter(ch.n)}
                           className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 transition-all active:scale-90 ${
                             isCurrent ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
@@ -833,6 +838,7 @@ export default function DuasPage({ darkMode, toggleDarkMode }: DuasPageProps) {
                       {isCurrent && (
                         <button
                           data-testid="duas-stop"
+                          aria-label="إيقاف"
                           onClick={stopPlaying}
                           className="w-9 h-9 rounded-full bg-muted text-muted-foreground flex items-center justify-center flex-shrink-0"
                           title="إيقاف"
@@ -928,6 +934,7 @@ function DuaCard({
               isFav ? "text-amber-500 bg-amber-500/10" : "text-muted-foreground hover:bg-muted"
             }`}
             title="مفضلة"
+            aria-label="حفظ في المفضلة"
           >
             <Star className={`w-5 h-5 ${isFav ? "fill-amber-500" : ""}`} />
           </button>
@@ -936,6 +943,7 @@ function DuaCard({
             data-testid="duas-copy-btn"
             className="p-2.5 rounded-xl text-muted-foreground hover:bg-muted transition-colors"
             title="نسخ"
+            aria-label="نسخ الدعاء"
           >
             {copied ? <Check className="w-5 h-5 text-emerald-500" /> : <Copy className="w-5 h-5" />}
           </button>
@@ -944,6 +952,7 @@ function DuaCard({
             data-testid="duas-share-btn"
             className="p-2.5 rounded-xl text-muted-foreground hover:bg-muted transition-colors"
             title="مشاركة"
+            aria-label="مشاركة الدعاء"
           >
             <Share2 className="w-5 h-5" />
           </button>

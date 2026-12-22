@@ -237,16 +237,27 @@ export default function AthkarDetail({ categoryId, darkMode, toggleDarkMode }: A
         {/* Category info + progress */}
         <div className={`rounded-2xl p-4 mb-5 ${lightBgMap[color]} border ${borderColorMap[color]}`}>
           <div className={`text-sm text-center ${textColorMap[color]} mb-2`}>{category.description}</div>
-          <div className="flex items-center gap-3">
-            <div className="flex-1 h-2 bg-white/50 dark:bg-black/20 rounded-full overflow-hidden">
+          <div className="flex items-center gap-3 px-1">
+            {/* (1.0.134) Track was white-on-cream (invisible in light). */}
+            <div className="flex-1 h-2 bg-black/15 dark:bg-white/20 rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${bgColorMap[color]}`}
                 style={{ width: `${progressPct}%` }}
               />
             </div>
-            <span className={`text-xs font-sans flex-shrink-0 ${textColorMap[color]}`}>
-              {toArabicNum(completedCount)}/{toArabicNum(category.items.length)}
+            <span className={`text-xs font-sans flex-shrink-0 whitespace-nowrap ${textColorMap[color]}`}>
+              <bdi dir="ltr" className="tabular-nums">{completedCount}/{category.items.length}</bdi>
             </span>
+            {/* (1.0.134) Visible reset for all counters — simple, no confirm. */}
+            <button
+              onClick={handleResetAll}
+              data-testid="athkar-reset-all"
+              className="flex-shrink-0 flex items-center gap-1 text-xs font-arabic px-2.5 py-1.5 rounded-full bg-card/80 border border-border text-foreground active:scale-95 transition-transform"
+              aria-label="تصفير جميع العدّادات"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              تصفير
+            </button>
           </div>
           {allCompleted && (
             <div className="mt-2 text-sm font-arabic text-emerald-600 dark:text-emerald-400 flex items-center justify-center gap-1">
@@ -341,15 +352,17 @@ export default function AthkarDetail({ categoryId, darkMode, toggleDarkMode }: A
                         {isDone ? "✓ اكتملت" : "قرأتُ هذا الذكر"}
                       </button>
                     )}
-                    {(currentCount > 0 || isDone) && (
-                      <button
-                        onClick={() => handleReset(item.id)}
-                        className="p-2.5 rounded-xl hover:bg-muted transition-colors text-muted-foreground"
-                        title="إعادة"
-                      >
-                        <RotateCcw className="w-4 h-4" />
-                      </button>
-                    )}
+                    {/* (1.0.134) Per-counter reset, always visible + labelled. */}
+                    <button
+                      onClick={() => handleReset(item.id)}
+                      data-testid="athkar-reset-one"
+                      className="px-3 py-2.5 rounded-xl hover:bg-muted transition-colors text-muted-foreground flex items-center gap-1 text-xs font-arabic"
+                      title="تصفير هذا العدّاد"
+                      aria-label="تصفير هذا العدّاد"
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                      تصفير
+                    </button>
                   </div>
                 </div>
               </div>

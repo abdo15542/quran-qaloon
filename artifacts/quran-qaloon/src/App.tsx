@@ -120,7 +120,7 @@ function AppRoutes() {
   // زر الشمس/القمر في الصفحات: اختيار يدوي صريح يثبّت الوضع المقابل.
   const toggleDarkMode = () => changeThemeMode(darkMode ? "light" : "dark");
 
-  // فحص التحديثات: عند كل فتح وعودة، صامت وحدّ تكراره دقيقتان (1.0.133)؛
+  // فحص التحديثات: عند كل فتح وعودة، صامت وحدّ تكراره ٢٠ ثانية (1.0.133)؛
   // إن وُجد أحدث ظهر في شريط الإعلانات أعلى الرئيسية.
   useEffect(() => {
     const idle = (window as any).requestIdleCallback as
@@ -187,7 +187,14 @@ useEffect(() => {
     | ((cb: () => void, opts?: { timeout: number }) => number)
     | undefined;
   const run = () => {
+    // (1.0.134) Heavy routes first: search / compare-tafsir / reading
+    // pull the big text+tafsir chunks — prefetching them from home in
+    // idle time means first open is not spinner-only for seconds.
+    void import("@/pages/SearchPage");
+    void import("@/pages/CompareTafsirPage");
     void import("@/pages/ReadingMode");
+    void import("@/pages/MushafPage");
+    void import("@/pages/TafsirSearchPage");
     void import("@/pages/SurahListPage");
     void import("@/pages/PrayerTimesPage");
     void import("@/pages/Athkar");
@@ -195,12 +202,11 @@ useEffect(() => {
     void import("@/pages/DuasPage");
     void import("@/pages/FavouritesPage");
     void import("@/pages/HijriCalendarPage");
-    void import("@/pages/CompareTafsirPage");
     void import("@/pages/RecitersList");
     void import("@/pages/SurahPlayer");
   };
-  if (idle) idle(run, { timeout: 4000 });
-  else window.setTimeout(run, 2500);
+  if (idle) idle(run, { timeout: 1500 });
+  else window.setTimeout(run, 800);
 }, []);
 
   const [, navigate] = useLocation();

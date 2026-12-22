@@ -160,14 +160,14 @@ export default function KidsModePage({ darkMode, toggleDarkMode }: KidsModePageP
 
       <div className="max-w-3xl mx-auto px-4 py-5">
         {/* عودة للوضع العادي + عدّاد النجوم */}
-        <div className="flex items-center gap-3 mb-4">
-          <Link href="/" className="flex-1">
-            <button className="w-full py-3 px-4 rounded-3xl bg-amber-500 text-white font-arabic text-lg flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-all">
+        <div className="flex flex-col gap-3 mb-4">
+          <Link href="/" className="w-full">
+            <button className="w-full py-3 px-4 rounded-3xl bg-amber-500 text-white font-arabic text-lg flex items-center justify-center gap-2 whitespace-nowrap shadow-md active:scale-[0.98] transition-all">
               <Home className="w-6 h-6" />
               العودة للوضع العادي
             </button>
           </Link>
-          <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-3xl px-4 py-3">
+          <div className="flex items-center justify-center gap-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-3xl px-4 py-3">
             <Star className="w-7 h-7 text-amber-500 fill-amber-500" />
             <span className="font-arabic text-lg font-bold whitespace-nowrap">
               نجومي: <bdi dir="ltr" className="tabular-nums">{stars.length} / {TOTAL_SURAHS}</bdi>

@@ -19,7 +19,7 @@
 // each), re-scheduled whenever the app opens so the window never
 // runs out.
 
-import { Coordinates, CalculationMethod, PrayerTimes } from "adhan";
+import { Coordinates, CalculationMethod, Madhab, PrayerTimes } from "adhan";
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { Geolocation } from "@capacitor/geolocation";
@@ -455,6 +455,10 @@ export const AWQAF_ADJUSTMENTS: Record<PrayerKey | "sunrise", number> = {
 
 export function getPrayerTimesForCoords(date: Date, lat: number, lng: number): DayPrayerTimes {
   const params = CalculationMethod.MuslimWorldLeague();
+  // (1.0.134) Explicit: Shafi Asr (shadow = object height), as in the
+  // Maliki school followed in Libya — was the library default before,
+  // now stated so a library change can never silently move Asr.
+  params.madhab = Madhab.Shafi;
   // Awqaf adjustments only — the official timetable, verified against
   // the Awqaf's published times (see the file header). No per-prayer
   // user offsets any more (1.0.88 removed «ضبط دقائق الأوقات»).

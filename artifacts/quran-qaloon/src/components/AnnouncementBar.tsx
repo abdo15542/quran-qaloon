@@ -182,7 +182,9 @@ export default function AnnouncementBar({ slim = false }: { slim?: boolean }) {
           </span>
           <div key={current.id} className="flex-1 min-w-0 animate-fade-up">
             <div className="font-bold text-[13px] text-foreground leading-snug truncate">{current.title}</div>
-            <div className="text-[11.5px] text-muted-foreground leading-snug line-clamp-2">{current.body}</div>
+            {/* (1.0.134) 3 lines + foreground/75: body was cut mid-phrase
+                at 2 lines and muted-on-amber was low contrast in dark. */}
+            <div className="text-[11.5px] text-foreground/75 dark:text-foreground/85 leading-snug line-clamp-3">{current.body}</div>
           </div>
           <div className="flex items-center gap-1 shrink-0">
             {visible.map((a, i) => (
@@ -233,7 +235,7 @@ export default function AnnouncementBar({ slim = false }: { slim?: boolean }) {
         </span>
         <div key={current.id} className="flex-1 min-w-0 animate-fade-up">
           <div className="font-bold text-[15px] text-foreground leading-snug">{current.title}</div>
-          <div className="text-[13px] text-muted-foreground leading-relaxed mt-0.5">{current.body}</div>
+          <div className="text-[13px] text-foreground/75 dark:text-foreground/85 leading-relaxed mt-0.5">{current.body}</div>
           <div className="flex items-center gap-1.5 mt-2.5">
             {visible.map((a, i) => (
               <span

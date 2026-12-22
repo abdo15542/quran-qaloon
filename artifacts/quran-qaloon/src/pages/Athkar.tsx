@@ -180,13 +180,13 @@ export default function Athkar({ darkMode, toggleDarkMode }: AthkarProps) {
                   onClick={handleMorningToggle}
                   disabled={reminderBusy}
                   className={`relative w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${
-                    morningEnabled ? "bg-primary" : "bg-muted-foreground/40"
+                    morningEnabled ? "bg-primary" : "bg-muted-foreground/40 dark:bg-white/15 border border-border"
                   }`}
                   aria-label="تفعيل تذكير أذكار الصباح أو إيقافه"
                 >
                   <span
-                    className={`absolute top-0.5 w-6 h-6 rounded-full bg-white shadow transition-all ${
-                      morningEnabled ? "right-0.5" : "right-[calc(100%-1.625rem)]"
+                    className={`absolute top-0.5 w-6 h-6 rounded-full shadow transition-all ${
+                      morningEnabled ? "right-0.5 bg-white" : "right-[calc(100%-1.625rem)] bg-muted-foreground/70 dark:bg-white/40"
                     }`}
                   />
                 </button>
@@ -209,13 +209,13 @@ export default function Athkar({ darkMode, toggleDarkMode }: AthkarProps) {
                   onClick={handleEveningToggle}
                   disabled={reminderBusy}
                   className={`relative w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${
-                    eveningEnabled ? "bg-primary" : "bg-muted-foreground/40"
+                    eveningEnabled ? "bg-primary" : "bg-muted-foreground/40 dark:bg-white/15 border border-border"
                   }`}
                   aria-label="تفعيل تذكير أذكار المساء أو إيقافه"
                 >
                   <span
-                    className={`absolute top-0.5 w-6 h-6 rounded-full bg-white shadow transition-all ${
-                      eveningEnabled ? "right-0.5" : "right-[calc(100%-1.625rem)]"
+                    className={`absolute top-0.5 w-6 h-6 rounded-full shadow transition-all ${
+                      eveningEnabled ? "right-0.5 bg-white" : "right-[calc(100%-1.625rem)] bg-muted-foreground/70 dark:bg-white/40"
                     }`}
                   />
                 </button>
@@ -229,13 +229,13 @@ export default function Athkar({ darkMode, toggleDarkMode }: AthkarProps) {
                   onClick={handleAfterPrayerToggle}
                   disabled={reminderBusy}
                   className={`relative w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${
-                    afterPrayerEnabled ? "bg-primary" : "bg-muted-foreground/40"
+                    afterPrayerEnabled ? "bg-primary" : "bg-muted-foreground/40 dark:bg-white/15 border border-border"
                   }`}
                   aria-label="تفعيل تذكير أذكار بعد الصلاة أو إيقافه"
                 >
                   <span
-                    className={`absolute top-0.5 w-6 h-6 rounded-full bg-white shadow transition-all ${
-                      afterPrayerEnabled ? "right-0.5" : "right-[calc(100%-1.625rem)]"
+                    className={`absolute top-0.5 w-6 h-6 rounded-full shadow transition-all ${
+                      afterPrayerEnabled ? "right-0.5 bg-white" : "right-[calc(100%-1.625rem)] bg-muted-foreground/70 dark:bg-white/40"
                     }`}
                   />
                 </button>
@@ -258,13 +258,13 @@ export default function Athkar({ darkMode, toggleDarkMode }: AthkarProps) {
                   onClick={handleBedtimeToggle}
                   disabled={reminderBusy}
                   className={`relative w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${
-                    bedtimeEnabled ? "bg-primary" : "bg-muted-foreground/40"
+                    bedtimeEnabled ? "bg-primary" : "bg-muted-foreground/40 dark:bg-white/15 border border-border"
                   }`}
                   aria-label="تفعيل تذكير أذكار النوم أو إيقافه"
                 >
                   <span
-                    className={`absolute top-0.5 w-6 h-6 rounded-full bg-white shadow transition-all ${
-                      bedtimeEnabled ? "right-0.5" : "right-[calc(100%-1.625rem)]"
+                    className={`absolute top-0.5 w-6 h-6 rounded-full shadow transition-all ${
+                      bedtimeEnabled ? "right-0.5 bg-white" : "right-[calc(100%-1.625rem)] bg-muted-foreground/70 dark:bg-white/40"
                     }`}
                   />
                 </button>

@@ -148,16 +148,15 @@ function useQuranText(): QuranTextModule | null {
   const [mod, setMod] = useState<QuranTextModule | null>(null);
   useEffect(() => {
     let alive = true;
-    const idle = (window as any).requestIdleCallback as
-      | ((cb: () => void, opts?: { timeout: number }) => number)
-      | undefined;
-    const run = () =>
+    // (1.0.134) Load immediately after first paint — idle-callback
+    // waiting left the hero/verse cards on a «﴿ … ﴾» placeholder for
+    // seconds. The chunk is local; starting now costs no network.
+    const raf = window.requestAnimationFrame(() => {
       loadQuranText()
         .then((m) => { if (alive) setMod(m); })
         .catch(() => {});
-    if (idle) idle(run, { timeout: 1500 });
-    else run();
-    return () => { alive = false; };
+    });
+    return () => { alive = false; window.cancelAnimationFrame(raf); };
   }, []);
   return mod;
 }
@@ -264,7 +263,12 @@ const HeroWidget = memo(function HeroWidget() {
                   : "0 1px 2px rgba(255,248,225,0.9)",
               }}
             >
-              {slide.text ? `﴿ ${slide.text} ﴾` : "﴿ … ﴾"}
+              {slide.text ? `﴿ ${slide.text} ﴾` : (
+                <span className="flex flex-col items-center gap-2 py-2" aria-label="جارٍ تحميل الآية" data-testid="hero-verse-skeleton">
+                  <span className="block h-3 w-40 rounded-full bg-current opacity-25 animate-pulse" />
+                  <span className="block h-3 w-28 rounded-full bg-current opacity-25 animate-pulse" />
+                </span>
+              )}
             </div>
           </div>
           <div className="absolute inset-x-0 bottom-8 flex items-center justify-center px-3">
@@ -377,7 +381,7 @@ const VerseOfDayCard = memo(function VerseOfDayCard() {
   const verseAyah = quran?.getAyah(verseOfDay.surah, verseOfDay.ayah);
   const verseText = verseAyah && quran
     ? quran.displayAyahText(verseOfDay.surah, verseOfDay.ayah, verseAyah.text)
-    : "…";
+    : "";
   const ref = verseSurah ? `${verseSurah.name} ﴿${toArabicNum(verseOfDay.ayah)}﴾` : "";
   const share = async (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
@@ -406,7 +410,12 @@ const VerseOfDayCard = memo(function VerseOfDayCard() {
               <path d="M26 19v12.4" stroke="#D9A92C" strokeWidth="1.1" />
             </svg>
             <div className="quran-text verse-day-text mt-2" dir="rtl" style={{ fontSize: "1.55rem", lineHeight: 2.05 }}>
-              ﴿{verseText}﴾
+              {verseText ? `﴿${verseText}﴾` : (
+                <span className="flex flex-col items-center gap-2 py-3" aria-label="جارٍ تحميل الآية" data-testid="verse-day-skeleton">
+                  <span className="block h-3.5 w-48 rounded-full bg-current opacity-20 animate-pulse" />
+                  <span className="block h-3.5 w-32 rounded-full bg-current opacity-20 animate-pulse" />
+                </span>
+              )}
             </div>
             <div className="verse-day-ref mt-2.5 px-4 py-1 rounded-full text-[13px] font-extrabold shadow-[0_4px_10px_-4px_rgb(1_73_62/0.6)]">
               سورة {ref}
@@ -751,7 +760,7 @@ export default function Home({ darkMode, themeMode, onThemeModeChange }: HomePro
                     </span>
                     <span className="flex-1 text-[14.5px] font-bold text-foreground">حول التطبيق</span>
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                      الإصدار 1.0.133
+                      الإصدار {CURRENT_VERSION_NAME}
                     </span>
                   </div>
                   <UpdateCheckButton />

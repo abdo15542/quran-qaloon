@@ -183,7 +183,7 @@ export function normalizeArabic(s: string, applyDaggerFixes = true, keepMadda = 
     // which appears in some copied text. Both are no-ops for the search
     // (the strip below removes shadda and vowels anyway); they only make
     // the pre-strip form canonical.
-    .replace(/\u200F/g, "")
+    .replace(/[\u200F\u200E\u061C]/g, "")
     .replace(/\u0651([\u064B-\u0650\u0652])/g, "$1\u0651")
     // Qaloon (KFGQPC v8) writes the hamza seats ؤ/ئ DECOMPOSED: the seat
     // letter و/ي followed directly — only a vowel/sukun between, NO
@@ -323,7 +323,14 @@ export function normalizeArabic(s: string, applyDaggerFixes = true, keepMadda = 
     .replace(/\u0624/g, "\u0648")
     .replace(/\u0626/g, "\u064A");
   for (const [re, rep] of UTHMANI_WORD_FIXES) out = out.replace(re, rep);
-  if (applyDaggerFixes) {
+  // (1.0.134) A query PASTED from the Mushaf carries the dagger alif
+  // itself («ٱلرَّحْمَٰنِ» / «الرحمٰن»): after the map above it reads
+  // «الرحمان», while the text side was corrected to «الرحمن», so it
+  // found nothing. When the input itself contains U+0670 it is Mushaf
+  // spelling, not modern typing — apply the same per-word fixes to it,
+  // symmetrically with the text. A typed modern word («عليا», no
+  // dagger alif) is untouched, exactly as before.
+  if (applyDaggerFixes || s.includes("\u0670")) {
     out = out.replace(/\S+/g, (w) => DAGGER_ALIF_FIXES[w] ?? w);
   }
   return out;

@@ -11,13 +11,13 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor
  * 2) وإلا ملف version.json على فرع main — يُحدَّث مع كل بناء برقم
  *    الإصدار ورابط حزمة البناء (nightly.link لقطعة CI الأخيرة).
  * الفحص عند كل فتح وعودة للتطبيق (1.0.133: كان مقيّدًا بمرة كل
- * ٦ ساعات فتأخر إشعار التحديث عن المستخدم؛ الآن حدّ التكرار دقيقتان
+ * ٦ ساعات فتأخر إشعار التحديث عن المستخدم؛ الآن حدّ التكرار ٢٠ ثانية
  * فقط، وفحص دوري كل ٣٠ ثانية أثناء الاستخدام، مع كسر ذاكرة التخزين
  * المؤقت في كل طلب)، وصامت عند انقطاع الإنترنت. هذا الاستثناء الوحيد للإنترنت
  * بجانب تحميل الصوت، وبأمر صريح من المستخدم.
  */
-export const CURRENT_VERSION_CODE = 133;
-export const CURRENT_VERSION_NAME = "1.0.133";
+export const CURRENT_VERSION_CODE = 134;
+export const CURRENT_VERSION_NAME = "1.0.134";
 
 const VERSION_JSON_URL =
   "https://raw.githubusercontent.com/abdo15542/quran-qaloon/main/version.json";

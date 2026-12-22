@@ -18,6 +18,9 @@ interface Props {
   toggleDarkMode: () => void;
 }
 
+function statNum(n: number): string {
+  return n === 0 ? "0" : toArabicNum(n);
+}
 function toArabicNum(n: number): string {
   return n.toString().replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[parseInt(d)]);
 }
@@ -366,7 +369,7 @@ export default function HifzChallengePage({ darkMode, toggleDarkMode }: Props) {
               <div className="bg-card border border-border rounded-3xl p-4 text-center">
                 <div className="text-xs text-muted-foreground mb-1">أفضل نتيجة</div>
                 <div className="font-arabic text-2xl font-bold text-amber-600 dark:text-amber-400">
-                  {toArabicNum(bestRec.best)}
+                  {statNum(bestRec.best)}
                 </div>
               </div>
               <div className="bg-card border border-border rounded-3xl p-4 text-center">
@@ -704,7 +707,7 @@ export default function HifzChallengePage({ darkMode, toggleDarkMode }: Props) {
                   <Target className="w-3.5 h-3.5" /> أفضل نتيجة
                 </div>
                 <div className="font-arabic text-2xl font-bold text-amber-600 dark:text-amber-400">
-                  {toArabicNum(bestRec.best)}
+                  {statNum(bestRec.best)}
                 </div>
               </div>
               <div className="bg-card border border-border rounded-3xl p-4 text-center">

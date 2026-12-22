@@ -44,6 +44,7 @@ import {
   Moon,
   Palette,
   PanelBottom,
+  Play,
   Search,
   SlidersHorizontal,
   Square,
@@ -78,6 +79,7 @@ import SharePreviewSheet from "@/components/SharePreviewSheet";
 import { useFavourites } from "@/hooks/useFavourites";
 import { useAyahAudio } from "@/hooks/useAyahAudio";
 import { copyTextToClipboard } from "@/lib/copy";
+import { CURRENT_VERSION_NAME } from "@/lib/appUpdate";
 
 function toArabicNum(n: number): string {
   return n.toString().replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[parseInt(d, 10)]);
@@ -92,6 +94,7 @@ function PageContent({
   tajweed,
   interactive,
   selectedAyah,
+  playingAyah,
   onRuleClick,
   onWordTap,
   onWordLongPress,
@@ -104,6 +107,8 @@ function PageContent({
   interactive: boolean;
   // Ayah whose word sheet is open (highlighted) — null when none.
   selectedAyah: { surah: number; ayah: number } | null;
+  // (1.0.134) Ayah currently playing — its marker turns red (tap = stop).
+  playingAyah?: { surah: number; ayah: number } | null;
   onRuleClick: (rule: string) => void;
   // Tapping a word opens its word sheet (root / meanings / tafsir /
   // share). Tapping the ayah itself plays its audio (onAyahTap below).
@@ -164,6 +169,9 @@ function PageContent({
                     ? "مدنية"
                     : ""}{" "}
                 • {toArabicNum(getPrintedSurahCount(b.surah))} آية
+                {getPrintedSurahCount(b.surah) !== SURAHS[b.surah - 1].numberOfAyahs
+                  ? " (عدّ الجماهيرية)"
+                  : ""}
               </span>
             </div>
           </div>
@@ -211,7 +219,19 @@ function PageContent({
                     : undefined
                 }
               />{" "}
-              <span className="text-primary inline-block mx-1 text-[0.65em]">﴿{getPrintedNumbers(b.item.surah, b.item.ayah.numberInSurah).map(toArabicNum).join("، ")}﴾</span>{" "}
+              {/* (1.0.134) The ayah marker ﴿N﴾ is the play button: words
+                  open the meaning sheet, the marker plays/stops the ayah. */}
+              <span
+                role={interactive ? "button" : undefined}
+                aria-label={interactive ? `تشغيل الآية ${toArabicNum(b.item.ayah.numberInSurah)}` : undefined}
+                data-testid={interactive ? `reading-ayah-marker-${b.item.surah}-${b.item.ayah.numberInSurah}` : undefined}
+                onClick={interactive ? (e) => { e.stopPropagation(); onAyahTap(b.item.surah, b.item.ayah.numberInSurah); } : undefined}
+                className={`inline-block mx-1 px-1 text-[0.65em] rounded-full ${
+                  playingAyah?.surah === b.item.surah && playingAyah?.ayah === b.item.ayah.numberInSurah
+                    ? "bg-red-600 text-white"
+                    : "text-primary"
+                } ${interactive ? "cursor-pointer active:scale-90 transition-transform" : ""}`}
+              >﴿{getPrintedNumbers(b.item.surah, b.item.ayah.numberInSurah).map(toArabicNum).join("، ")}﴾</span>{" "}
             </span>
           </Fragment>
         ),
@@ -232,6 +252,7 @@ function BarButton({
   onClick,
   disabled,
   active,
+  danger,
   testId,
 }: {
   icon: React.ReactNode;
@@ -239,6 +260,7 @@ function BarButton({
   onClick: () => void;
   disabled?: boolean;
   active?: boolean;
+  danger?: boolean;
   testId?: string;
 }) {
   return (
@@ -248,7 +270,7 @@ function BarButton({
       data-testid={testId}
       className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-1 active:bg-muted/60 transition-colors ${
         disabled ? "opacity-40" : ""
-      } ${active ? "text-primary" : "text-foreground"}`}
+      } ${danger ? "text-red-600" : active ? "text-primary" : "text-foreground"}`}
       aria-label={label}
       title={label}
     >
@@ -1074,6 +1096,7 @@ export default function ReadingMode({
               tajweed={tajweed}
               interactive
               selectedAyah={selectedAyah}
+              playingAyah={ayahAudio.playing ? { surah: ayahAudio.playing.surah, ayah: ayahAudio.playing.ayah } : null}
               onRuleClick={setSelectedRule}
               onWordTap={handleWordTap}
               onWordLongPress={handleWordLongPress}
@@ -1270,7 +1293,7 @@ export default function ReadingMode({
             <div className="flex items-center justify-between gap-2">
               {/* [1.0.80] لا أزرار لتقليب الصفحات — التقليب باليد فقط. */}
               <span className="text-xs text-white/85 text-center flex-1">
-                اضغط على أي آية لتشغيل صوتها، وعلى أي كلمة لمعانيها وجذرها والتفسير
+                اضغط رقم الآية ﴿﴾ لتشغيل صوتها (واضغطه مجددًا للإيقاف)، وعلى أي كلمة لمعانيها وجذرها والتفسير
               </span>
               <span className="text-sm text-white bg-white/15 border border-white/25 px-3 py-1.5 rounded-full whitespace-nowrap">
                 صفحة <bdi dir="ltr" className="tabular-nums">{page} / {JAMAHIRIYA_TOTAL_PAGES}</bdi>
@@ -1321,7 +1344,7 @@ export default function ReadingMode({
                 value={jump}
                 onChange={(e) => setJump(e.target.value.replace(/[^0-9٠-٩]/g, ""))}
                 inputMode="numeric"
-                placeholder="رقم الصفحة (١–٦٠٢)"
+                placeholder="رقم الصفحة (من ١ إلى ٦٠٢)"
                 aria-label="رقم الصفحة"
                 className="w-44 px-3 py-2 rounded-xl bg-white text-emerald-950 border border-white/40 text-sm text-center placeholder:text-emerald-900/50"
               />
@@ -1366,13 +1389,27 @@ export default function ReadingMode({
               active={showBrightness}
               testId="reading-brightness-btn"
             />
-            <BarButton
-              icon={<Square className="w-5 h-5" />}
-              label="إيقاف الصوت"
-              onClick={() => ayahAudio.stop()}
-              disabled={!ayahAudio.playing}
-              testId="reading-stop-ayah"
-            />
+            {/* (1.0.134) Working play/stop: play starts the page's first
+                ayah, stop (red) ends the playing ayah. Was a permanently
+                disabled stop with no play at all. */}
+            {ayahAudio.playing ? (
+              <BarButton
+                icon={<Square className="w-5 h-5" />}
+                label="إيقاف الصوت"
+                onClick={() => ayahAudio.stop()}
+                danger
+                testId="reading-stop-ayah"
+              />
+            ) : (
+              <BarButton
+                icon={<Play className="w-5 h-5" />}
+                label="تشغيل الصفحة"
+                onClick={() => {
+                  if (firstPageAyah) handleAyahTap(firstPageAyah.surah, firstPageAyah.ayah.numberInSurah);
+                }}
+                testId="reading-play-page"
+              />
+            )}
             <BarButton
               icon={<ChevronDown className="w-5 h-5" />}
               label="إخفاء"
@@ -1457,11 +1494,11 @@ export default function ReadingMode({
           >
             <div className="font-arabic text-2xl text-primary">ترتيل ليبيا</div>
             <div className="text-sm text-muted-foreground mt-1">
-              الإصدار 1.0.133
+              الإصدار {CURRENT_VERSION_NAME}
             </div>
             <p className="text-sm mt-3 leading-relaxed">
               مصحف الجماهيرية — ٦٠٢ صفحة بالترقيم المطبوع، ٧ قرّاء برواية قالون
-              عن نافع، اضغط أي آية لتشغيل صوتها، تفسير ومعاني الكلمات وأحكام
+              عن نافع، اضغط رقم الآية لتشغيل صوتها، تفسير ومعاني الكلمات وأحكام
               التجويد، ويعمل دون إنترنت إلا عند تحميل الصوت.
             </p>
             <button

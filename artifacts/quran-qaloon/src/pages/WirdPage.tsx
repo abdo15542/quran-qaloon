@@ -15,6 +15,9 @@ interface WirdPageProps {
   toggleDarkMode: () => void;
 }
 
+function statNum(n: number): string {
+  return n === 0 ? "0" : toArabicNum(n);
+}
 function toArabicNum(n: number): string {
   return n.toString().replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[parseInt(d)]);
 }
@@ -107,7 +110,7 @@ export default function WirdPage({ darkMode, toggleDarkMode }: WirdPageProps) {
               </div>
             </div>
           </div>
-          <div className="text-3xl font-bold text-amber-500 tabular-nums">{toArabicNum(streak)}</div>
+          <div className="text-3xl font-bold text-amber-500 tabular-nums">{statNum(streak)}</div>
         </div>
 
         {/* Today's portion */}

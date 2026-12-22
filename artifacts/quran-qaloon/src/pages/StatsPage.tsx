@@ -20,6 +20,11 @@ interface StatsPageProps {
   toggleDarkMode: () => void;
 }
 
+// (1.0.134) Lone Arabic-Indic ٠ renders as a dot in stat cards —
+// Latin 0 there, Arabic-Indic elsewhere.
+function statNum(n: number): string {
+  return n === 0 ? "0" : toArabicNum(n);
+}
 function toArabicNum(n: number): string {
   return n.toString().replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[parseInt(d)]);
 }
@@ -90,37 +95,37 @@ export default function StatsPage({ darkMode, toggleDarkMode }: StatsPageProps) 
     {
       icon: <CheckCircle2 className="w-5 h-5 text-emerald-500" />,
       label: "سور مكتملة",
-      value: toArabicNum(totalCompleted),
+      value: statNum(totalCompleted),
       sub: `من ١١٤ سورة`,
     },
     {
       icon: <Headphones className="w-5 h-5 text-primary" />,
       label: "سور قيد الاستماع",
-      value: toArabicNum(inProgress.length),
+      value: statNum(inProgress.length),
       sub: "متابعة من حيث توقفت",
     },
     {
       icon: <Heart className="w-5 h-5 text-rose-500" />,
       label: "آيات مفضلة",
-      value: toArabicNum(favouritesCount),
+      value: statNum(favouritesCount),
       sub: "محفوظة في المفضلة",
     },
     {
       icon: <Flame className="w-5 h-5 text-amber-500" />,
       label: "سلسلة الورد",
-      value: toArabicNum(streak),
+      value: statNum(streak),
       sub: todayDone ? "أكملت ورد اليوم ✓" : `ورد اليوم: صفحة ${toArabicNum(startPage)}${startPage !== endPage ? ` – ${toArabicNum(endPage)}` : ""}`,
     },
     {
       icon: <BookOpen className="w-5 h-5 text-primary" />,
       label: "المصحف",
       value: `صفحة ${toArabicNum(lastMushafPage)}`,
-      sub: `من ٦٠٢ — ${mushafPct}٪`,
+      sub: `من ٦٠٢ — ${mushafPct}%`,
     },
     {
       icon: <WifiOff className="w-5 h-5 text-emerald-500" />,
       label: "سور محمّلة",
-      value: toArabicNum(cachedItems.length),
+      value: statNum(cachedItems.length),
       sub: "للاستماع دون إنترنت",
     },
   ];
@@ -161,7 +166,7 @@ export default function StatsPage({ darkMode, toggleDarkMode }: StatsPageProps) 
               </div>
               <div className="text-right">
                 <div className={`text-2xl font-bold ${isKhatmaComplete ? "text-emerald-600 dark:text-emerald-400" : "text-primary"}`}>
-                  {toArabicNum(totalCompleted)}
+                  {statNum(totalCompleted)}
                   <span className="text-sm font-normal text-muted-foreground">/١١٤</span>
                 </div>
                 <div className="text-xs text-muted-foreground">سورة مكتملة</div>
@@ -174,7 +179,7 @@ export default function StatsPage({ darkMode, toggleDarkMode }: StatsPageProps) 
               />
             </div>
             <div className="flex justify-between mt-1.5 text-xs text-muted-foreground">
-              <span>{khatmaPct}٪ مكتمل</span>
+              <span>{khatmaPct}% مكتمل</span>
               <span>{toArabicNum(114 - totalCompleted)} سورة متبقية</span>
             </div>
           </div>
@@ -207,7 +212,7 @@ export default function StatsPage({ darkMode, toggleDarkMode }: StatsPageProps) 
                   <Link key={p.surahNumber} href={`/surah/${p.surahNumber}`}>
                     <div className="flex items-center justify-between py-2 border-b border-border last:border-b-0 cursor-pointer hover:text-primary transition-colors">
                       <span className="font-arabic text-sm text-foreground">{surah.name}</span>
-                      <span className="text-xs text-muted-foreground">{pct}٪ مكتمل</span>
+                      <span className="text-xs text-muted-foreground">{pct}% مكتمل</span>
                     </div>
                   </Link>
                 );

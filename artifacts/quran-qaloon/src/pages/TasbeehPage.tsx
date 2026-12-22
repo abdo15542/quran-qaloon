@@ -55,6 +55,9 @@ const TARGET_CHOICES = [33, 100, 500, 1000];
 const GOAL_CHOICES = [100, 300, 500, 1000];
 const WEEKDAY_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
+function statNum(n: number): string {
+  return n === 0 ? "0" : toArabicNum(n);
+}
 function toArabicNum(n: number): string {
   return n.toString().replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[parseInt(d)]);
 }
@@ -659,15 +662,15 @@ export default function TasbeehPage({ darkMode, toggleDarkMode }: TasbeehPagePro
         {/* Stats */}
         <div className="bg-card border border-border rounded-2xl p-4 grid grid-cols-3 gap-4 text-center">
           <div>
-            <div className="text-2xl font-bold font-arabic text-primary">{toArabicNum(count)}</div>
+            <div className="text-2xl font-bold font-arabic text-primary">{statNum(count)}</div>
             <div className="text-xs text-muted-foreground mt-1">المجموع</div>
           </div>
           <div>
-            <div className="text-2xl font-bold font-arabic text-primary">{toArabicNum(laps)}</div>
+            <div className="text-2xl font-bold font-arabic text-primary">{statNum(laps)}</div>
             <div className="text-xs text-muted-foreground mt-1">الدورات</div>
           </div>
           <div>
-            <div className="text-2xl font-bold font-arabic text-primary">{toArabicNum(totalTaps)}</div>
+            <div className="text-2xl font-bold font-arabic text-primary">{statNum(totalTaps)}</div>
             <div className="text-xs text-muted-foreground mt-1">إجمالي الجلسة</div>
           </div>
         </div>
@@ -677,7 +680,7 @@ export default function TasbeehPage({ darkMode, toggleDarkMode }: TasbeehPagePro
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold">آخر ٧ أيام</span>
             <span className="text-xs text-muted-foreground">
-              أفضل يوم: {toArabicNum(bestDay)} • الإجمالي: {toArabicNum(totalTaps)}
+              أفضل يوم: {statNum(bestDay)} • الإجمالي: {statNum(totalTaps)}
             </span>
           </div>
           <div className="flex items-end gap-2 h-28">

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Maximize, Moon, Palette, Sun } from "lucide-react";
 import { Link, useLocation, useRoute } from "wouter";
 import { SURAHS } from "@/data/surahs";
-import { getSurahAyahs, type LocalAyah } from "@/data/quran-text";
+import { getSurahAyahs, BASMALA as TEXT_BASMALA, type LocalAyah } from "@/data/quran-text";
 import { getMushafPageRange, getLastMushafPage, setLastMushafPage } from "@/data/mushaf-pages";
 import { getJamahiriyaPageRange } from "@/data/jamahiriya";
 import TajweedText, { TAJWEED_LEGEND } from "@/components/TajweedText";
@@ -16,7 +16,11 @@ function toArabicNum(n: number): string {
 
 // The Basmala as it prefixes ayah 1 of every surah (except 9) in the bundled text.
 // [1.0.78] Exported for the full-screen reading mode, which renders the same pages.
-export const BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+// (1.0.134) Byte-identical to the prefix in the bundled Qaloon text —
+  // the old literal here (ٱ spelling) never matched the text's اِ۬
+  // spelling, so the centred Basmala line never rendered and the Basmala
+  // stayed glued inside ayah 1 of every surah.
+export const BASMALA = TEXT_BASMALA;
 
 export interface PageAyah {
   surah: number;
@@ -39,7 +43,8 @@ export function buildPageAyahs(page: number): PageAyah[] {
       if (!ayah) continue;
       let basmala = false;
       let rest = ayah.text;
-      if (n === 1 && s !== 9 && ayah.text.startsWith(BASMALA)) {
+      // Surah 1: the Basmala IS ayah 1 — never split it off (1.0.134).
+      if (n === 1 && s !== 1 && s !== 9 && ayah.text.startsWith(BASMALA)) {
         basmala = true;
         rest = ayah.text.slice(BASMALA.length).trim();
       }
@@ -65,7 +70,7 @@ export function buildJamahiriyaPageAyahs(page: number): PageAyah[] {
       if (!ayah) continue;
       let basmala = false;
       let rest = ayah.text;
-      if (n === 1 && s !== 9 && ayah.text.startsWith(BASMALA)) {
+      if (n === 1 && s !== 1 && s !== 9 && ayah.text.startsWith(BASMALA)) {
         basmala = true;
         rest = ayah.text.slice(BASMALA.length).trim();
       }
@@ -315,7 +320,7 @@ export default function MushafPage({
             value={jump}
             onChange={(e) => setJump(e.target.value.replace(/[^0-9٠-٩]/g, ""))}
             inputMode="numeric"
-            placeholder="رقم الصفحة (١–٦٠٤)"
+            placeholder="رقم الصفحة (من ١ إلى ٦٠٤)"
             className="w-44 px-3 py-2 rounded-xl bg-card border border-border text-sm text-center placeholder:text-muted-foreground"
           />
           <button

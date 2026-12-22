@@ -57,7 +57,7 @@ export default function FavouritesPage({ darkMode, toggleDarkMode }: FavouritesP
             <Heart className="w-12 h-12 mx-auto mb-4 text-muted-foreground/40" />
             <div className="font-arabic text-lg text-foreground mb-2">لا توجد آيات محفوظة بعد</div>
             <div className="text-sm leading-relaxed">
-              اضغط على أي آية في المصحف، ثم اضغط زر القلب ♥ بجانب زر «التفسير»
+              اضغط على أي آية في المصحف، ثم اضغط زر «حفظ» في لوحة الآية
               <br />
               وستظهر الآية هنا لترجع إليها بسرعة.
             </div>

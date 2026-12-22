@@ -518,3 +518,7 @@ input, textarea, [contenteditable="true"], .allow-select {
   user-select: text;
   -webkit-touch-callout: default;
 }
+
+/* (1.0.134) BottomNav inactive labels in dark mode: light tint of each
+   section hue (set inline as --nav-dark) for >=4.5:1 contrast. */
+.dark .nav-inactive { color: var(--nav-dark) !important; }

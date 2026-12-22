@@ -38,7 +38,7 @@
 // (surahs 1, 42, 44 have no section outline in that source).
 
 export const TOPIC_COVERAGE_NOTE =
-  "المواضيع تغطي الآن جميع السور 1–114 — المصدران: Quranpedia.net ومكتبة القرآن العالمية (QUL)";
+  "المواضيع تغطي الآن جميع السور من ١ إلى ١١٤ — المصدران: Quranpedia.net ومكتبة القرآن العالمية (QUL)";
 
 
 // Parent-topic id -> Arabic name (799 parents).

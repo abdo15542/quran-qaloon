@@ -1110,6 +1110,11 @@ function kufiOrdinal(surahNumber: number, ayahNumber: number): number {
 
 /** Printed (Madani-first) number(s) of a Kufi ayah — the display layer. */
 export function getPrintedNumbers(surahNumber: number, ayahNumber: number): number[] {
+  // (1.0.134) Al-Fatiha: the Basmala IS ayah 1, so «الحمد لله» is ayah 2.
+  // The printed table numbers the Basmala unnumbered and «الحمد» as 1,
+  // which showed ﴿١﴾ twice in a row on page 1 — display Kufi numbers
+  // for this surah so the sequence reads ١، ٢، ٣… Counts unchanged.
+  if (surahNumber === 1) return [ayahNumber];
   const raw = KUFI_PRINTED[kufiOrdinal(surahNumber, ayahNumber) - 1];
   if (!raw) return [ayahNumber];
   return raw.split(",").map((x) => Number(x));

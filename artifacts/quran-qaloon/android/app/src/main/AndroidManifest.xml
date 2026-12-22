@@ -68,6 +68,10 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- (1.0.134) Declared explicitly: adhan/prayer notifications on
+         Android 13+ need this runtime permission; it previously only
+         arrived merged from a plugin manifest. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- In-app update (1.0.131): install the downloaded newer release
          over the current app. The user grants «السماح من هذا المصدر»
          once in system settings; no silent installs. -->

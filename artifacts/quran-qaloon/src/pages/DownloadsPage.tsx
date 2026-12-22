@@ -212,7 +212,7 @@ export default function DownloadsPage({ darkMode, toggleDarkMode }: DownloadsPag
               />
             </div>
             <div className="flex justify-between mt-1.5 text-xs text-muted-foreground">
-              <span>{storagePercent}٪ من حد التوصية</span>
+              <span>{storagePercent}% من حد التوصية</span>
               <span>{STORAGE_WARN_MB} ميغابايت موصى به</span>
             </div>
           </div>

@@ -900,8 +900,11 @@ export default function SearchPage({ darkMode, toggleDarkMode }: SearchPageProps
         </div>
 
         {/* [1.0.74 advanced search] Search modes inside the Quran tab */}
+        {/* (1.0.134) Fade at the chips scroll edge so a clipped chip
+            reads as scrollable, not as a broken cut-off. */}
         {tab === "quran" && (
-          <div className="flex gap-1.5 overflow-x-auto pb-1 mb-5 -mx-1 px-1" dir="rtl">
+          <div className="relative mb-5 -mx-1">
+          <div className="flex gap-1.5 overflow-x-auto pb-1 px-1 no-scrollbar" dir="rtl" data-testid="search-mode-chips">
             {MODES74.map(({ id, label, Icon }) => (
               <button
                 key={id}
@@ -918,6 +921,8 @@ export default function SearchPage({ darkMode, toggleDarkMode }: SearchPageProps
                 {label}
               </button>
             ))}
+          </div>
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-background to-transparent" />
           </div>
         )}
 

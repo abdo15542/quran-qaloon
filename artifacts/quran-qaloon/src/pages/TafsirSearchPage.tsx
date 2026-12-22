@@ -396,7 +396,7 @@ export default function TafsirSearchPage({ darkMode, toggleDarkMode }: TafsirSea
               <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 type="search"
-                placeholder="اكتب كلمة أو عبارة للبحث في التفسير..."
+                placeholder="ابحث في التفسير…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 className="w-full bg-card border border-border rounded-xl pr-10 pl-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-primary/50 placeholder:text-muted-foreground font-arabic"

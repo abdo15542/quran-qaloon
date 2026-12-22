@@ -935,7 +935,7 @@ export default function SurahPlayer({
       <header className="sticky top-0 z-20 bg-background/90 backdrop-blur border-b border-border/70">
         <div className="max-w-4xl mx-auto px-3 py-3 flex items-center gap-2">
           <Link href="/" className="flex-shrink-0">
-            <button className="p-1.5 rounded-full hover:bg-muted transition-colors">
+            <button className="p-1.5 rounded-full hover:bg-muted transition-colors" aria-label="رجوع">
               <ArrowRight className="w-5 h-5" />
             </button>
           </Link>
@@ -954,6 +954,7 @@ export default function SurahPlayer({
                 rightMode === "text" ? "bg-primary/10 text-primary" : "hover:bg-muted text-muted-foreground"
               }`}
               title="نص السورة"
+              aria-label="نص السورة"
             >
               <FileText className="w-4 h-4" />
             </button>
@@ -963,6 +964,7 @@ export default function SurahPlayer({
                 rightMode === "recite" ? "bg-red-100 text-red-600 dark:bg-red-900/20 dark:text-red-400" : "hover:bg-muted text-muted-foreground"
               }`}
               title="التسميع الصوتي"
+              aria-label="التسميع الصوتي"
             >
               <Mic className="w-4 h-4" />
             </button>
@@ -972,6 +974,7 @@ export default function SurahPlayer({
                 showTranslation ? "bg-primary/10 text-primary" : "hover:bg-muted text-muted-foreground"
               }`}
               title="الترجمة الإنجليزية"
+              aria-label="الترجمة الإنجليزية"
             >
               <Languages className="w-4 h-4" />
             </button>
@@ -981,6 +984,7 @@ export default function SurahPlayer({
                 memorization ? "bg-primary/10 text-primary" : "hover:bg-muted text-muted-foreground"
               }`}
               title="وضع الحفظ — إخفاء نص الآيات لتسميعها"
+              aria-label="وضع الحفظ — إخفاء نص الآيات لتسميعها"
             >
               <EyeOff className="w-4 h-4" />
             </button>
@@ -990,6 +994,7 @@ export default function SurahPlayer({
                 tajweed ? "bg-primary/10 text-primary" : "hover:bg-muted text-muted-foreground"
               }`}
               title="تلوين أحكام التجويد"
+              aria-label="تلوين أحكام التجويد"
             >
               <Palette className="w-4 h-4" />
             </button>
@@ -998,6 +1003,7 @@ export default function SurahPlayer({
                 disabled={fontSize <= 14}
                 className="p-1 rounded hover:bg-background transition-colors text-muted-foreground hover:text-foreground disabled:opacity-30"
                 title="تصغير الخط"
+              aria-label="تصغير الخط"
               >
                 <ALargeSmall className="w-3.5 h-3.5 scale-75" />
               </button>
@@ -1007,6 +1013,7 @@ export default function SurahPlayer({
                 disabled={fontSize >= 36}
                 className="p-1 rounded hover:bg-background transition-colors text-muted-foreground hover:text-foreground disabled:opacity-30"
                 title="تكبير الخط"
+              aria-label="تكبير الخط"
               >
                 <ALargeSmall className="w-4 h-4" />
               </button>
@@ -1014,6 +1021,7 @@ export default function SurahPlayer({
             <button
               onClick={toggleDarkMode}
               className="p-1.5 rounded-full hover:bg-muted transition-colors flex-shrink-0"
+              aria-label="تبديل الوضع الليلي"
             >
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>

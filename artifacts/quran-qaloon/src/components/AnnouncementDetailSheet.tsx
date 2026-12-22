@@ -45,13 +45,23 @@ export default function AnnouncementDetailSheet({
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-muted transition-colors text-muted-foreground shrink-0"
+            className="p-2 rounded-full bg-muted hover:bg-muted-foreground/20 transition-colors text-foreground shrink-0"
             title="إغلاق"
+            aria-label="إغلاق"
+            data-testid="announcement-sheet-close"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
         <p className="text-[15px] leading-relaxed text-foreground/90">{announcement.body}</p>
+        {/* (1.0.134) Visible close button — the sheet must never trap. */}
+        <button
+          onClick={onClose}
+          className="mt-5 w-full py-3 rounded-2xl bg-muted text-foreground font-bold text-[15px] active:scale-[0.98] transition-transform"
+          data-testid="announcement-sheet-close-btn"
+        >
+          إغلاق
+        </button>
         {announcement.link && (
           <button
             onClick={() => {
