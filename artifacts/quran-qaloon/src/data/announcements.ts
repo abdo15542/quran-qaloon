@@ -18,6 +18,13 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "update-check-1133",
+    kind: "news",
+    title: "إشعار التحديث صار فوريًا",
+    body: "التطبيق يتحقق من التحديثات عند كل فتح، وزر «التحقق من التحديثات» في القائمة يفحص فورًا عند الضغط.",
+    expiresAt: "2027-01-22",
+  },
+  {
     id: "hero-pairs-1132",
     kind: "news",
     title: "خلفيات تناسب الآية ومتزامنة معها",

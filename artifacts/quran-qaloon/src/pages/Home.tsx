@@ -5,7 +5,7 @@ import {
   ScrollText, Download, Users, ListMusic, Brain, Eye, CalendarCheck,
   Trophy, PenLine, GraduationCap, Target, Mic, Baby, BarChart3,
   ChartLine, History, Languages, Share2, Copy, Pause, ShieldCheck,
-  CalendarClock, ListOrdered, Quote, Play, SunMoon,
+  CalendarClock, ListOrdered, Quote, Play, SunMoon, RefreshCw, CheckCircle2,
 } from "lucide-react";
 import { SURAHS } from "@/data/surahs";
 import { getVerseOfDay } from "@/data/verse-of-day";
@@ -22,7 +22,10 @@ import {
 import { refreshAfterPrayerAthkar } from "@/hooks/useAthkarReminders";
 import { Capacitor } from "@capacitor/core";
 import { getLastJamahiriyaPage } from "@/data/jamahiriya";
-import AnnouncementBar from "@/components/AnnouncementBar";
+import AnnouncementBar, { UpdateSheet } from "@/components/AnnouncementBar";
+import {
+  checkForUpdateDetailed, CURRENT_VERSION_NAME, type UpdateInfo,
+} from "@/lib/appUpdate";
 import { HeroSceneArt, HERO_SCENE_RENDER } from "@/components/HeroScenes";
 import { heroPairsForDate } from "@/lib/heroDaily";
 import type { ThemeMode } from "@/lib/theme";
@@ -38,6 +41,49 @@ interface HomeProps {
 
 function toArabicNum(n: number): string {
   return n.toString().replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[parseInt(d)]);
+}
+
+
+/** زر «التحقق من التحديثات» في القائمة (1.0.133): فحص فوري عند الضغط. */
+function UpdateCheckButton() {
+  const [state, setState] = useState<"idle" | "checking" | "latest" | "error">("idle");
+  const [update, setUpdate] = useState<UpdateInfo | null>(null);
+  const run = async () => {
+    if (state === "checking") return;
+    setState("checking");
+    const r = await checkForUpdateDetailed(true);
+    if (r.status === "update") {
+      setUpdate(r.update);
+      setState("idle");
+    } else {
+      setState(r.status);
+    }
+  };
+  return (
+    <>
+      <button
+        onClick={() => void run()}
+        className="w-full flex items-center gap-3 px-3.5 py-2.5 border-t border-border/70 text-right active:scale-[0.99] transition-transform"
+        aria-label="التحقق من التحديثات"
+      >
+        <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#0A7D5C1F", color: "#0A7D5C" }}>
+          {state === "latest"
+            ? <CheckCircle2 className="w-5 h-5" />
+            : <RefreshCw className={`w-5 h-5 ${state === "checking" ? "animate-spin" : ""}`} />}
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-[14.5px] font-bold text-foreground">التحقق من التحديثات</span>
+          <span className="block text-[11.5px] text-muted-foreground leading-snug">
+            {state === "checking" ? "جارٍ التحقق…"
+              : state === "latest" ? `أنت على أحدث نسخة ${CURRENT_VERSION_NAME}`
+              : state === "error" ? "تعذّر التحقق — تحقق من الإنترنت واضغط مجددًا"
+              : "اضغط للتحقق فورًا من وجود تحديث جديد"}
+          </span>
+        </span>
+      </button>
+      {update && <UpdateSheet update={update} onClose={() => setUpdate(null)} />}
+    </>
+  );
 }
 
 /* شعار التطبيق مرسومًا: مصحف مفتوح وهلال — زمردي وذهبي كهوية التطبيق. */
@@ -705,9 +751,10 @@ export default function Home({ darkMode, themeMode, onThemeModeChange }: HomePro
                     </span>
                     <span className="flex-1 text-[14.5px] font-bold text-foreground">حول التطبيق</span>
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                      الإصدار 1.0.132
+                      الإصدار 1.0.133
                     </span>
                   </div>
+                  <UpdateCheckButton />
                 </div>
                 <div className="text-center text-[11px] text-muted-foreground mt-3 pb-2">
                   رواية قالون عن نافع — يعمل دون إنترنت

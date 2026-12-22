@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useLocation } from "wouter";
 import { Bell, ChevronLeft, Download, Lightbulb, Megaphone, RefreshCw, X } from "lucide-react";
 import { getActiveAnnouncements, type Announcement, type AnnouncementKind } from "@/data/announcements";
@@ -41,7 +41,7 @@ function kindTint(kind: AnnouncementKind) {
  * فوق الحالي. أول مرة قد يطلب أندرويد «السماح من هذا المصدر» —
  * نشرحها بالعربية ونفتح شاشتها، ثم يُثبَّت المحمَّل دون إعادة تحميل.
  */
-function UpdateSheet({ update, onClose }: { update: UpdateInfo; onClose: () => void }) {
+export function UpdateSheet({ update, onClose }: { update: UpdateInfo; onClose: () => void }) {
   const [state, setState] = useState<DownloadState | null>(null);
   const busy = state?.phase === "downloading";
   return (
@@ -136,6 +136,10 @@ export default function AnnouncementBar({ slim = false }: { slim?: boolean }) {
   const [updateOpen, setUpdateOpen] = useState(false);
   // إشعار التحديث (1.0.131) يتصدر الشريط دائمًا عند توفر إصدار أحدث.
   const update = useSyncExternalStore(subscribeUpdate, getCurrentUpdate, getCurrentUpdate);
+  // عند وصول تحديث أثناء الاستخدام يتصدر الشريط فورًا (1.0.133).
+  useEffect(() => {
+    if (update) setIndex(0);
+  }, [update]);
 
   const visible = useMemo<Announcement[]>(() => {
     const items = getActiveAnnouncements();

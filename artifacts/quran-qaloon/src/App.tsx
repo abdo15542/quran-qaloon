@@ -120,7 +120,7 @@ function AppRoutes() {
   // زر الشمس/القمر في الصفحات: اختيار يدوي صريح يثبّت الوضع المقابل.
   const toggleDarkMode = () => changeThemeMode(darkMode ? "light" : "dark");
 
-  // فحص التحديثات (1.0.131): عند الفتح، صامت ومقيّد بمرة كل ٦ ساعات؛
+  // فحص التحديثات: عند كل فتح وعودة، صامت وحدّ تكراره دقيقتان (1.0.133)؛
   // إن وُجد أحدث ظهر في شريط الإعلانات أعلى الرئيسية.
   useEffect(() => {
     const idle = (window as any).requestIdleCallback as
@@ -129,6 +129,13 @@ function AppRoutes() {
     const run = () => { void checkForUpdate(); };
     if (idle) idle(run, { timeout: 5000 });
     else window.setTimeout(run, 3000);
+    // وأثناء الاستخدام (1.0.133 بطلب المستخدم «يتحقق فوري»): فحص كل ٣٠ ثانية
+    // ما دام التطبيق في المقدمة، فيظهر إشعار التحديث فور وصوله دون
+    // انتظار إعادة الفتح. صامت تمامًا، وطلب صغير واحد كل مرة.
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void checkForUpdate();
+    }, 30 * 1000);
+    return () => window.clearInterval(timer);
   }, []);
 
   // On every route change, return to the top of the page — the app is a

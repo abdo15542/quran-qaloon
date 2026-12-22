@@ -10,12 +10,14 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor
  *    وبه ملف APK.
  * 2) وإلا ملف version.json على فرع main — يُحدَّث مع كل بناء برقم
  *    الإصدار ورابط حزمة البناء (nightly.link لقطعة CI الأخيرة).
- * الفحص عند الفتح والعودة للتطبيق، بحد أقصى مرة كل ٦ ساعات،
- * وصامت تمامًا عند انقطاع الإنترنت. هذا الاستثناء الوحيد للإنترنت
+ * الفحص عند كل فتح وعودة للتطبيق (1.0.133: كان مقيّدًا بمرة كل
+ * ٦ ساعات فتأخر إشعار التحديث عن المستخدم؛ الآن حدّ التكرار دقيقتان
+ * فقط، وفحص دوري كل ٣٠ ثانية أثناء الاستخدام، مع كسر ذاكرة التخزين
+ * المؤقت في كل طلب)، وصامت عند انقطاع الإنترنت. هذا الاستثناء الوحيد للإنترنت
  * بجانب تحميل الصوت، وبأمر صريح من المستخدم.
  */
-export const CURRENT_VERSION_CODE = 132;
-export const CURRENT_VERSION_NAME = "1.0.132";
+export const CURRENT_VERSION_CODE = 133;
+export const CURRENT_VERSION_NAME = "1.0.133";
 
 const VERSION_JSON_URL =
   "https://raw.githubusercontent.com/abdo15542/quran-qaloon/main/version.json";
@@ -24,7 +26,7 @@ const RELEASES_API_URL =
 
 const LAST_CHECK_KEY = "tarteel_update_last_check";
 const FOUND_KEY = "tarteel_update_found";
-const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+const CHECK_INTERVAL_MS = 20 * 1000; // ٢٠ ثانية فقط — منع التكرار المتلاحق لا تأخير الإشعار
 
 export interface UpdateInfo {
   versionCode: number;
@@ -105,7 +107,8 @@ async function installedVersionCode(): Promise<number> {
 async function fetchLatest(): Promise<UpdateInfo | null> {
   // 1) GitHub Releases إن وُجد إصدار منشور بملف APK.
   try {
-    const r = await fetch(RELEASES_API_URL, {
+    const r = await fetch(`${RELEASES_API_URL}?t=${Date.now()}`, {
+      cache: "no-store",
       headers: { Accept: "application/vnd.github+json" },
     });
     if (r.ok) {
@@ -139,31 +142,59 @@ async function fetchLatest(): Promise<UpdateInfo | null> {
   };
 }
 
+export type UpdateCheckResult =
+  | { status: "update"; update: UpdateInfo }
+  | { status: "latest" }
+  | { status: "error" };
+
+let checkInFlight: Promise<UpdateCheckResult> | null = null;
+
 /**
- * فحص التحديثات: صامت، ومقيّد بمرة كل ٦ ساعات إلا عند الإجبار.
- * يعيد التحديث المتاح إن وُجد أحدث من المثبّت.
+ * فحص التحديثات مفصّلًا (لزر «التحقق من التحديثات»): يميّز بين
+ * «أنت على أحدث نسخة» و«تعذّر الفحص» حتى لا يُقال للمستخدم إنه محدَّث
+ * بينما الفحص فشل أصلًا.
+ */
+export function checkForUpdateDetailed(force = false): Promise<UpdateCheckResult> {
+  if (checkInFlight) return checkInFlight;
+  checkInFlight = (async (): Promise<UpdateCheckResult> => {
+    try {
+      if (!force) {
+        const last = Number(localStorage.getItem(LAST_CHECK_KEY) ?? 0);
+        if (Date.now() - last < CHECK_INTERVAL_MS) {
+          return currentUpdate
+            ? { status: "update", update: currentUpdate }
+            : { status: "latest" };
+        }
+      }
+      localStorage.setItem(LAST_CHECK_KEY, String(Date.now()));
+    } catch {
+      // storage unavailable — تابع الفحص
+    }
+    try {
+      const [latest, installed] = await Promise.all([fetchLatest(), installedVersionCode()]);
+      if (!latest) return { status: "error" };
+      if (latest.versionCode > installed) {
+        setCurrentUpdate(latest);
+        return { status: "update", update: latest };
+      }
+      if (currentUpdate && currentUpdate.versionCode <= installed) setCurrentUpdate(null);
+      return { status: "latest" };
+    } catch {
+      return { status: "error" };
+    }
+  })().finally(() => {
+    checkInFlight = null;
+  });
+  return checkInFlight;
+}
+
+/**
+ * فحص التحديثات الصامت عند كل فتح وعودة وكل ٣٠ ثانية أثناء الاستخدام.
+ * يعيد التحديث المتاح إن وُجد أحدث من المثبّت، وصامت عند الفشل.
  */
 export async function checkForUpdate(force = false): Promise<UpdateInfo | null> {
-  try {
-    if (!force) {
-      const last = Number(localStorage.getItem(LAST_CHECK_KEY) ?? 0);
-      if (Date.now() - last < CHECK_INTERVAL_MS) return currentUpdate;
-    }
-    localStorage.setItem(LAST_CHECK_KEY, String(Date.now()));
-  } catch {
-    // storage unavailable — تابع الفحص
-  }
-  try {
-    const [latest, installed] = await Promise.all([fetchLatest(), installedVersionCode()]);
-    if (latest && latest.versionCode > installed) {
-      setCurrentUpdate(latest);
-      return latest;
-    }
-    if (currentUpdate && currentUpdate.versionCode <= installed) setCurrentUpdate(null);
-    return null;
-  } catch {
-    return currentUpdate; // دون إنترنت: أبقِ ما وُجد سابقًا، بلا أي خطأ ظاهر
-  }
+  const r = await checkForUpdateDetailed(force);
+  return r.status === "update" ? r.update : currentUpdate;
 }
 
 export type DownloadState =
