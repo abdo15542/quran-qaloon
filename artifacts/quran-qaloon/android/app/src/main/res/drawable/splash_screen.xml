@@ -1,19 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- شاشة بدء زمردية بهوية التطبيق (1.0.127): صور splash.png المؤهلة
-     الافتراضية بيضاء وكانت تتغلب على الخضراء فتظهر شاشة بيضاء.
-     هذه الطبقة تتجاوزها كلها: خلفية زمردية + أيقونة التطبيق وسطها. -->
+<!-- شاشة بدء زمردية بهوية التطبيق (1.0.128).
+     تحذير: لا تُضمِّن @mipmap/ic_launcher هنا أبدًا — على أندرويد 8+
+     يُحلّ إلى adaptive-icon XML، ووسم bitmap لا يستطيع نفخه
+     فينهار التطبيق عند الإقلاع (هذا ما حدث في 1.0.127).
+     خلفية زمردية صلبة فقط: شاشة بدء النظام (أندرويد 12+) تعرض
+     الأيقونة فوقها تلقائيًا، ثم شعار index.html داخل WebView. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#01493E" />
         </shape>
-    </item>
-    <item
-        android:width="160dp"
-        android:height="160dp"
-        android:gravity="center">
-        <bitmap
-            android:src="@mipmap/ic_launcher"
-            android:gravity="center" />
     </item>
 </layer-list>

@@ -729,7 +729,7 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
                     </span>
                     <span className="flex-1 text-[14.5px] font-bold text-foreground">حول التطبيق</span>
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                      الإصدار 1.0.127
+                      الإصدار 1.0.128
                     </span>
                   </div>
                 </div>
