@@ -18,6 +18,14 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "playlists-photos-1139",
+    kind: "news",
+    title: "قوائم تشغيل جديدة وصور حقيقية لآية اليوم",
+    body: "مشغّل كامل بغلاف وقائمة تلاوة للمصحف كله، وصور حقيقية متناسقة داخل قوس آية اليوم.",
+    link: "/playlists",
+    expiresAt: "2027-01-22",
+  },
+  {
     id: "polish-1138",
     kind: "news",
     title: "تنقيح شامل لكل صفحات التطبيق",

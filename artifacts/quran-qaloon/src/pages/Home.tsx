@@ -26,7 +26,7 @@ import AnnouncementBar, { UpdateSheet } from "@/components/AnnouncementBar";
 import {
   checkForUpdateDetailed, CURRENT_VERSION_NAME, type UpdateInfo,
 } from "@/lib/appUpdate";
-import { HeroSceneArt, HERO_SCENE_RENDER } from "@/components/HeroScenes";
+import { HeroSceneArt, HERO_SCENE_DARK } from "@/components/HeroScenes";
 import { heroPairsForDate } from "@/lib/heroDaily";
 import type { ThemeMode } from "@/lib/theme";
 import { shareText } from "@/lib/shareText";
@@ -186,7 +186,7 @@ const HeroWidget = memo(function HeroWidget() {
           ...pair,
           text: a && quran ? quran.displayAyahText(pair.surah, pair.ayah, a.text) : "",
           surahName: s?.name ?? "",
-          dark: HERO_SCENE_RENDER[pair.scene].dark,
+          dark: HERO_SCENE_DARK[pair.scene],
         };
       }),
     [dailyPairs, quran]
@@ -222,7 +222,7 @@ const HeroWidget = memo(function HeroWidget() {
       aria-label="آية — اضغط للانتقال إليها"
     >
       <div className="greet-gold text-[12px] font-bold relative z-[2]">✦ آية اليوم ✦</div>
-      <div className="relative mt-2" style={{ height: 238 }}>
+      <div className="relative mt-2" style={{ height: 264 }}>
         {heroSlides.map((slide, i) => (
           <div
             key={`${slide.scene}-${slide.surah}-${slide.ayah}`}
