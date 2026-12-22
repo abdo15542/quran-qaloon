@@ -18,6 +18,13 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "timings-1136",
+    kind: "news",
+    title: "توقيت دقيق لكل آية",
+    body: "الضغط على أي آية عند أي قارئ يشغّلها الآن من بدايتها بالضبط — لا مواضع تقريبية بعد اليوم.",
+    expiresAt: "2027-01-22",
+  },
+  {
     id: "fixes-1134",
     kind: "news",
     title: "إصلاحات شاملة جديدة",
