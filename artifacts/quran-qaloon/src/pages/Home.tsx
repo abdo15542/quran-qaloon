@@ -204,8 +204,7 @@ const HeroWidget = memo(function HeroWidget() {
 
   return (
     <div
-      className="relative rounded-[1.6rem] overflow-hidden shadow-[0_10px_24px_-16px_rgb(1_73_62/0.5)] mb-3 cursor-pointer select-none"
-      style={{ height: 176 }}
+      className="arch-card mb-3 cursor-pointer select-none text-center"
       onClick={() => hero && navigate(`/surah/${hero.surah}?ayah=${hero.ayah}`)}
       onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => {
@@ -222,86 +221,51 @@ const HeroWidget = memo(function HeroWidget() {
       role="button"
       aria-label="آية — اضغط للانتقال إليها"
     >
-      {/* الشرائح: كل شريحة مشهدها وآيتها ومرجعها معًا، وتتلاشى
-          كوحدة واحدة (1.0.132) — تزامن تام، لا آية فوق خلفية
-          غيرها ولا شبح للآية السابقة. */}
-      {heroSlides.map((slide, i) => (
-        <div
-          key={`${slide.scene}-${slide.surah}-${slide.ayah}`}
-          data-hero-slide={i}
-          data-hero-scene={slide.scene}
-          data-hero-verse={`${slide.surah}:${slide.ayah}`}
-          className="absolute inset-0 transition-opacity duration-700 ease-in-out"
-          style={{
-            opacity: i === activeIndex ? 1 : 0,
-            pointerEvents: i === activeIndex ? "auto" : "none",
-          }}
-          aria-hidden={i !== activeIndex}
-        >
-          <div className="hero-kenburns absolute inset-0">
-            <HeroSceneArt id={slide.scene} uid={`hero${i}-`} />
-          </div>
-          {/* الآية في منطقة السماء بعيدًا عن المئذنتين (1.0.127). */}
-          <div className="absolute inset-x-0 top-0 flex items-center justify-center px-16 pt-2" style={{ height: 112 }}>
+      <div className="greet-gold text-[12px] font-bold relative z-[2]">✦ آية اليوم ✦</div>
+      <div className="relative mt-2" style={{ height: 238 }}>
+        {heroSlides.map((slide, i) => (
+          <div
+            key={`${slide.scene}-${slide.surah}-${slide.ayah}`}
+            data-hero-slide={i}
+            data-hero-scene={slide.scene}
+            data-hero-verse={`${slide.surah}:${slide.ayah}`}
+            className="absolute inset-0 transition-opacity duration-700 ease-in-out flex flex-col items-center"
+            style={{ opacity: i === activeIndex ? 1 : 0, pointerEvents: i === activeIndex ? "auto" : "none" }}
+            aria-hidden={i !== activeIndex}
+          >
+            <div className="arch-scene w-full shrink-0">
+              <div className="hero-kenburns absolute inset-0">
+                <HeroSceneArt id={slide.scene} uid={`hero${i}-`} />
+              </div>
+            </div>
             <div
-              className="quran-text text-center rounded-[2rem] px-3 py-1"
+              className="quran-text arch-verse text-center px-2 mt-2 flex-1 flex items-center"
               dir="rtl"
               style={{
-                color: slide.dark ? "#F7EFDA" : "#123B33",
-                fontSize:
-                  slide.text.length > 90
-                    ? "1.02rem"
-                    : slide.text.length > 38
-                      ? "1.22rem"
-                      : "1.55rem",
-                lineHeight: 1.95,
-                background: slide.dark
-                  ? "radial-gradient(ellipse 90% 100% at 50% 50%, rgba(4,20,28,0.55) 0%, rgba(4,20,28,0.30) 55%, rgba(4,20,28,0) 78%)"
-                  : "radial-gradient(ellipse 90% 100% at 50% 50%, rgba(255,248,225,0.82) 0%, rgba(255,248,225,0.45) 55%, rgba(255,248,225,0) 78%)",
-                textShadow: slide.dark
-                  ? "0 1px 3px rgba(0,0,0,0.8)"
-                  : "0 1px 2px rgba(255,248,225,0.9)",
+                fontSize: slide.text.length > 90 ? "1.02rem" : slide.text.length > 38 ? "1.2rem" : "1.5rem",
+                lineHeight: 1.9,
               }}
             >
-              {slide.text ? `﴿ ${slide.text} ﴾` : (
+              {slide.text ? `﴿${slide.text}﴾` : (
                 <span className="flex flex-col items-center gap-2 py-2" aria-label="جارٍ تحميل الآية" data-testid="hero-verse-skeleton">
                   <span className="block h-3 w-40 rounded-full bg-current opacity-25 animate-pulse" />
                   <span className="block h-3 w-28 rounded-full bg-current opacity-25 animate-pulse" />
                 </span>
               )}
             </div>
-          </div>
-          <div className="absolute inset-x-0 bottom-8 flex items-center justify-center px-3">
-            <span
-              className="text-[12.5px] font-bold px-2.5 py-0.5 rounded-full text-white shrink-0"
-              style={{ background: "rgba(6,63,53,0.72)" }}
-            >
-              {slide.surahName ? `[${slide.surahName}: ${toArabicNum(slide.ayah)}]` : "…"}
+            <span className="ref-pill text-[12.5px] shrink-0">
+              {slide.surahName ? `سورة ${slide.surahName} · ${toArabicNum(slide.ayah)}` : "…"}
             </span>
           </div>
-        </div>
-      ))}
-      {/* التاريخ والمدينة ثابتان فوق الشرائح — لا يتبدلان معها. */}
-      <div className="absolute top-2.5 start-3 flex pointer-events-none">
-        <span
-          className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/80 truncate max-w-[170px]"
-          style={{ color: "#5B4636" }}
-        >
-          {formatHijriDate(new Date())} — {activeLoc.label}
-        </span>
+        ))}
       </div>
-      <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5">
+      <div className="relative z-[2] mt-2.5 flex items-center justify-center gap-1.5">
         {heroSlides.map((_, i) => (
           <button
             key={i}
             aria-label={`الآية ${i + 1}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              setHeroIndex(i);
-            }}
-            className={`h-2 rounded-full transition-[width,background-color] duration-300 ${
-              i === activeIndex ? "w-5 bg-white shadow" : "w-2 bg-white/55"
-            }`}
+            onClick={(e) => { e.stopPropagation(); setHeroIndex(i); }}
+            className={`h-2 rounded-full transition-[width,background-color] duration-300 ${i === activeIndex ? "w-5 bg-[#c9a227] shadow" : "w-2 bg-[#c9a227]/40"}`}
           />
         ))}
       </div>
@@ -330,8 +294,7 @@ const NextPrayerStrip = memo(function NextPrayerStrip() {
     <>
       <Link href="/prayer-times">
         <div
-          className="rounded-2xl px-4 py-2 mb-3 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-transform shadow-[0_8px_18px_-12px_rgb(1_73_62/0.65)]"
-          style={{ background: "linear-gradient(120deg,#01493E,#0A7D5C)" }}
+          className="prayer-pill px-5 py-2 mb-3 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-transform text-[#f7efdb]"
         >
           <div className="flex items-center gap-2.5 text-white min-w-0">
             <Clock className="w-5 h-5 shrink-0" style={{ color: "#F2CE6B" }} />
@@ -342,7 +305,7 @@ const NextPrayerStrip = memo(function NextPrayerStrip() {
               متبقٍّ {formatCountdown(nextPrayer.time.getTime() - now.getTime())}
             </span>
           </div>
-          <div className="text-white text-xl font-bold tabular-nums shrink-0">
+          <div className="text-[#e8c766] text-xl font-bold tabular-nums shrink-0">
             {formatPrayerTime(nextPrayer.time)}
           </div>
         </div>
@@ -555,40 +518,56 @@ export default function Home({ darkMode, themeMode, onThemeModeChange }: HomePro
   // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [lastMushafPage, todayDone, startPage, endPage, favouritesCount, khatmaPct]);
 
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "صباح مبارك يا عبد الحميد" : hour < 18 ? "يوم مبارك يا عبد الحميد" : "ليلة مباركة يا عبد الحميد";
+  const mushafPct = Math.min(100, Math.round((lastMushafPage / 604) * 100));
   return (
-    <div className="min-h-screen bg-background">
-      {/* الشريط العلوي الأبيض: ثلاث شرطات • الشعار والاسم • بحث */}
-      <header className="sticky top-0 z-20 home-topbar">
-        <div className="max-w-md mx-auto px-3 pb-2.5 flex items-center justify-between relative">
-          <button
-            onClick={() => setDrawerOpen(true)}
-            className="p-2.5 rounded-full hover:bg-muted transition-colors active:scale-95"
-            title="كل الأقسام"
-            aria-label="فتح قائمة كل الأقسام"
-          >
-            <Menu className="w-6 h-6" />
-          </button>
-          <div className="absolute inset-x-0 flex items-center justify-center gap-2 pointer-events-none">
-            <AppEmblem size={38} />
-            <span className="text-[1.35rem] font-extrabold leading-none text-foreground">
-              ترتيل <span className="text-[#0A7D5C]">ليبيا</span>
-            </span>
-          </div>
-          <Link href="/search">
+    <div className="min-h-screen ornate-home ornate-frame">
+      {/* ترويسة أندلسية مزخرفة (المدمجة E): ثلاث شرطات • الاسم • بحث */}
+      <header className="sticky top-0 z-20 ornate-head">
+        <div className="ornate-head-pattern">
+          <div className="max-w-md mx-auto px-3 pt-1 flex items-center justify-between relative">
             <button
-              className="p-2.5 rounded-full hover:bg-muted transition-colors active:scale-95"
-              title="البحث في القرآن"
-              aria-label="البحث في القرآن"
+              onClick={() => setDrawerOpen(true)}
+              className="p-2.5 rounded-full hover:bg-white/10 transition-colors active:scale-95"
+              title="كل الأقسام"
+              aria-label="فتح قائمة كل الأقسام"
             >
-              <Search className="w-6 h-6" />
+              <Menu className="w-6 h-6" />
             </button>
-          </Link>
+            <div className="absolute inset-x-0 flex items-center justify-center pointer-events-none">
+              <span className="ornate-logo text-[1.8rem] leading-tight">ترتيل ليبيا</span>
+            </div>
+            <Link href="/search">
+              <button
+                className="p-2.5 rounded-full hover:bg-white/10 transition-colors active:scale-95"
+                title="البحث في القرآن"
+                aria-label="البحث في القرآن"
+              >
+                <Search className="w-6 h-6" />
+              </button>
+            </Link>
+          </div>
+          <div className="text-center text-[11px] text-[#f7efdb]/90 pb-1">
+            ✦ {getActiveLocation().label} · {formatHijriDate(new Date())} ✦
+          </div>
+          <div className="muqarnas" aria-hidden="true">
+            {Array.from({ length: 16 }).map((_, i) => <span key={i} />)}
+          </div>
         </div>
+        <div className="zellij" aria-hidden="true" />
       </header>
 
-      <div className="max-w-md mx-auto px-4 pt-3 pb-4">
-        {/* لوحة الأخبار — نحيفة هنا ولا تُخفى أبدًا */}
-        <AnnouncementBar slim />
+      <div className="max-w-md mx-auto px-4 pt-3 pb-5">
+        {/* لوحة الأخبار — حبة مزخرفة ولا تُخفى أبدًا */}
+        <div className="ornate-announce">
+          <AnnouncementBar slim />
+        </div>
+
+        <div className="text-center mt-1 mb-2">
+          <div className="greet-gold text-[11.5px] font-semibold">{greeting}</div>
+          <div className="greet-main text-[19px] font-extrabold leading-snug">سكينة القلب بذكر الله</div>
+        </div>
 
         {/* بطاقة الآية المتحركة (الويدج) */}
         <HeroWidget />
@@ -599,9 +578,9 @@ export default function Home({ darkMode, themeMode, onThemeModeChange }: HomePro
         <div className="grid grid-cols-3 gap-2.5 mb-4">
           {tiles.map(({ label, icon: Icon, color, href, action }) => {
             const inner = (
-              <div className="bg-card border border-border rounded-[1.4rem] shadow-[0_4px_12px_-8px_rgb(1_73_62/0.35)] h-[76px] flex flex-col items-center justify-center gap-1 px-1 cursor-pointer active:scale-[0.96] transition-transform">
-                <Icon className="w-9 h-9" style={{ color }} strokeWidth={1.9} />
-                <span className="text-[13px] font-bold text-foreground leading-tight text-center">
+              <div className="tile-arch h-[92px] flex flex-col items-center justify-center gap-1.5 px-1 cursor-pointer active:scale-[0.96] transition-transform">
+                <span className="tile-medallion"><Icon className="w-6 h-6" strokeWidth={1.9} /></span>
+                <span className="text-[12.5px] font-bold greet-main leading-tight text-center">
                   {label}
                 </span>
               </div>
@@ -618,12 +597,36 @@ export default function Home({ darkMode, themeMode, onThemeModeChange }: HomePro
           })}
         </div>
 
+        <div className="ornate-divider mb-3" aria-hidden="true">
+          <span className="ln" /><span className="dm" />✦<span className="dm" /><span className="ln" />
+        </div>
+
+        {/* وردي اليومي بحلقة تقدّم المصحف */}
+        <div className="wird-card px-4 py-3 mb-4 flex items-center gap-3 text-[#f7efdb]">
+          <div
+            className="w-11 h-11 rounded-full flex items-center justify-center shrink-0"
+            style={{ background: `conic-gradient(#e8c766 0 ${mushafPct}%, rgb(255 255 255/.18) ${mushafPct}% 100%)` }}
+            aria-label={`تقدم المصحف ${mushafPct} بالمئة`}
+          >
+            <span className="w-[34px] h-[34px] rounded-full bg-[#07402f] border border-[#c9a227] flex items-center justify-center text-[10px] font-bold text-[#e8c766]">
+              {toArabicNum(mushafPct)}٪
+            </span>
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="font-extrabold text-[15px]">وردي اليومي</div>
+            <div className="text-[11.5px] text-[#f7efdb]/85">
+              {todayDone ? "✓ ورد اليوم مكتمل" : `الصفحة ${toArabicNum(lastMushafPage)} من ٦٠٤`}
+            </div>
+          </div>
+          <Link href={`/reading/${lastMushafPage}`}>
+            <button className="wird-btn px-4 py-2 text-[12.5px] active:scale-95 transition-transform">تابع القراءة</button>
+          </Link>
+        </div>
+
         {/* آية اليوم */}
         <VerseOfDayCard />
 
-        <div className="text-center text-[11px] text-muted-foreground mt-4">
-          رواية قالون عن نافع — القرآن الكريم
-        </div>
+        <div className="text-center text-[11px] greet-gold font-semibold mt-4">✦ برواية قالون عن نافع — القرآن الكريم ✦</div>
       </div>
 
       {/* قائمة الثلاث شرطات: كل الأقسام */}

@@ -18,6 +18,13 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "merged-e-1137",
+    kind: "news",
+    title: "واجهة أندلسية مزخرفة جديدة",
+    body: "رئيسية غنية بالزخرفة: قوس آية اليوم وبلاطات مقوّسة بمداليونات ذهبية، نهارًا وليلًا.",
+    expiresAt: "2027-01-22",
+  },
+  {
     id: "timings-1136",
     kind: "news",
     title: "توقيت دقيق لكل آية",
