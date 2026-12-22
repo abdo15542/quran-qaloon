@@ -8,6 +8,7 @@ import { ATHKAR_CATEGORIES } from "@/data/athkar";
 import { HISN_CHAPTERS, HISN_DUAS, HISN_FULL_BOOK, QURAN_DUAS_EXTRA } from "@/data/duas";
 import { getAyah } from "@/data/quran-text";
 import AyahFromAPI from "@/components/AyahFromAPI";
+import { shareText } from "@/lib/shareText";
 
 function urlForKey(key: PlayKey): string | null {
   if (key.startsWith("ch:")) {
@@ -390,16 +391,12 @@ export default function DuasPage({ darkMode, toggleDarkMode }: DuasPageProps) {
   };
 
   const shareDua = async (item: TextDuaItem) => {
-    const text = itemText(item);
-    try {
-      if (navigator.share) {
-        await navigator.share({ text });
-        return;
-      }
-    } catch {
-      // share cancelled or unavailable — fall through to copy
+    // ورقة مشاركة أندرويد الأصلية (1.0.130) بدل Web Share داخل WebView.
+    const result = await shareText(itemText(item), "دعاء — ترتيل ليبيا");
+    if (result === "copied") {
+      setCopiedKey(item.key);
+      setTimeout(() => setCopiedKey((k) => (k === item.key ? null : k)), 1500);
     }
-    await copyDua(item);
   };
 
   const allTextItems = useMemo(

@@ -499,3 +499,22 @@ body { background-color: hsl(var(--background)); }
   color: #F7EFDA;
   border: 1px solid rgb(217 169 44 / 0.7);
 }
+
+/* [1.0.130] لا تحديد نص ولا فقاعة نسخ في واجهة التطبيق: الضغط على
+   «مشاركة» كان يُظهر فقاعة تحديد أندرويد بدل ورقة المشاركة. التحديد
+   يبقى متاحًا فقط في حقول الإدخال وما يُعلَّم صراحة بـ .allow-select؛
+   نسخ الآيات والأدعية يتم بأزراره من البيانات لا من تحديد DOM. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button, a, header, nav, [role="button"] {
+  -webkit-touch-callout: none;
+}
+input, textarea, [contenteditable="true"], .allow-select {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
