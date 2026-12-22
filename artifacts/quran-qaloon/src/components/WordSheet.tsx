@@ -147,12 +147,12 @@ export default function WordSheet({
                   onClick={actions.onToggleFavourite}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-arabic border transition-colors whitespace-nowrap ${
                     actions.isFav
-                      ? "bg-rose-500/10 border-rose-500/40 text-rose-600 dark:text-rose-400"
-                      : "bg-background border-border text-muted-foreground hover:text-rose-600"
+                      ? "bg-amber-500/10 border-amber-500/40 text-amber-600 dark:text-amber-400"
+                      : "bg-background border-border text-muted-foreground hover:text-amber-600"
                   }`}
                   aria-label="حفظ في المفضلة"
                 >
-                  <Heart className={`w-3.5 h-3.5 ${actions.isFav ? "fill-rose-500 text-rose-500" : ""}`} />
+                  <Heart className={`w-3.5 h-3.5 ${actions.isFav ? "fill-amber-500 text-amber-500" : ""}`} />
                   {actions.isFav ? "محفوظة" : "حفظ"}
                 </button>
                 <button

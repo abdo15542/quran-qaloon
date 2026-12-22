@@ -255,7 +255,7 @@ export default function RuqyahPage({ darkMode, toggleDarkMode }: RuqyahPageProps
                   ))}
                 </div>
                 <div className="text-xs text-muted-foreground mt-3 text-right border-t border-border pt-2">
-                  📖 حصن المسلم — باب {toArabicNum(ch.n)}: {ch.titleAr}
+                  ✦ حصن المسلم — باب {toArabicNum(ch.n)}: {ch.titleAr}
                 </div>
               </div>
             );
@@ -267,7 +267,7 @@ export default function RuqyahPage({ darkMode, toggleDarkMode }: RuqyahPageProps
           <Headphones className="w-5 h-5 text-primary" /> الاستماع
         </h2>
         <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 p-3 mb-4 text-sm text-amber-800 dark:text-amber-300">
-          🔊 الاستماع يحتاج إنترنت — تُبثّ السور كاملة برواية قالون عن نافع (القارئ علي الحذيفي).
+          الاستماع يحتاج إنترنت — تُبثّ السور كاملة برواية قالون عن نافع (القارئ علي الحذيفي).
         </div>
         {audioState.error && playing && (
           <div className="rounded-2xl bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 p-3 mb-4 text-sm text-red-700 dark:text-red-300">

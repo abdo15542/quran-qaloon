@@ -19,15 +19,15 @@ const RULE_CLASS: Record<string, string> = {
   ghunnah: "text-green-600 dark:text-green-400",
   iqlab: "text-green-600 dark:text-green-400",
   // الإخفاء والإدغام — أزرق
-  ikhfa: "text-blue-600 dark:text-blue-400",
-  ikhfa_shafawi: "text-blue-600 dark:text-blue-400",
-  idghaam_ghunnah: "text-blue-600 dark:text-blue-400",
-  idghaam_no_ghunnah: "text-blue-600 dark:text-blue-400",
-  idghaam_shafawi: "text-blue-600 dark:text-blue-400",
-  idghaam_mutajanisayn: "text-blue-600 dark:text-blue-400",
-  idghaam_mutaqaribayn: "text-blue-600 dark:text-blue-400",
+  ikhfa: "text-emerald-600 dark:text-emerald-400",
+  ikhfa_shafawi: "text-emerald-600 dark:text-emerald-400",
+  idghaam_ghunnah: "text-emerald-600 dark:text-emerald-400",
+  idghaam_no_ghunnah: "text-emerald-600 dark:text-emerald-400",
+  idghaam_shafawi: "text-emerald-600 dark:text-emerald-400",
+  idghaam_mutajanisayn: "text-emerald-600 dark:text-emerald-400",
+  idghaam_mutaqaribayn: "text-emerald-600 dark:text-emerald-400",
   // القلقلة — سماوي
-  qalqalah: "text-sky-600 dark:text-sky-400",
+  qalqalah: "text-emerald-600 dark:text-emerald-400",
   // لا تُنطق — رمادي
   hamzat_wasl: "text-zinc-400 dark:text-zinc-500",
   lam_shamsiyyah: "text-zinc-400 dark:text-zinc-500",
@@ -38,8 +38,8 @@ const RULE_CLASS: Record<string, string> = {
 export const TAJWEED_LEGEND: { label: string; className: string }[] = [
   { label: "المد", className: "text-red-600 dark:text-red-400" },
   { label: "الغنة والإقلاب", className: "text-green-600 dark:text-green-400" },
-  { label: "الإخفاء والإدغام", className: "text-blue-600 dark:text-blue-400" },
-  { label: "القلقلة", className: "text-sky-600 dark:text-sky-400" },
+  { label: "الإخفاء والإدغام", className: "text-emerald-600 dark:text-emerald-400" },
+  { label: "القلقلة", className: "text-emerald-600 dark:text-emerald-400" },
   { label: "لا تُنطق", className: "text-zinc-400 dark:text-zinc-500" },
 ];
 

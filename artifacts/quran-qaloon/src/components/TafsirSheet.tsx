@@ -200,14 +200,14 @@ export default function TafsirSheet({ surahNumber, ayahNumber, onClose }: Tafsir
             onClick={() => toggleFavourite(surahNumber, currentAyah)}
             className={`p-2 rounded-lg border transition-colors ${
               isFavourite(surahNumber, currentAyah)
-                ? "bg-rose-500/10 border-rose-500/40 text-rose-600 dark:text-rose-400"
-                : "bg-card border-border text-muted-foreground hover:text-rose-600"
+                ? "bg-amber-500/10 border-amber-500/40 text-amber-600 dark:text-amber-400"
+                : "bg-card border-border text-muted-foreground hover:text-amber-600"
             }`}
             aria-label="حفظ في المفضلة"
           >
             <Heart
               className={`w-3.5 h-3.5 ${
-                isFavourite(surahNumber, currentAyah) ? "fill-rose-500 text-rose-500" : ""
+                isFavourite(surahNumber, currentAyah) ? "fill-amber-500 text-amber-500" : ""
               }`}
             />
           </button>

@@ -4,13 +4,13 @@ import type { Announcement, AnnouncementKind } from "@/data/announcements";
 
 function kindIcon(kind: AnnouncementKind) {
   if (kind === "news") return <Megaphone className="w-6 h-6 text-amber-600 dark:text-amber-400" />;
-  if (kind === "tip") return <Lightbulb className="w-6 h-6 text-sky-600 dark:text-sky-400" />;
+  if (kind === "tip") return <Lightbulb className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />;
   return <Bell className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />;
 }
 
 function kindTile(kind: AnnouncementKind) {
   if (kind === "news") return "bg-amber-500/15";
-  if (kind === "tip") return "bg-sky-500/15";
+  if (kind === "tip") return "bg-emerald-500/15";
   return "bg-emerald-500/15";
 }
 

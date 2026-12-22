@@ -234,7 +234,7 @@ export default function HifzPlanPage({ darkMode, toggleDarkMode }: HifzPlanPageP
         {complete && (
           <div className="rounded-3xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-700 p-4 text-center">
             <div className="font-arabic text-xl text-emerald-700 dark:text-emerald-400">
-              🎉 ما شاء الله! أتممتَ حفظ القرآن الكريم كاملاً
+              ✦ ما شاء الله! أتممتَ حفظ القرآن الكريم كاملاً
             </div>
             <div className="text-sm text-muted-foreground mt-1">
               {toArabicNum(TOTAL_AYAH)} آية في {toArabicNum(SURAHS.length)} سورة — تقبّل الله منك

@@ -12,57 +12,57 @@ interface AthkarDetailProps {
 
 const bgColorMap: Record<string, string> = {
   amber: "bg-amber-500",
-  indigo: "bg-indigo-500",
+  indigo: "bg-emerald-500",
   emerald: "bg-emerald-600",
   teal: "bg-teal-600",
-  violet: "bg-violet-600",
-  orange: "bg-orange-500",
-  rose: "bg-rose-500",
-  sky: "bg-sky-500",
+  violet: "bg-amber-600",
+  orange: "bg-amber-500",
+  rose: "bg-amber-500",
+  sky: "bg-emerald-500",
 };
 
 const lightBgMap: Record<string, string> = {
   amber: "bg-amber-50 dark:bg-amber-950/20",
-  indigo: "bg-indigo-50 dark:bg-indigo-950/20",
+  indigo: "bg-emerald-50 dark:bg-emerald-950/20",
   emerald: "bg-emerald-50 dark:bg-emerald-950/20",
   teal: "bg-teal-50 dark:bg-teal-950/20",
-  violet: "bg-violet-50 dark:bg-violet-950/20",
-  orange: "bg-orange-50 dark:bg-orange-950/20",
-  rose: "bg-rose-50 dark:bg-rose-950/20",
-  sky: "bg-sky-50 dark:bg-sky-950/20",
+  violet: "bg-amber-50 dark:bg-amber-950/20",
+  orange: "bg-amber-50 dark:bg-amber-950/20",
+  rose: "bg-amber-50 dark:bg-amber-950/20",
+  sky: "bg-emerald-50 dark:bg-emerald-950/20",
 };
 
 const textColorMap: Record<string, string> = {
   amber: "text-amber-700 dark:text-amber-400",
-  indigo: "text-indigo-700 dark:text-indigo-400",
+  indigo: "text-emerald-700 dark:text-emerald-400",
   emerald: "text-emerald-700 dark:text-emerald-400",
   teal: "text-teal-700 dark:text-teal-400",
-  violet: "text-violet-700 dark:text-violet-400",
-  orange: "text-orange-700 dark:text-orange-400",
-  rose: "text-rose-700 dark:text-rose-400",
-  sky: "text-sky-700 dark:text-sky-400",
+  violet: "text-amber-700 dark:text-amber-400",
+  orange: "text-amber-700 dark:text-amber-400",
+  rose: "text-amber-700 dark:text-amber-400",
+  sky: "text-emerald-700 dark:text-emerald-400",
 };
 
 const borderColorMap: Record<string, string> = {
   amber: "border-amber-300 dark:border-amber-700",
-  indigo: "border-indigo-300 dark:border-indigo-700",
+  indigo: "border-emerald-300 dark:border-emerald-700",
   emerald: "border-emerald-300 dark:border-emerald-700",
   teal: "border-teal-300 dark:border-teal-700",
-  violet: "border-violet-300 dark:border-violet-700",
-  orange: "border-orange-300 dark:border-orange-700",
-  rose: "border-rose-300 dark:border-rose-700",
-  sky: "border-sky-300 dark:border-sky-700",
+  violet: "border-amber-300 dark:border-amber-700",
+  orange: "border-amber-300 dark:border-amber-700",
+  rose: "border-amber-300 dark:border-amber-700",
+  sky: "border-emerald-300 dark:border-emerald-700",
 };
 
 const ringColorMap: Record<string, string> = {
   amber: "ring-amber-400",
-  indigo: "ring-indigo-400",
+  indigo: "ring-emerald-400",
   emerald: "ring-emerald-400",
   teal: "ring-teal-400",
-  violet: "ring-violet-400",
-  orange: "ring-orange-400",
-  rose: "ring-rose-400",
-  sky: "ring-sky-400",
+  violet: "ring-amber-400",
+  orange: "ring-amber-400",
+  rose: "ring-amber-400",
+  sky: "ring-emerald-400",
 };
 
 function toArabicNum(n: number): string {
@@ -148,7 +148,7 @@ export default function AthkarDetail({ categoryId, darkMode, toggleDarkMode }: A
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-          <div className="text-6xl mb-4">📿</div>
+          <div className="text-5xl mb-4 text-accent">✦</div>
           <div className="text-xl mb-4">الفئة غير موجودة</div>
           <Link href="/athkar">
             <button className="bg-primary text-primary-foreground px-6 py-2.5 rounded-xl">العودة للأذكار</button>
@@ -294,12 +294,12 @@ export default function AthkarDetail({ categoryId, darkMode, toggleDarkMode }: A
 
                       {item.source && (
                         <div className="text-xs text-muted-foreground mt-3 text-right font-sans border-t border-border pt-2">
-                          📖 {item.source}
+                          ✦ {item.source}
                         </div>
                       )}
                       {item.benefit && (
                         <div className={`text-xs mt-1 text-right font-sans ${textColorMap[color]}`}>
-                          ✨ {item.benefit}
+                          ✦ {item.benefit}
                         </div>
                       )}
                     </div>

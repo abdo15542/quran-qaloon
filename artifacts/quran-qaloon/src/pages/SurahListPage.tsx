@@ -145,7 +145,7 @@ export default function SurahListPage({ darkMode, toggleDarkMode }: SurahListPro
             <div className="flex items-center gap-3">
               <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">مكية {meccanCount}</span>
               <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">مدنية {medinanCount}</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">مختلف فيها {disputedCount}</span>
+              <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">مختلف فيها {disputedCount}</span>
               <svg className={`w-4 h-4 text-muted-foreground transition-transform ${showLegend ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
@@ -163,8 +163,8 @@ export default function SurahListPage({ darkMode, toggleDarkMode }: SurahListPro
                   <div className="font-arabic text-base text-emerald-700 dark:text-emerald-400 mb-1.5">السور المدنية ({medinanCount} سورة)</div>
                   <div className="text-xs text-muted-foreground leading-relaxed">نزلت بعد الهجرة. تتناول التشريعات والأحكام والمعاملات وقضايا المجتمع الإسلامي.</div>
                 </div>
-                <div className="bg-purple-50 dark:bg-purple-950/20 rounded-xl p-3 border border-purple-100 dark:border-purple-900">
-                  <div className="font-arabic text-base text-purple-700 dark:text-purple-400 mb-1.5">مختلف فيها ({disputedCount} سورة)</div>
+                <div className="bg-amber-50 dark:bg-amber-950/20 rounded-xl p-3 border border-amber-100 dark:border-amber-900">
+                  <div className="font-arabic text-base text-amber-700 dark:text-amber-400 mb-1.5">مختلف فيها ({disputedCount} سورة)</div>
                   <div className="text-xs text-muted-foreground leading-relaxed">اختلف العلماء في تصنيفها مكيةً أو مدنية.</div>
                 </div>
               </div>
@@ -189,7 +189,7 @@ export default function SurahListPage({ darkMode, toggleDarkMode }: SurahListPro
               <button
                 key={f}
                 onClick={() => setFilter(f)}
-                className={`px-3 py-2.5 rounded-full text-sm font-sans transition-colors flex-1 sm:flex-none ${
+                className={`px-2 py-2.5 rounded-2xl text-[13px] font-bold whitespace-nowrap transition-colors flex-1 sm:flex-none ${
                   filter === f
                     ? "bg-primary text-primary-foreground"
                     : "bg-card border border-border hover:bg-muted text-foreground"
@@ -242,7 +242,7 @@ export default function SurahListPage({ darkMode, toggleDarkMode }: SurahListPro
                           ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
                           : surah.revelationType === "Medinan"
                           ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-                          : "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400"
+                          : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
                       }`}>
                         {surah.revelationType === "Meccan" ? "مكية" : surah.revelationType === "Medinan" ? "مدنية" : "مختلف فيها"}
                       </span>
@@ -285,7 +285,7 @@ export default function SurahListPage({ darkMode, toggleDarkMode }: SurahListPro
 
         {filtered.length === 0 && (
           <div className="text-center py-16 text-muted-foreground">
-            <div className="text-4xl mb-3">🔍</div>
+            <div className="text-4xl mb-3">✦</div>
             <div>لا توجد نتائج للبحث "{search}"</div>
           </div>
         )}

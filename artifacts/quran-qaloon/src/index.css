@@ -555,3 +555,97 @@ header.sticky.ornate-head{background:linear-gradient(180deg,#0d6e52,#01493E 72%,
 .dark .tile-medallion{box-shadow:0 0 0 2.5px #06231e,0 0 0 4px rgb(201 162 39/.55)}
 .wird-card{background:linear-gradient(90deg,#01493E,#07402f);border:1.5px solid #c9a227;border-radius:20px;box-shadow:inset 0 0 0 2px rgb(201 162 39/.35)}
 .wird-btn{background:linear-gradient(180deg,#f2d98c,#c9a227);color:#3d2c05;border:1px solid #8a6d1f;border-radius:999px;font-weight:700}
+
+/* ===== 1.0.138: نظام تصميم موحّد — صناعة بشرية متناسقة =====
+   هوية واحدة في كل الصفحات: زمردي #01493E وذهبي #C9A227 وعاجي.
+   لا ألوان قوس قزح، لا تدرجات عشوائية، إيقاع مسافات واحد،
+   زوايا وظلال موحّدة، وأهداف لمس مريحة. */
+
+/* أيقونات موحّدة السماكة والحجم البصري */
+svg.lucide { stroke-width: 1.8; flex: none; }
+
+/* البلاطات الملوّنة القديمة تصبح كلها من عائلة الزمردي والذهبي */
+.tile-emerald,.tile-teal,.tile-cyan,.tile-sky,.tile-blue,.tile-indigo,
+.tile-violet,.tile-purple,.tile-fuchsia,.tile-rose,.tile-orange,
+.tile-amber,.tile-yellow,.tile-slate {
+  background: linear-gradient(150deg, #0a7d5c 0%, #01493e 78%);
+  border: 1px solid rgb(201 162 39 / 0.55);
+  box-shadow: 0 10px 22px -14px rgb(1 73 62 / 0.55);
+}
+.tile { border-radius: 1.25rem; }
+.tile::after { background: rgb(232 199 102 / 0.12); }
+
+/* بطاقات: زاوية وظل وحدّ واحد في كل التطبيق */
+.card-modern, div.bg-card {
+  border-radius: 1.25rem;
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 1px 2px rgb(1 73 62 / 0.05), 0 8px 20px -14px rgb(1 73 62 / 0.28);
+}
+.dark .card-modern, .dark div.bg-card {
+  border-color: rgb(201 162 39 / 0.22);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 20px -14px rgb(0 0 0 / 0.6);
+}
+
+/* تسلسل طباعي واحد */
+h1 { font-size: 1.375rem; line-height: 1.5; }
+h2 { font-size: 1.125rem; line-height: 1.55; }
+h3 { font-size: 1rem; line-height: 1.6; font-weight: 700; }
+p { line-height: 1.85; }
+small, .text-xs { line-height: 1.7; }
+
+/* أزرار وروابط: لمس مريح وانتقال واحد وتركيز ذهبي واضح */
+button, a, [role="button"] {
+  transition: background-color 0.18s ease, color 0.18s ease,
+    border-color 0.18s ease, transform 0.12s ease, opacity 0.18s ease;
+}
+button:active, a:active, [role="button"]:active { transform: scale(0.98); }
+:focus-visible {
+  outline: 2px solid #c9a227;
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+header.sticky button, nav button { min-height: 44px; min-width: 44px; }
+
+/* حقول الإدخال بهوية واحدة */
+input, textarea, select {
+  border-radius: 0.875rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+}
+input:focus, textarea:focus, select:focus {
+  border-color: #c9a227;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(201 162 39 / 0.22);
+}
+
+/* شرائح وشارات: حدّ ذهبي خفيف بدل ألوان متنافرة */
+[class*="rounded-full"][class*="border"] { border-color: rgb(201 162 39 / 0.45); }
+
+/* أوراق سفلية وحوارات: زاوية علوية موحّدة وحدّ ذهبي */
+[role="dialog"] {
+  border-radius: 1.5rem;
+  border: 1px solid rgb(201 162 39 / 0.4);
+  box-shadow: 0 24px 48px -20px rgb(1 73 62 / 0.5);
+}
+
+/* الترويسة في كل الصفحات: عنوان واحد الحجم والوزن */
+header.sticky h1, header.sticky .font-arabic.text-lg {
+  font-size: 1.125rem; font-weight: 800; line-height: 1.5;
+}
+
+/* أرقام متناسقة العرض في العدادات والمواقيت */
+.tabular, [class*="countdown"], [class*="timer"] { font-variant-numeric: tabular-nums; }
+
+/* صور ووسائط لا تتجاوز حاويتها أبدًا */
+img, svg, video { max-width: 100%; }
+
+/* شريط تمرير رفيع بلون الهوية */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: rgb(201 162 39 / 0.5); border-radius: 999px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  button, a, [role="button"] { transition: none; }
+  button:active, a:active { transform: none; }
+}

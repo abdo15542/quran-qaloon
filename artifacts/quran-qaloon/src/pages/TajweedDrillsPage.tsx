@@ -40,15 +40,15 @@ const RULE_CLASS: Record<string, string> = {
   ghunnah: "text-green-600 dark:text-green-400",
   iqlab: "text-green-600 dark:text-green-400",
   // الإخفاء والإدغام — أزرق
-  ikhfa: "text-blue-600 dark:text-blue-400",
-  ikhfa_shafawi: "text-blue-600 dark:text-blue-400",
-  idghaam_ghunnah: "text-blue-600 dark:text-blue-400",
-  idghaam_no_ghunnah: "text-blue-600 dark:text-blue-400",
-  idghaam_shafawi: "text-blue-600 dark:text-blue-400",
-  idghaam_mutajanisayn: "text-blue-600 dark:text-blue-400",
-  idghaam_mutaqaribayn: "text-blue-600 dark:text-blue-400",
+  ikhfa: "text-emerald-600 dark:text-emerald-400",
+  ikhfa_shafawi: "text-emerald-600 dark:text-emerald-400",
+  idghaam_ghunnah: "text-emerald-600 dark:text-emerald-400",
+  idghaam_no_ghunnah: "text-emerald-600 dark:text-emerald-400",
+  idghaam_shafawi: "text-emerald-600 dark:text-emerald-400",
+  idghaam_mutajanisayn: "text-emerald-600 dark:text-emerald-400",
+  idghaam_mutaqaribayn: "text-emerald-600 dark:text-emerald-400",
   // القلقلة — سماوي
-  qalqalah: "text-sky-600 dark:text-sky-400",
+  qalqalah: "text-emerald-600 dark:text-emerald-400",
   // لا تُنطق — رمادي
   hamzat_wasl: "text-zinc-400 dark:text-zinc-500",
   lam_shamsiyyah: "text-zinc-400 dark:text-zinc-500",
@@ -418,7 +418,7 @@ export default function TajweedDrillsPage({ darkMode, toggleDarkMode }: Props) {
               <h1 className="font-arabic text-2xl font-bold mb-1">انتهت الجولة!</h1>
               {isNewBest && (
                 <div className="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-sm font-arabic font-bold mb-2">
-                  🎉 رقم قياسي جديد!
+                  ✦ رقم قياسي جديد!
                 </div>
               )}
               <div className="font-arabic text-5xl font-bold text-primary my-3">

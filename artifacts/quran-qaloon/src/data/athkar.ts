@@ -23,7 +23,7 @@ export const ATHKAR_CATEGORIES: AthkarCategory[] = [
   {
     id: "sabah",
     name: "أذكار الصباح",
-    icon: "🌅",
+    icon: "✦",
     color: "amber",
     description: "تُقرأ بعد صلاة الفجر حتى شروق الشمس",
     items: [
@@ -160,7 +160,7 @@ export const ATHKAR_CATEGORIES: AthkarCategory[] = [
   {
     id: "masaa",
     name: "أذكار المساء",
-    icon: "🌙",
+    icon: "✦",
     color: "indigo",
     description: "تُقرأ بعد صلاة العصر حتى المغرب",
     items: [
@@ -287,7 +287,7 @@ export const ATHKAR_CATEGORIES: AthkarCategory[] = [
   {
     id: "salah",
     name: "أذكار الصلاة",
-    icon: "🕌",
+    icon: "✦",
     color: "emerald",
     description: "أذكار ما بعد الصلوات المفروضة",
     items: [
@@ -362,7 +362,7 @@ export const ATHKAR_CATEGORIES: AthkarCategory[] = [
   {
     id: "tasbih",
     name: "التسبيح والتهليل",
-    icon: "📿",
+    icon: "✦",
     color: "teal",
     description: "الأذكار والتسابيح والتهليل والتكبير",
     items: [
@@ -443,7 +443,7 @@ export const ATHKAR_CATEGORIES: AthkarCategory[] = [
   {
     id: "nawm",
     name: "أذكار النوم",
-    icon: "🌃",
+    icon: "✦",
     color: "violet",
     description: "تُقرأ عند النوم والاستيقاظ",
     items: [
@@ -500,7 +500,7 @@ export const ATHKAR_CATEGORIES: AthkarCategory[] = [
   {
     id: "adiya",
     name: "أدعية مأثورة",
-    icon: "🤲",
+    icon: "✦",
     color: "rose",
     description: "أدعية نبوية جامعة لخير الدنيا والآخرة",
     items: [
@@ -584,7 +584,7 @@ export const ATHKAR_CATEGORIES: AthkarCategory[] = [
   {
     id: "quran_adiya",
     name: "أدعية قرآنية",
-    icon: "📖",
+    icon: "✦",
     color: "sky",
     description: "أدعية وردت في القرآن الكريم على لسان الأنبياء والصالحين",
     items: [
@@ -655,7 +655,7 @@ export const ATHKAR_CATEGORIES: AthkarCategory[] = [
   {
     id: "yawmiyya",
     name: "أذكار يومية",
-    icon: "☀️",
+    icon: "✦",
     color: "orange",
     description: "أذكار متنوعة لأحوال اليوم",
     items: [

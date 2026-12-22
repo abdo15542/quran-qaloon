@@ -105,7 +105,7 @@ export default function StatsPage({ darkMode, toggleDarkMode }: StatsPageProps) 
       sub: "متابعة من حيث توقفت",
     },
     {
-      icon: <Heart className="w-5 h-5 text-rose-500" />,
+      icon: <Heart className="w-5 h-5 text-amber-500" />,
       label: "آيات مفضلة",
       value: statNum(favouritesCount),
       sub: "محفوظة في المفضلة",

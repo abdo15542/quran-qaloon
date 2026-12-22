@@ -3,7 +3,7 @@
 
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
-import { ArrowRight, Search, Sparkles } from "lucide-react";
+import { ArrowRight, Search, Sparkles, Sun, Moon } from "lucide-react";
 import { ASMA_AL_HUSNA } from "@/data/asma-al-husna";
 import { normalizeArabic } from "@/data/quran-text";
 
@@ -63,7 +63,7 @@ export default function AsmaAlHusnaPage({ darkMode, toggleDarkMode }: AsmaAlHusn
             <span className="font-arabic text-lg text-primary">أسماء الله الحسنى</span>
           </div>
           <button onClick={toggleDarkMode} className="p-2 rounded-full hover:bg-muted transition-colors">
-            {darkMode ? "☀️" : "🌙"}
+            {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>
         </div>
       </header>
@@ -88,7 +88,7 @@ export default function AsmaAlHusnaPage({ darkMode, toggleDarkMode }: AsmaAlHusn
 
         {filtered.length === 0 ? (
           <div className="text-center py-16 text-muted-foreground">
-            <div className="text-4xl mb-3">🔍</div>
+            <div className="text-4xl mb-3">✦</div>
             <div>لا توجد نتائج للبحث "{search}"</div>
           </div>
         ) : (

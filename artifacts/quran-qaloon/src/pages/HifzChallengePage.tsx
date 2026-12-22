@@ -398,7 +398,7 @@ export default function HifzChallengePage({ darkMode, toggleDarkMode }: Props) {
                   <span><b>ما الآية التالية؟</b> اختر الآية التي تأتي بعد الآية المعروضة.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Flame className="w-4 h-4 text-orange-500 shrink-0 mt-0.5" />
+                  <Flame className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                   <span>كل إجابة صحيحة <b>١٠ نقاط</b>، و<b>٥ نقاط إضافية</b> عند ثلاث إجابات صحيحة متتالية أو أكثر.</span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -428,7 +428,7 @@ export default function HifzChallengePage({ darkMode, toggleDarkMode }: Props) {
               </span>
               <span className="text-sm font-arabic flex items-center gap-3">
                 {streak >= 2 && (
-                  <span className="flex items-center gap-1 text-orange-500 font-bold">
+                  <span className="flex items-center gap-1 text-amber-500 font-bold">
                     <Flame className="w-4 h-4" />
                     {toArabicNum(streak)} متتالية
                   </span>
@@ -689,7 +689,7 @@ export default function HifzChallengePage({ darkMode, toggleDarkMode }: Props) {
               <h1 className="font-arabic text-2xl font-bold mb-1">انتهت الجولة!</h1>
               {isNewBest && (
                 <div className="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-sm font-arabic font-bold mb-2">
-                  🎉 رقم قياسي جديد!
+                  ✦ رقم قياسي جديد!
                 </div>
               )}
               <div className="font-arabic text-5xl font-bold text-primary my-3">

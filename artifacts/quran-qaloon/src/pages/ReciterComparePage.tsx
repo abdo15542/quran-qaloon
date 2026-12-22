@@ -151,7 +151,7 @@ export default function ReciterComparePage({ darkMode, toggleDarkMode }: Reciter
             ويعمل دون إنترنت، أما الصوت فيُبثّ من تسجيلات السور الكاملة.
           </p>
           <p className="text-xs text-muted-foreground mt-2">
-            🔊 الاستماع يحتاج إنترنت — برواية قالون عن نافع.
+            الاستماع يحتاج إنترنت — برواية قالون عن نافع.
           </p>
         </div>
 

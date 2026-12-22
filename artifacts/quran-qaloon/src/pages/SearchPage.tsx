@@ -151,7 +151,7 @@ function ResultCard({ result, query }: { result: SearchResult; query: string }) 
                 ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
                 : type === "Medinan"
                 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-                : "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400"
+                : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
             }`}>
               {type === "Meccan" ? "مكية" : type === "Medinan" ? "مدنية" : "مختلف فيها"}
             </span>
@@ -1395,7 +1395,7 @@ export default function SearchPage({ darkMode, toggleDarkMode }: SearchPageProps
                         ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
                         : s.revelationType === "Medinan"
                         ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-                        : "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400"
+                        : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
                     }`}>
                       {s.revelationType === "Meccan" ? "مكية" : s.revelationType === "Medinan" ? "مدنية" : "مختلف فيها"}
                     </span>
@@ -1564,7 +1564,7 @@ export default function SearchPage({ darkMode, toggleDarkMode }: SearchPageProps
             above, so the generic empty state stays with text/athkar. */}
         {searched && !loading && totalResults === 0 && !error && (mode === "text" || tab === "athkar") && (
           <div className="text-center py-16 text-muted-foreground">
-            <div className="text-5xl mb-4">🔍</div>
+            <div className="text-5xl mb-4">✦</div>
             <div className="text-base mb-2">لا توجد نتائج</div>
             <div className="text-sm">جرّب كلمة أخرى أو تأكد من الإملاء</div>
           </div>

@@ -93,12 +93,12 @@ export function AyahActions({
         }}
         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-arabic border transition-colors whitespace-nowrap ${
           isFav
-            ? "bg-rose-500/10 border-rose-500/40 text-rose-600 dark:text-rose-400"
-            : "bg-background border-border text-muted-foreground hover:text-rose-600"
+            ? "bg-amber-500/10 border-amber-500/40 text-amber-600 dark:text-amber-400"
+            : "bg-background border-border text-muted-foreground hover:text-amber-600"
         }`}
         aria-label="حفظ في المفضلة"
       >
-        <Heart className={`w-3.5 h-3.5 ${isFav ? "fill-rose-500 text-rose-500" : ""}`} />
+        <Heart className={`w-3.5 h-3.5 ${isFav ? "fill-amber-500 text-amber-500" : ""}`} />
         {isFav ? "محفوظة" : "حفظ"}
       </button>
       <button
@@ -904,7 +904,7 @@ export default function SurahPlayer({
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-          <div className="text-6xl mb-4">📖</div>
+          <BookOpen className="w-14 h-14 mx-auto mb-4 text-primary" strokeWidth={1.5} />
           <div className="text-xl mb-4">السورة غير موجودة</div>
           <Link href="/">
             <button className="bg-primary text-primary-foreground px-6 py-2.5 rounded-xl">
@@ -921,7 +921,7 @@ export default function SurahPlayer({
       {justCompleted && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] text-center bg-emerald-600 text-white px-5 py-3 rounded-2xl shadow-lg flex items-center gap-2 animate-bounce-once font-arabic text-sm">
           <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
-          تبارك الله! أتممت سورة {surah.name} ✨
+          تبارك الله! أتممت سورة {surah.name} ✦
         </div>
       )}
 
@@ -1127,7 +1127,7 @@ export default function SurahPlayer({
                       ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
                       : surah.revelationType === "Medinan"
                       ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-                      : "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400"
+                      : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
                   }`}>
                     {surah.revelationType === "Meccan" ? "مكية" : surah.revelationType === "Medinan" ? "مدنية" : "مختلف فيها"}
                   </span>

@@ -281,7 +281,7 @@ export default function KidsModePage({ darkMode, toggleDarkMode }: KidsModePageP
               <button
                 onClick={revealAll}
                 disabled={ayahComplete}
-                className="py-3.5 rounded-3xl bg-sky-500 text-white font-arabic text-lg flex items-center justify-center gap-2 disabled:opacity-40 active:scale-[0.98] transition-all"
+                className="py-3.5 rounded-3xl bg-emerald-500 text-white font-arabic text-lg flex items-center justify-center gap-2 disabled:opacity-40 active:scale-[0.98] transition-all"
               >
                 <Eye className="w-6 h-6" />
                 أظهر الآية كاملة
@@ -327,7 +327,7 @@ export default function KidsModePage({ darkMode, toggleDarkMode }: KidsModePageP
             {(justEarnedStar || (hasStar && revealedAyahs.size >= totalAyahs)) && (
               <div className="mt-4 rounded-3xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700 p-5 text-center">
                 <PartyPopper className="w-10 h-10 mx-auto text-amber-500" />
-                <div className="font-arabic text-2xl font-bold mt-2">مبروك! حصلت على نجمة ⭐</div>
+                <div className="font-arabic text-2xl font-bold mt-2">مبروك! حصلت على نجمة ✦</div>
                 <div className="text-base text-muted-foreground mt-1">
                   أكملتَ سورة {surah.name} كاملة — نجومك الآن {toArabicNum(stars.length)} من {toArabicNum(TOTAL_SURAHS)}
                 </div>

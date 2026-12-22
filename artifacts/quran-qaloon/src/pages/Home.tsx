@@ -664,7 +664,7 @@ export default function Home({ darkMode, themeMode, onThemeModeChange }: HomePro
               </div>
               <div className="relative mt-3.5 bg-white/15 rounded-2xl px-3.5 py-2.5">
                 <div className="flex items-center justify-between text-[12.5px] font-bold">
-                  <span>{isKhatmaComplete ? "🎉 أتممت الختمة" : "ختمة القرآن الكريم"}</span>
+                  <span>{isKhatmaComplete ? "✦ أتممت الختمة" : "ختمة القرآن الكريم"}</span>
                   <span className="tabular-nums">{totalCompleted}/114 · {khatmaPct}٪</span>
                 </div>
                 <div className="h-1.5 rounded-full bg-white/25 mt-1.5 overflow-hidden">
@@ -677,7 +677,7 @@ export default function Home({ darkMode, themeMode, onThemeModeChange }: HomePro
                   {todayDone
                     ? "✓ ورد اليوم مكتمل"
                     : `ورد اليوم: ${startPage === endPage ? `صفحة ${startPage}` : `الصفحات ${startPage} – ${endPage}`}`}
-                  {streak > 0 && ` · 🔥 ${streak} ${streak === 1 ? "يوم" : streak === 2 ? "يومين" : "أيام"}`}
+                  {streak > 0 && ` · ✦ ${streak} ${streak === 1 ? "يوم" : streak === 2 ? "يومين" : "أيام"}`}
                 </div>
               </div>
             </div>

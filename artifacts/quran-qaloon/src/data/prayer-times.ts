@@ -742,7 +742,7 @@ async function scheduleNativeAlarmsForCoords(lat: number, lng: number): Promise<
         alarms.push({
           id: NOTIF_BASE_ID + d * PRAYER_ORDER.length + i,
           at: at.getTime(),
-          title: `حان الآن وقت صلاة ${PRAYER_NAMES[key]} 🕌`,
+          title: `حان الآن وقت صلاة ${PRAYER_NAMES[key]}`,
           // Fajr alarms play the Fajr adhan (adhan_fajr.mp3, with
           // «الصلاة خير من النوم»); the rest play the chosen voice.
           fajr: key === "fajr",
@@ -820,7 +820,7 @@ export async function schedulePrayerRemindersForCoords(lat: number, lng: number)
         if (!nativeAdhan && at.getTime() > now.getTime()) {
           notifications.push({
             id: NOTIF_BASE_ID + d * PRAYER_ORDER.length + i,
-            title: `حان الآن وقت صلاة ${PRAYER_NAMES[key]} 🕌`,
+            title: `حان الآن وقت صلاة ${PRAYER_NAMES[key]}`,
             body: `صلاة ${PRAYER_NAMES[key]} — ${formatPrayerTime(at)}`,
             schedule: { at, allowWhileIdle: true },
             // Fajr fallback plays the Fajr adhan channel; the rest
@@ -833,7 +833,7 @@ export async function schedulePrayerRemindersForCoords(lat: number, lng: number)
           if (preAt.getTime() > now.getTime()) {
             notifications.push({
               id: PRE_ALERT_BASE_ID + d * PRAYER_ORDER.length + i,
-              title: `بعد 5 دقائق: صلاة ${PRAYER_NAMES[key]} 🕌`,
+              title: `بعد 5 دقائق: صلاة ${PRAYER_NAMES[key]}`,
               body: `استعد لصلاة ${PRAYER_NAMES[key]} — ${formatPrayerTime(at)}`,
               schedule: { at: preAt, allowWhileIdle: true },
               channelId: REMINDER_CHANNEL_ID,
@@ -845,7 +845,7 @@ export async function schedulePrayerRemindersForCoords(lat: number, lng: number)
           if (iqamaAt.getTime() > now.getTime()) {
             notifications.push({
               id: IQAMA_BASE_ID + d * PRAYER_ORDER.length + i,
-              title: `حان وقت إقامة صلاة ${PRAYER_NAMES[key]} 🕌`,
+              title: `حان وقت إقامة صلاة ${PRAYER_NAMES[key]}`,
               body: `أقيمت الصلاة — صلاة ${PRAYER_NAMES[key]}`,
               schedule: { at: iqamaAt, allowWhileIdle: true },
               channelId: REMINDER_CHANNEL_ID,
@@ -899,7 +899,7 @@ export async function scheduleTestAdhanNotification(fajr = false): Promise<strin
       notifications: [
         {
           id: fajr ? 998 : 999,
-          title: fajr ? "اختبار أذان الفجر 🕌" : "اختبار الأذان 🕌",
+          title: fajr ? "اختبار أذان الفجر" : "اختبار الأذان",
           body: fajr
             ? "هذا صوت أذان الفجر الذي سيسمع عند وقت صلاة الفجر"
             : "هذا صوت الأذان الذي سيسمع عند وقت كل صلاة",

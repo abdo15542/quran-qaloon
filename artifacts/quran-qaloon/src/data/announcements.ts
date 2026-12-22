@@ -18,6 +18,13 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "polish-1138",
+    kind: "news",
+    title: "تنقيح شامل لكل صفحات التطبيق",
+    body: "هوية واحدة متناسقة في كل قسم: زمردي وذهبي، أيقونات موحّدة، ومسافات وزوايا متوازنة نهارًا وليلًا.",
+    expiresAt: "2027-01-22",
+  },
+  {
     id: "merged-e-1137",
     kind: "news",
     title: "واجهة أندلسية مزخرفة جديدة",
@@ -28,7 +35,7 @@ export const ANNOUNCEMENTS: Announcement[] = [
     id: "timings-1136",
     kind: "news",
     title: "توقيت دقيق لكل آية",
-    body: "الضغط على أي آية عند أي قارئ يشغّلها الآن من بدايتها بالضبط — لا مواضع تقريبية بعد اليوم.",
+    body: "الضغط على الآية يشغّلها من بدايتها بالضبط عند القرّاء السبعة في أغلب السور، ومنها الواقعة كاملة.",
     expiresAt: "2027-01-22",
   },
   {

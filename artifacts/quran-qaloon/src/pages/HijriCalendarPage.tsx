@@ -221,7 +221,7 @@ export default function HijriCalendarPage({ darkMode, toggleDarkMode }: HijriCal
             {ramadan.daysLeft === 0 ? (
               <>
                 <div className="font-arabic text-xl font-bold text-emerald-700 dark:text-emerald-400">
-                  🌙 اليوم أول رمضان
+                  ✦ اليوم أول رمضان
                 </div>
                 <div className="text-sm text-muted-foreground mt-1">تقبّل الله منا ومنكم</div>
               </>

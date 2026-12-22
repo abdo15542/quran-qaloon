@@ -28,14 +28,14 @@ interface CustomDhikr {
 const BUILT_IN_DHIKR: DhikrOption[] = [
   { id: "subhan", text: "سُبْحَانَ اللَّهِ", defaultTarget: 33, color: "emerald", ringColor: "ring-emerald-500", bgColor: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400" },
   { id: "alhamd", text: "الْحَمْدُ لِلَّهِ", defaultTarget: 33, color: "amber", ringColor: "ring-amber-500", bgColor: "bg-amber-500", textColor: "text-amber-600 dark:text-amber-400" },
-  { id: "allahu", text: "اللَّهُ أَكْبَرُ", defaultTarget: 34, color: "blue", ringColor: "ring-blue-500", bgColor: "bg-blue-500", textColor: "text-blue-600 dark:text-blue-400" },
-  { id: "laila", text: "لَا إِلَهَ إِلَّا اللَّهُ", defaultTarget: 100, color: "violet", ringColor: "ring-violet-500", bgColor: "bg-violet-500", textColor: "text-violet-600 dark:text-violet-400" },
+  { id: "allahu", text: "اللَّهُ أَكْبَرُ", defaultTarget: 34, color: "blue", ringColor: "ring-emerald-500", bgColor: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400" },
+  { id: "laila", text: "لَا إِلَهَ إِلَّا اللَّهُ", defaultTarget: 100, color: "violet", ringColor: "ring-amber-500", bgColor: "bg-amber-500", textColor: "text-amber-600 dark:text-amber-400" },
   { id: "astaghfir", text: "أَسْتَغْفِرُ اللَّهَ", defaultTarget: 100, color: "teal", ringColor: "ring-teal-500", bgColor: "bg-teal-500", textColor: "text-teal-600 dark:text-teal-400" },
-  { id: "subhanbihamd", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", defaultTarget: 100, color: "rose", ringColor: "ring-rose-500", bgColor: "bg-rose-500", textColor: "text-rose-600 dark:text-rose-400" },
-  { id: "subhanazeem", text: "سُبْحَانَ اللَّهِ الْعَظِيمِ", defaultTarget: 100, color: "indigo", ringColor: "ring-indigo-500", bgColor: "bg-indigo-500", textColor: "text-indigo-600 dark:text-indigo-400" },
-  { id: "hawqala", text: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", defaultTarget: 100, color: "orange", ringColor: "ring-orange-500", bgColor: "bg-orange-500", textColor: "text-orange-600 dark:text-orange-400" },
-  { id: "salawat", text: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ", defaultTarget: 100, color: "cyan", ringColor: "ring-cyan-500", bgColor: "bg-cyan-500", textColor: "text-cyan-600 dark:text-cyan-400" },
-  { id: "hasbi", text: "حَسْبِيَ اللَّهُ وَنِعْمَ الْوَكِيلُ", defaultTarget: 100, color: "lime", ringColor: "ring-lime-500", bgColor: "bg-lime-500", textColor: "text-lime-600 dark:text-lime-400" },
+  { id: "subhanbihamd", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", defaultTarget: 100, color: "rose", ringColor: "ring-amber-500", bgColor: "bg-amber-500", textColor: "text-amber-600 dark:text-amber-400" },
+  { id: "subhanazeem", text: "سُبْحَانَ اللَّهِ الْعَظِيمِ", defaultTarget: 100, color: "indigo", ringColor: "ring-emerald-500", bgColor: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400" },
+  { id: "hawqala", text: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", defaultTarget: 100, color: "orange", ringColor: "ring-amber-500", bgColor: "bg-amber-500", textColor: "text-amber-600 dark:text-amber-400" },
+  { id: "salawat", text: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ", defaultTarget: 100, color: "cyan", ringColor: "ring-teal-500", bgColor: "bg-teal-500", textColor: "text-teal-600 dark:text-teal-400" },
+  { id: "hasbi", text: "حَسْبِيَ اللَّهُ وَنِعْمَ الْوَكِيلُ", defaultTarget: 100, color: "lime", ringColor: "ring-emerald-500", bgColor: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400" },
 ];
 
 // تسبيح بعد الصلاة: ٣٣ + ٣٣ + ٣٤ بالترتيب.
@@ -44,11 +44,11 @@ const PRAYER_TARGETS = [33, 33, 34];
 
 const CUSTOM_COLORS: Array<{ color: string; ringColor: string; bgColor: string; textColor: string }> = [
   { color: "teal", ringColor: "ring-teal-500", bgColor: "bg-teal-500", textColor: "text-teal-600 dark:text-teal-400" },
-  { color: "rose", ringColor: "ring-rose-500", bgColor: "bg-rose-500", textColor: "text-rose-600 dark:text-rose-400" },
-  { color: "indigo", ringColor: "ring-indigo-500", bgColor: "bg-indigo-500", textColor: "text-indigo-600 dark:text-indigo-400" },
-  { color: "orange", ringColor: "ring-orange-500", bgColor: "bg-orange-500", textColor: "text-orange-600 dark:text-orange-400" },
-  { color: "cyan", ringColor: "ring-cyan-500", bgColor: "bg-cyan-500", textColor: "text-cyan-600 dark:text-cyan-400" },
-  { color: "lime", ringColor: "ring-lime-500", bgColor: "bg-lime-500", textColor: "text-lime-600 dark:text-lime-400" },
+  { color: "rose", ringColor: "ring-amber-500", bgColor: "bg-amber-500", textColor: "text-amber-600 dark:text-amber-400" },
+  { color: "indigo", ringColor: "ring-emerald-500", bgColor: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400" },
+  { color: "orange", ringColor: "ring-amber-500", bgColor: "bg-amber-500", textColor: "text-amber-600 dark:text-amber-400" },
+  { color: "cyan", ringColor: "ring-teal-500", bgColor: "bg-teal-500", textColor: "text-teal-600 dark:text-teal-400" },
+  { color: "lime", ringColor: "ring-emerald-500", bgColor: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400" },
 ];
 
 const TARGET_CHOICES = [33, 100, 500, 1000];
@@ -449,7 +449,7 @@ export default function TasbeehPage({ darkMode, toggleDarkMode }: TasbeehPagePro
             onClick={startPrayerMode}
             className="w-full py-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-arabic text-base hover:bg-emerald-500/20 transition-colors"
           >
-            📿 تسبيح بعد الصلاة — ٣٣ + ٣٣ + ٣٤
+            ✦ تسبيح بعد الصلاة — ٣٣ + ٣٣ + ٣٤
           </button>
         )}
 
@@ -478,7 +478,7 @@ export default function TasbeehPage({ darkMode, toggleDarkMode }: TasbeehPagePro
               <span className="text-sm opacity-90 mt-1.5">
                 من {target}{laps > 0 ? ` · الدورة ${laps + 1}` : ""}
               </span>
-              <span className="text-base mt-1">📿 اضغط</span>
+              <span className="text-base mt-1">✦ اضغط</span>
             </span>
           </button>
 
@@ -638,7 +638,7 @@ export default function TasbeehPage({ darkMode, toggleDarkMode }: TasbeehPagePro
             />
           </div>
           {todayCount >= goal && (
-            <div className="text-sm font-arabic text-emerald-600 dark:text-emerald-400 text-center">🎉 أتممتَ هدف اليوم!</div>
+            <div className="text-sm font-arabic text-emerald-600 dark:text-emerald-400 text-center">✦ أتممتَ هدف اليوم!</div>
           )}
           <div className="flex flex-wrap gap-2">
             {GOAL_CHOICES.map((g) => (
@@ -654,7 +654,7 @@ export default function TasbeehPage({ darkMode, toggleDarkMode }: TasbeehPagePro
               </button>
             ))}
             <span data-testid="tasbeeh-streak" className="ml-auto text-xs text-muted-foreground self-center">
-              🔥 السلسلة: {toArabicNum(streak)} {streak === 1 ? "يوم" : "أيام"}
+              ✦ السلسلة: {toArabicNum(streak)} {streak === 1 ? "يوم" : "أيام"}
             </span>
           </div>
         </div>

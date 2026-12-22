@@ -104,7 +104,7 @@ const TEXT_CATEGORIES: { id: string; name: string; icon: string; color: string; 
   {
     id: "quran",
     name: "أدعية قرآنية",
-    icon: "📖",
+    icon: "✦",
     color: "sky",
     description: "أدعية وردت في القرآن الكريم على لسان الأنبياء والصالحين",
     items: [
@@ -124,7 +124,7 @@ const TEXT_CATEGORIES: { id: string; name: string; icon: string; color: string; 
   {
     id: "mathura",
     name: "أدعية مأثورة",
-    icon: "🤲",
+    icon: "✦",
     color: "rose",
     description: "أدعية نبوية جامعة لخير الدنيا والآخرة",
     items: dhikrToItems("adiya", "أدعية مأثورة"),
@@ -132,7 +132,7 @@ const TEXT_CATEGORIES: { id: string; name: string; icon: string; color: string; 
   {
     id: "yawmiyya",
     name: "أدعية يومية",
-    icon: "☀️",
+    icon: "✦",
     color: "orange",
     description: "أدعية متنوعة لأحوال اليوم",
     items: dhikrToItems("yawmiyya", "أدعية يومية"),
@@ -140,7 +140,7 @@ const TEXT_CATEGORIES: { id: string; name: string; icon: string; color: string; 
   {
     id: "hisn",
     name: "حصن المسلم كاملاً",
-    icon: "🛡️",
+    icon: "✦",
     color: "emerald",
     description: "كل أدعية كتاب حصن المسلم — ٢٤٠ دعاءً في ١٣٢ باباً",
     items: HISN_DUAS.map((d) => {
@@ -179,17 +179,17 @@ const textColorMap: Record<string, string> = {
 const bgColorMap: Record<string, string> = {
   amber: "bg-amber-500",
   emerald: "bg-emerald-600",
-  orange: "bg-orange-500",
-  rose: "bg-rose-500",
-  sky: "bg-sky-500",
+  orange: "bg-amber-500",
+  rose: "bg-amber-500",
+  sky: "bg-emerald-500",
 };
 
 const borderColorMap: Record<string, string> = {
   amber: "border-amber-300 dark:border-amber-700",
   emerald: "border-emerald-300 dark:border-emerald-700",
-  orange: "border-orange-300 dark:border-orange-700",
-  rose: "border-rose-300 dark:border-rose-700",
-  sky: "border-sky-300 dark:border-sky-700",
+  orange: "border-amber-300 dark:border-amber-700",
+  rose: "border-amber-300 dark:border-amber-700",
+  sky: "border-emerald-300 dark:border-emerald-700",
 };
 
 function loadSet(key: string): Set<string> {
@@ -507,7 +507,7 @@ export default function DuasPage({ darkMode, toggleDarkMode }: DuasPageProps) {
               tab === "text" ? "bg-primary text-primary-foreground shadow-md" : "bg-card border border-border text-muted-foreground"
             }`}
           >
-            📖 أدعية نصية
+            ✦ أدعية نصية
             <span className="block text-xs opacity-80 mt-0.5">{toArabicNum(TOTAL_TEXT)} دعاءً</span>
           </button>
           <button
@@ -517,7 +517,7 @@ export default function DuasPage({ darkMode, toggleDarkMode }: DuasPageProps) {
               tab === "audio" ? "bg-primary text-primary-foreground shadow-md" : "bg-card border border-border text-muted-foreground"
             }`}
           >
-            🔊 أدعية صوتية
+            أدعية صوتية
             <span className="block text-xs opacity-80 mt-0.5">{toArabicNum(TOTAL_AUDIO)} تسجيلاً + الكتاب كاملاً</span>
           </button>
         </div>
@@ -726,7 +726,7 @@ export default function DuasPage({ darkMode, toggleDarkMode }: DuasPageProps) {
         {tab === "audio" && (
           <div>
             <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 p-3 mb-4 text-sm text-amber-800 dark:text-amber-300">
-              🔊 الاستماع يحتاج إنترنت — التسجيلات من مكتبة أرشيف الإنترنت (كتاب حصن المسلم كاملاً بصوت الشيخ).
+              الاستماع يحتاج إنترنت — التسجيلات من مكتبة أرشيف الإنترنت (كتاب حصن المسلم كاملاً بصوت الشيخ).
             </div>
 
             {/* Full book */}
@@ -810,7 +810,7 @@ export default function DuasPage({ darkMode, toggleDarkMode }: DuasPageProps) {
                         <span className="block text-xs text-muted-foreground">
                           {ch.duas > 0
                             ? `${toArabicNum(ch.duas)} ${ch.duas === 1 ? "دعاء" : "أدعية"}`
-                            : "🔊 صوتي فقط"}
+                            : "صوتي فقط"}
                           {isCurrent && audioState.duration > 0 && (
                             <span className="tabular-nums"> · {fmtTime(audioState.currentTime)} / {fmtTime(audioState.duration)}</span>
                           )}
@@ -914,7 +914,7 @@ function DuaCard({
         )}
         {item.source && (
           <div className="text-xs text-muted-foreground mt-3 text-right font-sans border-t border-border pt-2">
-            📖 {item.source}
+            ✦ {item.source}
           </div>
         )}
         <div className="flex items-center gap-2 mt-3">

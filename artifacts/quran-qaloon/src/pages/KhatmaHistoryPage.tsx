@@ -210,7 +210,7 @@ export default function KhatmaHistoryPage({ darkMode, toggleDarkMode }: KhatmaHi
           </div>
           {isKhatmaComplete ? (
             <div className="text-center font-arabic text-base text-emerald-700 dark:text-emerald-400 py-2">
-              🎉 تبارك الله! أتممتَ الختمة الحالية — سجّلها بالزر أعلاه لتبدأ ختمة جديدة
+              ✦ تبارك الله! أتممتَ الختمة الحالية — سجّلها بالزر أعلاه لتبدأ ختمة جديدة
             </div>
           ) : (
             <>

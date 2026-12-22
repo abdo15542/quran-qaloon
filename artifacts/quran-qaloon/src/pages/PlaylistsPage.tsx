@@ -464,7 +464,7 @@ export default function PlaylistsPage({ darkMode, toggleDarkMode }: Props) {
         {completedId && !session && (
           <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 p-3 mb-4 flex items-center gap-2">
             <span className="text-sm text-emerald-800 dark:text-emerald-300 flex-1">
-              تبارك الله! أتممت قائمة «{playlists.find((p) => p.id === completedId)?.title ?? ""}» كاملة ✨
+              تبارك الله! أتممت قائمة «{playlists.find((p) => p.id === completedId)?.title ?? ""}» كاملة ✦
             </span>
             <button
               onClick={() => setCompletedId(null)}

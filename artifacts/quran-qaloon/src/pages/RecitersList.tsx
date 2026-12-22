@@ -33,10 +33,10 @@ export default function RecitersList({ darkMode, toggleDarkMode }: RecitersListP
         </div>
 
         {/* قسم واحد: كل القُرّاء في صفحة واحدة */}
-        <div className="rounded-2xl border border-border overflow-hidden bg-blue-50 dark:bg-blue-950/30">
+        <div className="rounded-2xl border border-border overflow-hidden bg-emerald-50 dark:bg-emerald-950/30">
           {/* Header */}
-          <div className="px-5 py-4 border-b border-border/50 bg-blue-100 dark:bg-blue-900/40">
-            <div className="font-arabic text-lg font-semibold text-blue-700 dark:text-blue-400">القُرّاء</div>
+          <div className="px-5 py-4 border-b border-border/50 bg-emerald-100 dark:bg-emerald-900/40">
+            <div className="font-arabic text-lg font-semibold text-emerald-700 dark:text-emerald-400">القُرّاء</div>
             <div className="text-sm text-muted-foreground mt-1">قالون عن نافع</div>
           </div>
 
@@ -51,7 +51,7 @@ export default function RecitersList({ darkMode, toggleDarkMode }: RecitersListP
                     localStorage.setItem("quran_reciter", reciter.id);
                   }}
                 >
-                  <div className="font-arabic text-base font-semibold text-blue-700 dark:text-blue-400 group-hover:scale-105 transition-transform">
+                  <div className="font-arabic text-base font-semibold text-emerald-700 dark:text-emerald-400 group-hover:scale-105 transition-transform">
                     {reciter.name}
                   </div>
                   <div className="text-xs text-muted-foreground mt-1">

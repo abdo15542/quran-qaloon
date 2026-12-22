@@ -282,7 +282,7 @@ export default function AnalyticsPage({ darkMode, toggleDarkMode }: AnalyticsPag
                             {surah ? surah.name : `سورة ${toArabicNum(w.surah)}`}
                           </div>
                           <div className="text-xs text-muted-foreground flex items-center gap-1.5 flex-wrap">
-                            <span className="text-rose-600 dark:text-rose-400">صعب ×{toArabicNum(w.hard)}</span>
+                            <span className="text-amber-600 dark:text-amber-400">صعب ×{toArabicNum(w.hard)}</span>
                             <span className="text-amber-600 dark:text-amber-400">متوسط ×{toArabicNum(w.medium)}</span>
                             <span>من {toArabicNum(w.total)} آية مقيَّمة</span>
                           </div>

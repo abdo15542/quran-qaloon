@@ -26,7 +26,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import type { CSSProperties } from "react";
 import { Link } from "wouter";
-import { ArrowRight, Compass, MapPin, RefreshCw } from "lucide-react";
+import { ArrowRight, Compass, MapPin, RefreshCw, Sun, Moon } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 import { getQibla, getMagneticDeclination } from "@/data/qibla";
 import {
@@ -246,7 +246,7 @@ export default function QiblaPage({ darkMode, toggleDarkMode }: QiblaPageProps) 
             <span className="font-arabic text-lg text-primary">اتجاه القبلة</span>
           </div>
           <button onClick={toggleDarkMode} className="p-2 rounded-full hover:bg-muted transition-colors">
-            {darkMode ? "☀️" : "🌙"}
+            {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>
         </div>
       </header>
@@ -300,7 +300,7 @@ export default function QiblaPage({ darkMode, toggleDarkMode }: QiblaPageProps) 
                   transform: `translate(-50%, calc(-1 * var(--dial) / 2 + 8px)) rotate(${-(qibla.bearing - (heading ?? 0))}deg)`,
                 }}
               >
-                🕋
+                ✦
               </div>
             </div>
           </div>
@@ -363,7 +363,7 @@ export default function QiblaPage({ darkMode, toggleDarkMode }: QiblaPageProps) 
             </div>
           )}
           <div className="text-xs text-muted-foreground mt-3">
-            N = الشمال · E = الشرق · S = الجنوب · W = الغرب — أدر هاتفك حتى يصل مؤشر الكعبة 🕋 إلى السهم ▲
+            N = الشمال · E = الشرق · S = الجنوب · W = الغرب — أدر هاتفك حتى يصل مؤشر الكعبة ✦ إلى السهم ▲
           </div>
           <div className="text-xs text-muted-foreground mt-1">
             إذا كان الاتجاه غير صحيح: حرّك هاتفك في شكل 8 عدة مرات لمعايرة البوصلة، وابتعد عن المعادن والمغناطيس

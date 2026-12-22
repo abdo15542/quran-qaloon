@@ -23,7 +23,7 @@ function kindChip(kind: AnnouncementKind) {
 
 function kindTint(kind: AnnouncementKind) {
   if (kind === "news") return "from-amber-400/35 via-amber-400/15 to-card border-amber-500/50";
-  if (kind === "tip") return "from-sky-500/25 via-sky-500/10 to-card border-sky-500/40";
+  if (kind === "tip") return "from-emerald-500/25 via-emerald-500/10 to-card border-emerald-500/40";
   return "from-emerald-500/25 via-emerald-500/10 to-card border-emerald-500/40";
 }
 
@@ -154,7 +154,7 @@ export default function AnnouncementBar({ slim = false }: { slim?: boolean }) {
       {
         id: "app-update",
         kind: "news" as const,
-        title: `🔔 تحديث جديد ${update.versionName} متاح`,
+        title: `✦ تحديث جديد ${update.versionName} متاح`,
         body: "اضغط هنا ليُحمَّل ويُثبَّت فوق نسختك الحالية فورًا.",
       },
       ...items,
@@ -191,16 +191,6 @@ export default function AnnouncementBar({ slim = false }: { slim?: boolean }) {
             {/* (1.0.134) 3 lines + foreground/75: body was cut mid-phrase
                 at 2 lines and muted-on-amber was low contrast in dark. */}
             <div className="text-[11.5px] text-foreground/75 dark:text-foreground/85 leading-snug line-clamp-3">{current.body}</div>
-          </div>
-          <div className="flex items-center gap-1 shrink-0">
-            {visible.map((a, i) => (
-              <span
-                key={a.id}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  i === index % visible.length ? "w-3.5 bg-primary" : "w-1.5 bg-muted-foreground/30"
-                }`}
-              />
-            ))}
           </div>
           {visible.length > 1 && (
             <button
