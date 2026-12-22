@@ -30,11 +30,11 @@ const BUILT_IN_DHIKR: DhikrOption[] = [
   { id: "alhamd", text: "الْحَمْدُ لِلَّهِ", defaultTarget: 33, color: "amber", ringColor: "ring-amber-500", bgColor: "bg-amber-500", textColor: "text-amber-600 dark:text-amber-400" },
   { id: "allahu", text: "اللَّهُ أَكْبَرُ", defaultTarget: 34, color: "blue", ringColor: "ring-emerald-500", bgColor: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400" },
   { id: "laila", text: "لَا إِلَهَ إِلَّا اللَّهُ", defaultTarget: 100, color: "violet", ringColor: "ring-amber-500", bgColor: "bg-amber-500", textColor: "text-amber-600 dark:text-amber-400" },
-  { id: "astaghfir", text: "أَسْتَغْفِرُ اللَّهَ", defaultTarget: 100, color: "teal", ringColor: "ring-teal-500", bgColor: "bg-teal-500", textColor: "text-teal-600 dark:text-teal-400" },
+  { id: "astaghfir", text: "أَسْتَغْفِرُ اللَّهَ", defaultTarget: 100, color: "emerald", ringColor: "ring-emerald-500", bgColor: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400" },
   { id: "subhanbihamd", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", defaultTarget: 100, color: "rose", ringColor: "ring-amber-500", bgColor: "bg-amber-500", textColor: "text-amber-600 dark:text-amber-400" },
   { id: "subhanazeem", text: "سُبْحَانَ اللَّهِ الْعَظِيمِ", defaultTarget: 100, color: "indigo", ringColor: "ring-emerald-500", bgColor: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400" },
   { id: "hawqala", text: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", defaultTarget: 100, color: "orange", ringColor: "ring-amber-500", bgColor: "bg-amber-500", textColor: "text-amber-600 dark:text-amber-400" },
-  { id: "salawat", text: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ", defaultTarget: 100, color: "cyan", ringColor: "ring-teal-500", bgColor: "bg-teal-500", textColor: "text-teal-600 dark:text-teal-400" },
+  { id: "salawat", text: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ", defaultTarget: 100, color: "cyan", ringColor: "ring-emerald-500", bgColor: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400" },
   { id: "hasbi", text: "حَسْبِيَ اللَّهُ وَنِعْمَ الْوَكِيلُ", defaultTarget: 100, color: "lime", ringColor: "ring-emerald-500", bgColor: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400" },
 ];
 
@@ -43,11 +43,11 @@ const PRAYER_SEQUENCE = ["subhan", "alhamd", "allahu"];
 const PRAYER_TARGETS = [33, 33, 34];
 
 const CUSTOM_COLORS: Array<{ color: string; ringColor: string; bgColor: string; textColor: string }> = [
-  { color: "teal", ringColor: "ring-teal-500", bgColor: "bg-teal-500", textColor: "text-teal-600 dark:text-teal-400" },
+  { color: "emerald", ringColor: "ring-emerald-500", bgColor: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400" },
   { color: "rose", ringColor: "ring-amber-500", bgColor: "bg-amber-500", textColor: "text-amber-600 dark:text-amber-400" },
   { color: "indigo", ringColor: "ring-emerald-500", bgColor: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400" },
   { color: "orange", ringColor: "ring-amber-500", bgColor: "bg-amber-500", textColor: "text-amber-600 dark:text-amber-400" },
-  { color: "cyan", ringColor: "ring-teal-500", bgColor: "bg-teal-500", textColor: "text-teal-600 dark:text-teal-400" },
+  { color: "cyan", ringColor: "ring-emerald-500", bgColor: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400" },
   { color: "lime", ringColor: "ring-emerald-500", bgColor: "bg-emerald-500", textColor: "text-emerald-600 dark:text-emerald-400" },
 ];
 

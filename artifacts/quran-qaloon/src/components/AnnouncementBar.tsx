@@ -154,7 +154,7 @@ export default function AnnouncementBar({ slim = false }: { slim?: boolean }) {
       {
         id: "app-update",
         kind: "news" as const,
-        title: `✦ تحديث جديد ${update.versionName} متاح`,
+        title: `✦ وصل تحديث جديد ${update.versionName} — متاح الآن`,
         body: "اضغط هنا ليُحمَّل ويُثبَّت فوق نسختك الحالية فورًا.",
       },
       ...items,
@@ -181,7 +181,7 @@ export default function AnnouncementBar({ slim = false }: { slim?: boolean }) {
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") open();
           }}
-          className={`w-full rounded-2xl border bg-gradient-to-l px-3 py-2 mb-3 flex items-center gap-2.5 shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.99] cursor-pointer ${kindTint(current.kind)}`}
+          className={`w-full rounded-2xl border bg-gradient-to-l px-3 py-2 mb-3 flex items-center gap-2.5 shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.99] cursor-pointer ${kindTint(current.kind)} ${current.id === "app-update" ? "ring-2 ring-amber-400 dark:ring-amber-500" : ""}`}
         >
           <span className={`w-8 h-8 rounded-xl shadow-sm flex items-center justify-center shrink-0 ${kindChip(current.kind)}`}>
             {kindIcon(current.kind)}

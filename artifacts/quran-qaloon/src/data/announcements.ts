@@ -18,6 +18,14 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "voice-prealert-1140",
+    kind: "news",
+    title: "تنبيه صوتي قبل الأذان وعدّ بالثواني",
+    body: "«اقترب موعد أذان…» بصوت بشري قبل كل صلاة بخمس دقائق (قابل للضبط)، وعدّ تنازلي دقيق بالثواني في الرئيسية وأوقات الصلاة.",
+    link: "/prayer-times",
+    expiresAt: "2027-01-22",
+  },
+  {
     id: "playlists-photos-1139",
     kind: "news",
     title: "قوائم تشغيل جديدة وصور حقيقية لآية اليوم",

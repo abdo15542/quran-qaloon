@@ -35,6 +35,9 @@ public final class AdhanAlarms {
     static final String EXTRA_FAJR = "adhan_fajr";
     /** Voice id for the regular adhan (see ADHAN_VOICES); "a3" = default. */
     static final String EXTRA_VOICE = "adhan_voice";
+    /** "adhan" (default) or "prealert" — the voice reminder (1.0.140). */
+    static final String EXTRA_KIND = "adhan_kind";
+    static final String EXTRA_BODY = "adhan_body";
 
     private AdhanAlarms() {}
 
@@ -110,12 +113,19 @@ public final class AdhanAlarms {
     }
 
     static PendingIntent alarmIntent(Context ctx, int id, String title, boolean fajr, String voice) {
+        return alarmIntent(ctx, id, title, fajr, voice, "adhan", "");
+    }
+
+    static PendingIntent alarmIntent(Context ctx, int id, String title, boolean fajr,
+                                     String voice, String kind, String body) {
         Intent i = new Intent(ctx, AdhanAlarmReceiver.class);
         i.setAction(ACTION_ALARM);
         i.putExtra(EXTRA_ID, id);
         i.putExtra(EXTRA_TITLE, title);
         i.putExtra(EXTRA_FAJR, fajr);
         i.putExtra(EXTRA_VOICE, voice == null ? "a3" : voice);
+        i.putExtra(EXTRA_KIND, kind == null ? "adhan" : kind);
+        i.putExtra(EXTRA_BODY, body == null ? "" : body);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
         return PendingIntent.getBroadcast(ctx, id, i, flags);
     }
@@ -150,8 +160,10 @@ public final class AdhanAlarms {
                 String title = a.optString("title", "");
                 boolean fajr = a.optBoolean("fajr", false);
                 String voice = a.optString("voice", "a3");
+                String kind = a.optString("kind", "adhan");
+                String body = a.optString("body", "");
                 if (at <= now) continue;
-                PendingIntent pi = alarmIntent(ctx, id, title, fajr, voice);
+                PendingIntent pi = alarmIntent(ctx, id, title, fajr, voice, kind, body);
                 if (exact) {
                     // [1.0.104] setAlarmClock, not setExactAndAllowWhileIdle:
                     // the allow-while-idle quota (one per 9-15 min) and

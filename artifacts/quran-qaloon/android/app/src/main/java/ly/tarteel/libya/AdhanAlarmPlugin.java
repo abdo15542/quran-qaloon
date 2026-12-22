@@ -127,14 +127,19 @@ public class AdhanAlarmPlugin extends Plugin {
         }
         boolean fajr = call.getBoolean("fajr", false);
         String voice = call.getString("voice", "a3");
+        String kind = call.getString("kind", "adhan");
         JSONArray one = new JSONArray();
         try {
             JSONObject a = new JSONObject();
             a.put("id", 9999);
             a.put("at", System.currentTimeMillis() + 5000);
-            a.put("title", fajr ? "اختبار أذان الفجر 🕌" : "اختبار الأذان 🕌");
+            a.put("title", "prealert".equals(kind)
+                ? "اقترب موعد أذان المغرب"
+                : (fajr ? "اختبار أذان الفجر" : "اختبار الأذان"));
+            a.put("body", "prealert".equals(kind) ? "هذا صوت التنبيه قبل الأذان" : "");
             a.put("fajr", fajr);
             a.put("voice", voice);
+            a.put("kind", kind);
             one.put(a);
         } catch (JSONException e) {
             call.reject("test failed");

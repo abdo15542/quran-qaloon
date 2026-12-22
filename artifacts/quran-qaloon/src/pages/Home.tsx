@@ -15,7 +15,7 @@ import { useFavourites } from "@/hooks/useFavourites";
 import { useWird } from "@/hooks/useWird";
 import {
   getNextPrayerForCoords, getActiveLocation, formatPrayerTime,
-  formatCountdown, PRAYER_NAMES, ensurePrayerRemindersScheduled,
+  formatCountdownPrecise, PRAYER_NAMES, ensurePrayerRemindersScheduled,
   refreshLocationIfStale, isPrayerReminderEnabled, isExactAlarmGranted,
   openExactAlarmSettingsPage,
 } from "@/data/prayer-times";
@@ -278,15 +278,19 @@ const NextPrayerStrip = memo(function NextPrayerStrip() {
   const [now, setNow] = useState(() => new Date());
   const [exactAlarmDenied, setExactAlarmDenied] = useState(false);
   useEffect(() => {
-    const t = window.setInterval(() => {
+    // (1.0.140) Align to the wall-clock second: precise HH:MM:SS.
+    let t: number;
+    const tick = () => {
       if (!document.hidden) setNow(new Date());
-    }, 1000);
+      t = window.setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+    };
+    t = window.setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
     if (Capacitor.isNativePlatform() && isPrayerReminderEnabled()) {
       isExactAlarmGranted()
         .then((ok) => setExactAlarmDenied(!ok))
         .catch(() => {});
     }
-    return () => window.clearInterval(t);
+    return () => window.clearTimeout(t);
   }, []);
   const activeLoc = getActiveLocation();
   const nextPrayer = getNextPrayerForCoords(now, activeLoc.lat, activeLoc.lng);
@@ -302,7 +306,7 @@ const NextPrayerStrip = memo(function NextPrayerStrip() {
               القادمة: {PRAYER_NAMES[nextPrayer.key]}
             </span>
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F2CE6B] text-emerald-950 shrink-0 tabular-nums">
-              متبقٍّ {formatCountdown(nextPrayer.time.getTime() - now.getTime())}
+              متبقٍّ <span dir="ltr">{formatCountdownPrecise(nextPrayer.time.getTime() - now.getTime())}</span>
             </span>
           </div>
           <div className="text-[#e8c766] text-xl font-bold tabular-nums shrink-0">

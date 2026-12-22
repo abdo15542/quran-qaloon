@@ -25,9 +25,11 @@ import {
   getCurrentIqama,
   formatPrayerTime,
   formatCountdown,
+  formatCountdownPrecise,
   isPrayerReminderEnabled,
-  isPreAlertEnabled,
-  setPreAlertEnabled,
+  getPreAlertMinutes,
+  setPreAlertMinutes,
+  scheduleTestPreAlert,
   isIqamaEnabled,
   setIqamaEnabled,
   getIqamaDelays,
@@ -76,7 +78,7 @@ export default function PrayerTimesPage({ darkMode, toggleDarkMode }: PrayerTime
   const [reminderEnabled, setReminderEnabled] = useState<boolean>(isPrayerReminderEnabled);
   const [reminderStatus, setReminderStatus] = useState<string | null>(null);
   const [reminderBusy, setReminderBusy] = useState(false);
-  const [preAlert, setPreAlert] = useState<boolean>(isPreAlertEnabled);
+  const [preMinutes, setPreMinutes] = useState<0 | 5 | 10>(getPreAlertMinutes);
   const [iqamaOn, setIqamaOn] = useState<boolean>(isIqamaEnabled);
   const [adhanVoice, setAdhanVoiceState] = useState<string>(getAdhanVoice);
   const [iqamaDelays, setIqamaDelaysState] = useState<Record<PrayerKey, number>>(getIqamaDelays);
@@ -84,11 +86,15 @@ export default function PrayerTimesPage({ darkMode, toggleDarkMode }: PrayerTime
   // Live clock for the countdown (updates every 30 seconds — enough for
   // a minute-level countdown and cheap on battery).
   useEffect(() => {
-    // Tick every second: the countdown shows seconds in the last
-    // minute, and a 30s tick left the seconds frozen for up to half
-    // a minute before jumping.
-    const t = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(t);
+    // (1.0.140) Second-precise countdown, aligned to the wall-clock
+    // second boundary so it never drifts or skips.
+    let t: number;
+    const tick = () => {
+      setNow(new Date());
+      t = window.setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+    };
+    t = window.setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+    return () => window.clearTimeout(t);
   }, []);
 
   // Detect the position (auto mode): on open, and whenever the user
@@ -248,11 +254,15 @@ export default function PrayerTimesPage({ darkMode, toggleDarkMode }: PrayerTime
     if (msg) setReminderStatus(msg);
   };
 
-  const handlePreAlertToggle = async () => {
-    const nextVal = !preAlert;
-    setPreAlert(nextVal);
-    setPreAlertEnabled(nextVal);
+  const handlePreMinutes = async (m: 0 | 5 | 10) => {
+    setPreMinutes(m);
+    setPreAlertMinutes(m);
     await reschedule();
+  };
+
+  const handleTestPreAlert = async () => {
+    const msg = await scheduleTestPreAlert();
+    if (msg) setReminderStatus(msg);
   };
 
   const handleIqamaToggle = async () => {
@@ -415,12 +425,15 @@ export default function PrayerTimesPage({ darkMode, toggleDarkMode }: PrayerTime
           <div className="text-xs hero-muted mb-1">الصلاة القادمة</div>
           <div className="font-arabic text-4xl font-bold mb-1" style={{ color: "#F2CE6B" }}>{PRAYER_NAMES[next.key]}</div>
           <div className="text-4xl font-extrabold tabular-nums">{formatPrayerTime(next.time)}</div>
-          <div className="text-sm hero-muted mt-1">
-            متبقٍّ {formatCountdown(next.time.getTime() - now.getTime())}
+          <div className="hero-muted mt-1">
+            <span className="text-sm">متبقٍّ على الأذان</span>
+            <div dir="ltr" className="text-3xl font-extrabold tabular-nums tracking-wider" data-testid="prayer-countdown-seconds">
+              {formatCountdownPrecise(next.time.getTime() - now.getTime())}
+            </div>
           </div>
           {currentIqama && (
             <div className="text-sm font-bold mt-2" style={{ color: "#F2CE6B" }}>
-              الإقامة بعد {formatCountdown(currentIqama.time.getTime() - now.getTime())} — صلاة {PRAYER_NAMES[currentIqama.key]}
+              الإقامة بعد <span dir="ltr" className="tabular-nums">{formatCountdownPrecise(currentIqama.time.getTime() - now.getTime())}</span> — صلاة {PRAYER_NAMES[currentIqama.key]}
             </div>
           )}
           </div>
@@ -521,26 +534,41 @@ export default function PrayerTimesPage({ darkMode, toggleDarkMode }: PrayerTime
               ))}
             </select>
           </div>
-          {/* Pre-alert: 5 minutes before each prayer */}
-          <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
-            <div>
-              <div className="text-sm font-arabic text-foreground">تنبيه قبل الصلاة بـ 5 دقائق</div>
-              <div className="text-xs text-muted-foreground">إشعار قصير قبل كل صلاة لتستعد لها</div>
+          {/* (1.0.140) Voice pre-alert before the adhan */}
+          <div className="mt-4 pt-4 border-t border-border">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-sm font-arabic text-foreground">تنبيه صوتي قبل الأذان</div>
+                <div className="text-xs text-muted-foreground">
+                  «اقترب موعد أذان…» بصوت بشري، يعمل والتطبيق مغلق
+                </div>
+              </div>
+              <div className="flex rounded-full border border-border overflow-hidden shrink-0" role="group" aria-label="وقت التنبيه قبل الأذان">
+                {([0, 5, 10] as const).map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => handlePreMinutes(m)}
+                    disabled={!reminderEnabled}
+                    className={`px-3 py-1.5 text-xs font-bold tabular-nums transition-colors disabled:opacity-50 ${
+                      preMinutes === m && reminderEnabled
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-background text-muted-foreground"
+                    }`}
+                  >
+                    {m === 0 ? "إيقاف" : `${m} د`}
+                  </button>
+                ))}
+              </div>
             </div>
-            <button
-              onClick={handlePreAlertToggle}
-              disabled={!reminderEnabled}
-              className={`relative w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${
-                preAlert && reminderEnabled ? "bg-primary" : "bg-muted-foreground/40"
-              }`}
-              aria-label="تفعيل التنبيه قبل الصلاة أو إيقافه"
-            >
-              <span
-                className={`absolute top-0.5 w-6 h-6 rounded-full bg-white shadow transition-all ${
-                  preAlert && reminderEnabled ? "right-0.5" : "right-[calc(100%-1.625rem)]"
-                }`}
-              />
-            </button>
+            {preMinutes > 0 && (
+              <button
+                onClick={handleTestPreAlert}
+                disabled={!reminderEnabled}
+                className="mt-2 text-xs font-bold text-primary underline underline-offset-2 disabled:opacity-50"
+              >
+                جرّب صوت التنبيه الآن
+              </button>
+            )}
           </div>
 
           {/* Iqama */}

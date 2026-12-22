@@ -16,8 +16,8 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor
  * المؤقت في كل طلب)، وصامت عند انقطاع الإنترنت. هذا الاستثناء الوحيد للإنترنت
  * بجانب تحميل الصوت، وبأمر صريح من المستخدم.
  */
-export const CURRENT_VERSION_CODE = 139;
-export const CURRENT_VERSION_NAME = "1.0.139";
+export const CURRENT_VERSION_CODE = 140;
+export const CURRENT_VERSION_NAME = "1.0.140";
 
 const VERSION_JSON_URL =
   "https://raw.githubusercontent.com/abdo15542/quran-qaloon/main/version.json";

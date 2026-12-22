@@ -387,6 +387,28 @@ export function isPreAlertEnabled(): boolean {
   }
 }
 
+// (1.0.140) Pre-alert lead time: 0 = off, 5 (default) or 10 minutes
+// before the adhan, with a human-voice reminder (native exact alarm).
+const PRE_ALERT_MINUTES_KEY = "quran_pre_alert_minutes";
+export function getPreAlertMinutes(): 0 | 5 | 10 {
+  try {
+    const raw = localStorage.getItem(PRE_ALERT_MINUTES_KEY);
+    if (raw === "0" || raw === "5" || raw === "10") return Number(raw) as 0 | 5 | 10;
+    // Migrate the old on/off toggle: off -> 0, on/absent -> 5.
+    return isPreAlertEnabled() ? 5 : 0;
+  } catch {
+    return 5;
+  }
+}
+export function setPreAlertMinutes(minutes: 0 | 5 | 10): void {
+  try {
+    localStorage.setItem(PRE_ALERT_MINUTES_KEY, String(minutes));
+  } catch {
+    // storage unavailable
+  }
+  setPreAlertEnabled(minutes > 0);
+}
+
 export function setPreAlertEnabled(enabled: boolean): void {
   try {
     localStorage.setItem(PRE_ALERT_KEY, enabled ? "1" : "0");
@@ -508,6 +530,17 @@ export function formatPrayerTime(d: Date): string {
   const h = String(d.getHours()).padStart(2, "0");
   const m = String(d.getMinutes()).padStart(2, "0");
   return `${h}:${m}`;
+}
+
+// "01:23:45" — second-precise countdown (1.0.140, user: «أريد التوقيت
+// بالثواني، توقيت دقيق»). Always HH:MM:SS, tabular digits.
+export function formatCountdownPrecise(ms: number): string {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(h)}:${pad(m)}:${pad(s)}`;
 }
 
 // "2 س 15 د" / "45 د" / "30 ث" — Arabic countdown for the next prayer.
@@ -730,6 +763,7 @@ async function scheduleNativeAlarmsForCoords(lat: number, lng: number): Promise<
   if (!(await canScheduleExactAdhanAlarms())) return false;
   const alarms: AdhanAlarmItem[] = [];
   const voice = getAdhanVoice();
+  const preMinutes = getPreAlertMinutes();
   const now = new Date();
   for (let d = 0; d < NOTIF_DAYS; d++) {
     const date = new Date(now);
@@ -747,7 +781,23 @@ async function scheduleNativeAlarmsForCoords(lat: number, lng: number): Promise<
           // «الصلاة خير من النوم»); the rest play the chosen voice.
           fajr: key === "fajr",
           voice,
+          kind: "adhan",
         });
+      }
+      // (1.0.140) Voice pre-alert on the same exact-alarm path, so it
+      // sounds with the app closed and survives a reboot (the set is
+      // persisted for the boot receiver). Ids 200-234 as before.
+      if (preMinutes > 0) {
+        const preAt = at.getTime() - preMinutes * 60000;
+        if (preAt > now.getTime()) {
+          alarms.push({
+            id: PRE_ALERT_BASE_ID + d * PRAYER_ORDER.length + i,
+            at: preAt,
+            title: `اقترب موعد أذان ${PRAYER_NAMES[key]}`,
+            body: `بعد ${preMinutes} دقائق — صلاة ${PRAYER_NAMES[key]} ${formatPrayerTime(at)}، استعد للصلاة`,
+            kind: "prealert",
+          });
+        }
       }
     }
   }
@@ -797,7 +847,8 @@ export async function schedulePrayerRemindersForCoords(lat: number, lng: number)
     await createVoiceAdhanChannel(getAdhanVoice());
     await createReminderChannel();
     await LocalNotifications.cancel({ notifications: allNotificationIds() }).catch(() => {});
-    const preAlert = isPreAlertEnabled();
+    const preMinutes = getPreAlertMinutes();
+    const preAlert = preMinutes > 0;
     const iqamaOn = isIqamaEnabled();
     const delays = getIqamaDelays();
     // The adhan itself: native exact alarms when the exact-alarm
@@ -828,13 +879,15 @@ export async function schedulePrayerRemindersForCoords(lat: number, lng: number)
             channelId: key === "fajr" ? ADHAN_FAJR_CHANNEL_ID : adhanChannelIdForVoice(getAdhanVoice()),
           });
         }
-        if (preAlert) {
-          const preAt = new Date(at.getTime() - 5 * 60000);
+        // Fallback only: with native alarms the voice pre-alert above
+        // already fires — posting this too would double-alert.
+        if (preAlert && !nativeAdhan) {
+          const preAt = new Date(at.getTime() - preMinutes * 60000);
           if (preAt.getTime() > now.getTime()) {
             notifications.push({
               id: PRE_ALERT_BASE_ID + d * PRAYER_ORDER.length + i,
-              title: `بعد 5 دقائق: صلاة ${PRAYER_NAMES[key]}`,
-              body: `استعد لصلاة ${PRAYER_NAMES[key]} — ${formatPrayerTime(at)}`,
+              title: `اقترب موعد أذان ${PRAYER_NAMES[key]}`,
+              body: `بعد ${preMinutes} دقائق — استعد لصلاة ${PRAYER_NAMES[key]} ${formatPrayerTime(at)}`,
               schedule: { at: preAt, allowWhileIdle: true },
               channelId: REMINDER_CHANNEL_ID,
             });
@@ -864,7 +917,7 @@ export async function schedulePrayerRemindersForCoords(lat: number, lng: number)
       // storage unavailable
     }
     const parts = ["التذكير مفعّل"];
-    if (preAlert) parts.push("تنبيه قبلها بـ 5 دقائق");
+    if (preAlert) parts.push(`تنبيه صوتي قبلها بـ ${preMinutes} دقائق`);
     if (iqamaOn) parts.push("تنبيه الإقامة");
     return parts.join("، ");
   } catch {
@@ -878,6 +931,17 @@ export async function schedulePrayerRemindersForCoords(lat: number, lng: number)
 // exact-alarm permission is not granted. Pass true to test the Fajr
 // adhan («الصلاة خير من النوم») instead of the regular one. Returns
 // a status message, or null on the web.
+// (1.0.140) Hear the voice pre-alert now (5 seconds), native path only.
+export async function scheduleTestPreAlert(): Promise<string | null> {
+  if (!Capacitor.isNativePlatform()) return null;
+  if (await canScheduleExactAdhanAlarms()) {
+    if (await testNativeAdhan(false, undefined, "prealert")) {
+      return "سيُسمَع التنبيه الصوتي خلال ٥ ثوانٍ";
+    }
+  }
+  return "التنبيه الصوتي يحتاج إذن المنبّهات الدقيقة — فعّله أولًا";
+}
+
 export async function scheduleTestAdhanNotification(fajr = false): Promise<string | null> {
   if (!Capacitor.isNativePlatform()) return null;
   try {

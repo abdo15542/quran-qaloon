@@ -23,6 +23,11 @@ export interface AdhanAlarmItem {
   fajr?: boolean;
   /** Voice id for the regular adhan (see ADHAN_VOICES); "a3" = default. */
   voice?: string;
+  /** "adhan" (default) plays the full adhan; "prealert" (1.0.140) plays
+   *  the short human-voice reminder before the adhan. */
+  kind?: "adhan" | "prealert";
+  /** Notification body (pre-alert: prayer name + time). */
+  body?: string;
 }
 
 interface AdhanAlarmPlugin {
@@ -31,7 +36,7 @@ interface AdhanAlarmPlugin {
   scheduleAlarms(options: { alarms: AdhanAlarmItem[] }): Promise<void>;
   cancelAlarms(): Promise<void>;
   stopAdhan(): Promise<void>;
-  testAdhan(options?: { fajr?: boolean; voice?: string }): Promise<void>;
+  testAdhan(options?: { fajr?: boolean; voice?: string; kind?: string }): Promise<void>;
   updateWidgets(): Promise<void>;
 }
 
@@ -90,10 +95,10 @@ export async function cancelNativeAdhanAlarms(): Promise<void> {
 }
 
 /** Play the full adhan once, 5 seconds from now. Pass true to play the Fajr adhan. Returns false when the native path is unavailable. */
-export async function testNativeAdhan(fajr = false, voice?: string): Promise<boolean> {
+export async function testNativeAdhan(fajr = false, voice?: string, kind?: string): Promise<boolean> {
   if (!Capacitor.isNativePlatform()) return false;
   try {
-    await AdhanAlarm.testAdhan({ fajr, voice });
+    await AdhanAlarm.testAdhan({ fajr, voice, kind });
     return true;
   } catch {
     return false;

@@ -808,7 +808,7 @@ export default function PlaylistsPage({ darkMode, toggleDarkMode }: Props) {
                 >
                   <Heart
                     className={`w-6 h-6 transition-colors ${
-                      isFav ? "text-rose-500" : "text-muted-foreground/70"
+                      isFav ? "text-amber-500" : "text-muted-foreground/70"
                     }`}
                     fill={isFav ? "currentColor" : "none"}
                   />

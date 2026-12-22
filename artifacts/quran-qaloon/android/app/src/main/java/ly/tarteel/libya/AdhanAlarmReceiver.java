@@ -24,6 +24,8 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
             svc.putExtra(AdhanAlarms.EXTRA_TITLE, intent.getStringExtra(AdhanAlarms.EXTRA_TITLE));
             svc.putExtra(AdhanAlarms.EXTRA_FAJR, intent.getBooleanExtra(AdhanAlarms.EXTRA_FAJR, false));
             svc.putExtra(AdhanAlarms.EXTRA_VOICE, intent.getStringExtra(AdhanAlarms.EXTRA_VOICE));
+            svc.putExtra(AdhanAlarms.EXTRA_KIND, intent.getStringExtra(AdhanAlarms.EXTRA_KIND));
+            svc.putExtra(AdhanAlarms.EXTRA_BODY, intent.getStringExtra(AdhanAlarms.EXTRA_BODY));
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(svc);
             } else {

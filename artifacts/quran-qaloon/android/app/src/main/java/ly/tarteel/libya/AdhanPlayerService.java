@@ -38,6 +38,7 @@ public class AdhanPlayerService extends Service {
 
     static final String CHANNEL_ID = "adhan-player";
     static final int NOTIF_ID = 9001;
+    static final int PREALERT_NOTIF_ID = 9002;
 
     private MediaPlayer player;
 
@@ -74,21 +75,25 @@ public class AdhanPlayerService extends Service {
             return START_NOT_STICKY;
         }
         String title = intent.getStringExtra(AdhanAlarms.EXTRA_TITLE);
-        if (title == null || title.isEmpty()) title = "حان الآن وقت الصلاة 🕌";
+        if (title == null || title.isEmpty()) title = "حان الآن وقت الصلاة";
         boolean fajr = intent.getBooleanExtra(AdhanAlarms.EXTRA_FAJR, false);
         String voice = intent.getStringExtra(AdhanAlarms.EXTRA_VOICE);
+        // (1.0.140) Voice pre-alert: «اقترب موعد أذان X» + human voice.
+        boolean prealert = "prealert".equals(intent.getStringExtra(AdhanAlarms.EXTRA_KIND));
+        String body = intent.getStringExtra(AdhanAlarms.EXTRA_BODY);
         stopPlaying();
-        Notification notif = buildNotification(title);
+        Notification notif = buildNotification(title, prealert, body);
+        int notifId = prealert ? PREALERT_NOTIF_ID : NOTIF_ID;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            startForeground(notifId, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         } else {
-            startForeground(NOTIF_ID, notif);
+            startForeground(notifId, notif);
         }
-        startPlaying(fajr, voice);
+        if (prealert) startPlayingPreAlert(); else startPlaying(fajr, voice);
         return START_NOT_STICKY;
     }
 
-    private Notification buildNotification(String title) {
+    private Notification buildNotification(String title, boolean prealert, String body) {
         Intent stop = new Intent(this, AdhanAlarmReceiver.class);
         stop.setAction(AdhanAlarms.ACTION_STOP);
         PendingIntent stopPi = PendingIntent.getBroadcast(
@@ -101,12 +106,14 @@ public class AdhanPlayerService extends Service {
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(title)
-            .setContentText("جارٍ تشغيل الأذان كاملًا — اضغط «إيقاف الأذان» لإسكاته")
+            .setContentText(prealert
+                ? (body == null || body.isEmpty() ? "استعد للصلاة" : body)
+                : "جارٍ تشغيل الأذان كاملًا — اضغط «إيقاف الأذان» لإسكاته")
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentIntent(openPi)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(0, "إيقاف الأذان", stopPi)
+            .addAction(0, prealert ? "إيقاف التنبيه" : "إيقاف الأذان", stopPi)
             .build();
     }
 
@@ -118,6 +125,29 @@ public class AdhanPlayerService extends Service {
         if ("aqsa".equals(voice)) return R.raw.adhan_aqsa;
         if ("abdulbasit".equals(voice)) return R.raw.adhan_abdulbasit;
         return R.raw.adhan;
+    }
+
+    /** (1.0.140) Play the bundled human-voice pre-alert clip. */
+    private void startPlayingPreAlert() {
+        try {
+            java.io.File f = PreAlertVoice.file(getApplicationContext());
+            if (f == null) { stopForeground(false); stopSelf(); return; }
+            MediaPlayer mp = new MediaPlayer();
+            mp.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build());
+            mp.setDataSource(f.getAbsolutePath());
+            mp.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
+            mp.setOnCompletionListener(p -> { stopForeground(false); stopSelf(); });
+            mp.setOnErrorListener((p, what, extra) -> { stopForeground(true); stopSelf(); return true; });
+            mp.prepare();
+            mp.start();
+            player = mp;
+        } catch (Exception e) {
+            stopForeground(true);
+            stopSelf();
+        }
     }
 
     private void startPlaying(boolean fajr, String voice) {
