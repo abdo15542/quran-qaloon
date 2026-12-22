@@ -5,7 +5,7 @@ import {
   ScrollText, Download, Users, ListMusic, Brain, Eye, CalendarCheck,
   Trophy, PenLine, GraduationCap, Target, Mic, Baby, BarChart3,
   ChartLine, History, Languages, Share2, Copy, Pause, ShieldCheck,
-  CalendarClock, ListOrdered, Quote,
+  CalendarClock, ListOrdered, Quote, Play,
 } from "lucide-react";
 import { SURAHS } from "@/data/surahs";
 import { getVerseOfDay } from "@/data/verse-of-day";
@@ -382,51 +382,79 @@ const NextPrayerStrip = memo(function NextPrayerStrip() {
   );
 });
 
-/** آية اليوم — النص يُحمَّل مع حزمة القرآن بعد أول رسم. */
+/** زخرفة زاوية إسلامية لقالب آية اليوم (1.0.129). */
+function VerseCorner({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={`absolute w-12 h-12 pointer-events-none ${className}`} aria-hidden="true">
+      <path d="M4 60 V22 Q4 4 22 4 H60" fill="none" stroke="#D9A92C" strokeWidth="2" />
+      <path d="M11 60 V26 Q11 11 26 11 H60" fill="none" stroke="#D9A92C" strokeWidth="1" opacity="0.65" />
+      <path d="M20 6 L24 14 L32 18 L24 22 L20 30 L16 22 L8 18 L16 14 Z" fill="#0A7D5C" stroke="#D9A92C" strokeWidth="1" />
+      <circle cx="20" cy="18" r="2.6" fill="#F2CE6B" />
+    </svg>
+  );
+}
+
+/** آية اليوم — قالب احترافي (1.0.129): إطار ذهبي مزدوج وزخارف زوايا
+ *  ومدالية، مرجع في حبة، وزرا استماع ومشاركة. الضغط ينقل إلى الآية. */
 const VerseOfDayCard = memo(function VerseOfDayCard() {
   const quran = useQuranText();
+  const [, navigate] = useLocation();
   const verseOfDay = useMemo(() => getVerseOfDay(new Date()), []);
   const verseSurah = SURAHS.find((s) => s.number === verseOfDay.surah);
   const verseAyah = quran?.getAyah(verseOfDay.surah, verseOfDay.ayah);
+  const verseText = verseAyah && quran
+    ? quran.displayAyahText(verseOfDay.surah, verseOfDay.ayah, verseAyah.text)
+    : "…";
+  const ref = verseSurah ? `${verseSurah.name} ﴿${toArabicNum(verseOfDay.ayah)}﴾` : "";
+  const share = async (e: React.MouseEvent) => {
+    e.preventDefault(); e.stopPropagation();
+    const text = `﴿${verseText}﴾\n[${ref}] — ترتيل ليبيا، رواية قالون عن نافع`;
+    try {
+      if (navigator.share) await navigator.share({ text });
+      else await navigator.clipboard.writeText(text);
+    } catch { /* ألغى المستخدم المشاركة */ }
+  };
   return (
     <div>
       <div className="flex items-center gap-3 mb-2.5">
         <span className="text-[15px] font-extrabold text-foreground">آية اليوم</span>
-        <span className="flex-1 h-px bg-border" />
+        <span className="flex-1 h-px bg-gradient-to-l from-transparent via-[#D9A92C]/70 to-transparent" />
+        <svg width="16" height="16" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3 L32 14 L44 10 L41 22 L50 26 L41 30 L44 42 L32 38 L26 49 L20 38 L8 42 L11 30 L2 26 L11 22 L8 10 L20 14 Z" fill="#0A7D5C" stroke="#D9A92C" strokeWidth="2" /></svg>
       </div>
       <Link href={`/surah/${verseOfDay.surah}?ayah=${verseOfDay.ayah}`}>
-        <div
-          className="rounded-[1.4rem] border px-4 py-4 flex items-center gap-3 cursor-pointer active:scale-[0.99] transition-transform shadow-[0_8px_20px_-14px_rgb(1_73_62/0.45)]"
-          style={{
-            background: "linear-gradient(135deg,#FBF3DC,#F7EBC8)",
-            borderColor: "#E8D9AC",
-          }}
-        >
-          <svg width="52" height="52" viewBox="0 0 52 52" className="shrink-0" aria-hidden="true">
-            <path
-              d="M26 3 L32 14 L44 10 L41 22 L50 26 L41 30 L44 42 L32 38 L26 49 L20 38 L8 42 L11 30 L2 26 L11 22 L8 10 L20 14 Z"
-              fill="#01493E"
-              stroke="#D9A92C"
-              strokeWidth="1.6"
-            />
-            <circle cx="26" cy="26" r="10.5" fill="#F7EFDA" stroke="#D9A92C" strokeWidth="1.4" />
-            <path
-              d="M26 19c-1.8-1.6-4.4-2.2-7-2.1v12.4c2.6-.1 5.2.5 7 2.1 1.8-1.6 4.4-2.2 7-2.1V16.9c-2.6-.1-5.2.5-7 2.1Z"
-              fill="#0A7D5C"
-            />
-          </svg>
-          <div className="flex-1 min-w-0 text-center">
-            <div
-              className="quran-text"
-              dir="rtl"
-              style={{ color: "#123B33", fontSize: "1.45rem", lineHeight: 1.95 }}
-            >
-              {verseAyah && quran
-                ? quran.displayAyahText(verseOfDay.surah, verseOfDay.ayah, verseAyah.text)
-                : "…"}
+        <div className="verse-day-card overflow-hidden cursor-pointer active:scale-[0.99] transition-transform">
+          <div className="verse-day-pattern absolute inset-0" aria-hidden="true" />
+          <VerseCorner className="top-1 right-1" />
+          <VerseCorner className="top-1 left-1 -scale-x-100" />
+          <VerseCorner className="bottom-1 right-1 -scale-y-100" />
+          <VerseCorner className="bottom-1 left-1 -scale-100" />
+          <div className="relative px-7 pt-5 pb-4 flex flex-col items-center text-center">
+            <svg width="54" height="54" viewBox="0 0 52 52" aria-hidden="true" className="drop-shadow-[0_4px_8px_rgb(1_73_62/0.35)]">
+              <path d="M26 2 L32.5 13.5 L45 9.5 L41.5 22 L51 26 L41.5 30 L45 42.5 L32.5 38.5 L26 50 L19.5 38.5 L7 42.5 L10.5 30 L1 26 L10.5 22 L7 9.5 L19.5 13.5 Z" fill="#01493E" stroke="#D9A92C" strokeWidth="1.6" />
+              <circle cx="26" cy="26" r="11" fill="#F7EFDA" stroke="#D9A92C" strokeWidth="1.4" />
+              <path d="M26 19c-1.8-1.6-4.4-2.2-7-2.1v12.4c2.6-.1 5.2.5 7 2.1 1.8-1.6 4.4-2.2 7-2.1V16.9c-2.6-.1-5.2.5-7 2.1Z" fill="#0A7D5C" />
+              <path d="M26 19v12.4" stroke="#D9A92C" strokeWidth="1.1" />
+            </svg>
+            <div className="quran-text verse-day-text mt-2" dir="rtl" style={{ fontSize: "1.55rem", lineHeight: 2.05 }}>
+              ﴿{verseText}﴾
             </div>
-            <div className="text-xs font-bold mt-0.5" style={{ color: "#8A6D2F" }}>
-              {verseSurah ? `[${verseSurah.name}: ${toArabicNum(verseOfDay.ayah)}]` : ""}
+            <div className="verse-day-ref mt-2.5 px-4 py-1 rounded-full text-[13px] font-extrabold shadow-[0_4px_10px_-4px_rgb(1_73_62/0.6)]">
+              سورة {ref}
+            </div>
+            <div className="mt-3.5 flex items-center gap-2.5">
+              <button
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigate(`/surah/${verseOfDay.surah}?ayah=${verseOfDay.ayah}&play=1`); }}
+                className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-bold text-white shadow-[0_4px_10px_-4px_rgb(1_73_62/0.7)]"
+                style={{ background: "linear-gradient(135deg,#0A7D5C,#01493E)" }}
+              >
+                <Play className="w-3.5 h-3.5" /> استمع للآية
+              </button>
+              <button
+                onClick={share}
+                className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-bold border border-[#D9A92C]/80 verse-day-text bg-white/40 dark:bg-white/5"
+              >
+                <Share2 className="w-3.5 h-3.5" /> مشاركة
+              </button>
             </div>
           </div>
         </div>
@@ -729,7 +757,7 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
                     </span>
                     <span className="flex-1 text-[14.5px] font-bold text-foreground">حول التطبيق</span>
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                      الإصدار 1.0.128
+                      الإصدار 1.0.129
                     </span>
                   </div>
                 </div>

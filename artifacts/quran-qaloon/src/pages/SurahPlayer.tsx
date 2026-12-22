@@ -681,13 +681,46 @@ export default function SurahPlayer({
 
   // الانتقال إلى الآية المطلوبة من رابط (نتيجة بحث): مرّر إليها في
   // النص وظلّلها حتى يضغط المستخدم على آية أخرى.
+  // [1.0.129] الهبوط على الآية: في عرض الصفحات كانت الآية المطلوبة
+  // على صفحة أخرى غير الأولى فلا يوجد عنصرها أصلًا — نقلب إلى صفحتها
+  // أولًا، ثم نمرّر إليها بعد الرسم مع إعادة محاولة (تحميل الخط/الحزمة).
+  const landedRef = useRef("");
   useEffect(() => {
     if (!targetAyah || ayahs.length === 0) return;
     if (targetAyah < 1 || targetAyah > ayahs.length) return;
     setHighlightedAyah(targetAyah);
-    const el = document.querySelector(`[data-ayah="${targetAyah}"]`);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [ayahs, targetAyah]);
+    if (viewMode === "pages") goToAyahPage(targetAyah);
+    const key = `${surahNumber}:${targetAyah}:${viewMode}`;
+    if (landedRef.current === key) return;
+    landedRef.current = key;
+    const timers: number[] = [];
+    const scroll = (smooth: boolean) => {
+      const el = document.querySelector(`[data-ayah="${targetAyah}"]`);
+      if (!el) return false;
+      el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "center" });
+      el.classList.remove("ayah-landing");
+      void (el as HTMLElement).offsetWidth;
+      el.classList.add("ayah-landing");
+      return true;
+    };
+    const raf = requestAnimationFrame(() => scroll(false));
+    [120, 400, 900].forEach((ms) => timers.push(window.setTimeout(() => scroll(true), ms)));
+    return () => { cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
+  }, [ayahs, targetAyah, viewMode, surahNumber, goToAyahPage]);
+
+  // [1.0.129] رابط «استمع» من آية اليوم (?play=1): تشغيل الآية تلقائيًا
+  // مرة واحدة بعد جاهزية رابط الصوت.
+  const autoPlayedRef = useRef("");
+  useEffect(() => {
+    if (!new URLSearchParams(search).get("play")) return;
+    if (!targetAyah || ayahs.length === 0) return;
+    if (!(effectiveAudioUrl ?? networkAudioUrl)) return;
+    const key = `${surahNumber}:${targetAyah}`;
+    if (autoPlayedRef.current === key) return;
+    autoPlayedRef.current = key;
+    const t = window.setTimeout(() => playAyahForRef.current(targetAyah), 600);
+    return () => clearTimeout(t);
+  }, [search, targetAyah, ayahs.length, effectiveAudioUrl, networkAudioUrl, surahNumber]);
 
   // [1.0.121] Tap-ayah audio no longer owns the speaker once its
   // `playing` state clears (stopped / finished / failed loudly via
