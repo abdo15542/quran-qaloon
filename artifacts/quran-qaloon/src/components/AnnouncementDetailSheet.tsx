@@ -30,7 +30,10 @@ export default function AnnouncementDetailSheet({
   return (
     <div className="fixed inset-0 z-[100] flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative w-full max-w-lg bg-card rounded-t-[2rem] p-5 pb-8 shadow-2xl animate-fade-up">
+      <div
+        className="relative w-full max-w-lg bg-card rounded-t-[2rem] p-5 shadow-2xl sheet-up max-h-[85dvh] overflow-y-auto overscroll-contain"
+        style={{ paddingBottom: "max(2rem, calc(env(safe-area-inset-bottom, 0px) + 1.25rem))" }}
+      >
         <div className="w-10 h-1.5 rounded-full bg-muted mx-auto mb-4" />
         <div className="flex items-start gap-3 mb-3">
           <span className={`w-12 h-12 rounded-2xl ${kindTile(announcement.kind)} flex items-center justify-center shrink-0`}>

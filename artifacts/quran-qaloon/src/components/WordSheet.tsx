@@ -93,7 +93,7 @@ export default function WordSheet({
     >
       <div className="absolute inset-0 bg-black/40" />
       <div
-        className="relative w-full max-w-lg bg-card border border-border rounded-t-2xl shadow-xl max-h-[85vh] flex flex-col"
+        className="relative w-full max-w-lg bg-card border border-border rounded-t-2xl shadow-xl max-h-[85dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -115,7 +115,7 @@ export default function WordSheet({
         </div>
 
         {/* Body (scrollable) */}
-        <div className="overflow-y-auto px-5 py-4 space-y-5">
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-4 space-y-5">
           {/* The tapped word */}
           <div className="bg-primary/5 border border-primary/20 rounded-2xl p-5 text-center">
             <div

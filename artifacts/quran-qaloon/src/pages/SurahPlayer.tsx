@@ -75,7 +75,7 @@ export function AyahActions({
   // In the translation layout the buttons sit inside the clickable ayah
   // block, so stop the click from bubbling up and re-selecting the ayah.
   return (
-    <span className="flex flex-wrap items-center justify-center gap-2 my-2">
+    <span className="flex flex-wrap items-center justify-center gap-2 my-3 px-2 py-2.5 rounded-2xl bg-muted/60 border border-border/70 text-base leading-normal">
       <button
         onClick={(e) => {
           e.stopPropagation();
@@ -796,7 +796,7 @@ export default function SurahPlayer({
                               data-ayah={ayah.numberInSurah}
                               onClick={() => handleAyahTap(ayah.numberInSurah)}
                               className={`cursor-pointer rounded-xl px-3 py-2 transition-colors hover:bg-primary/5 ${
-                                selectedAyah === ayah.numberInSurah ? "bg-primary/10" : ""
+                                selectedAyah === ayah.numberInSurah && (liveAyah === null || liveAyah === ayah.numberInSurah) ? "bg-primary/10" : ""
                               } ${
                                 highlightedAyah === ayah.numberInSurah
                                   ? "bg-amber-200/80 dark:bg-amber-800/60 ring-2 ring-amber-400/70"
@@ -823,27 +823,6 @@ export default function SurahPlayer({
                               <p className="text-sm text-muted-foreground leading-relaxed mt-1.5" dir="ltr">
                                 {getTranslation(surahNumber, ayah.numberInSurah)}
                               </p>
-                              {selectedAyah === ayah.numberInSurah && (
-                                <AyahActions
-                                  surahNumber={surahNumber}
-                                  ayahNumber={ayah.numberInSurah}
-                                  isFav={isFavourite(surahNumber, ayah.numberInSurah)}
-                                  onToggleFavourite={() => toggleFavourite(surahNumber, ayah.numberInSurah)}
-                                  onTafsir={() => setTafsirAyah(ayah.numberInSurah)}
-                                  onShare={() => setSharePreviewAyah(ayah.numberInSurah)}
-                                  onCopy={() => handleCopyAyah(ayah.numberInSurah)}
-                                  copied={copiedAyah === ayah.numberInSurah}
-                                  memorization={memorization}
-                                  revealed={revealedAyahs.has(ayah.numberInSurah)}
-                                  onToggleReveal={() => toggleReveal(ayah.numberInSurah)}
-                                  onClose={exitAyahMode}
-                                />
-                              )}
-                              {selectedAyah === ayah.numberInSurah && (
-                                <div className="mt-2" onClick={(e) => e.stopPropagation()}>
-                                  <HifzRating key={`hifz-${ayah.numberInSurah}-${hifzVersion}`} surahNumber={surahNumber} ayahNumber={ayah.numberInSurah} />
-                                </div>
-                              )}
                             </div>
                           ))}
                         </div>
@@ -854,8 +833,8 @@ export default function SurahPlayer({
                               <span
                                 data-ayah={ayah.numberInSurah}
                                 onClick={() => handleAyahTap(ayah.numberInSurah)}
-                                className={`cursor-pointer rounded px-0.5 transition-colors hover:bg-primary/10 ${
-                                  selectedAyah === ayah.numberInSurah ? "bg-primary/15" : ""
+                                className={`cursor-pointer rounded px-0.5 transition-colors hover:bg-primary/10 [box-decoration-break:clone] ${
+                                  selectedAyah === ayah.numberInSurah && (liveAyah === null || liveAyah === ayah.numberInSurah) ? "bg-primary/15" : ""
                                 } ${
                                   highlightedAyah === ayah.numberInSurah
                                     ? "bg-amber-200/80 dark:bg-amber-800/60 ring-2 ring-amber-400/70"
@@ -881,27 +860,6 @@ export default function SurahPlayer({
                               {/* [1.0.77] أزرار الآية تحت نصها — لا فوقه: عندما
                                   كانت فوقها كانت اللوحة تغطي الآية التي قبلها
                                   وتضيع من الشاشة. */}
-                              {selectedAyah === ayah.numberInSurah && (
-                                <AyahActions
-                                  surahNumber={surahNumber}
-                                  ayahNumber={ayah.numberInSurah}
-                                  isFav={isFavourite(surahNumber, ayah.numberInSurah)}
-                                  onToggleFavourite={() => toggleFavourite(surahNumber, ayah.numberInSurah)}
-                                  onTafsir={() => setTafsirAyah(ayah.numberInSurah)}
-                                  onShare={() => setSharePreviewAyah(ayah.numberInSurah)}
-                                  onCopy={() => handleCopyAyah(ayah.numberInSurah)}
-                                  copied={copiedAyah === ayah.numberInSurah}
-                                  memorization={memorization}
-                                  revealed={revealedAyahs.has(ayah.numberInSurah)}
-                                  onToggleReveal={() => toggleReveal(ayah.numberInSurah)}
-                                  onClose={exitAyahMode}
-                                />
-                              )}
-                              {selectedAyah === ayah.numberInSurah && (
-                                <div className="my-2" onClick={(e) => e.stopPropagation()}>
-                                  <HifzRating key={`hifz-${ayah.numberInSurah}-${hifzVersion}`} surahNumber={surahNumber} ayahNumber={ayah.numberInSurah} />
-                                </div>
-                              )}
                             </Fragment>
                           ))}
                         </div>
@@ -1405,6 +1363,47 @@ export default function SurahPlayer({
           }}
           onRated={() => setHifzVersion((v) => v + 1)}
         />
+      )}
+
+      {/* [1.0.127] لوحة إجراءات الآية ورقة سفلية ثابتة — كانت داخل
+          تدفق النص فتدفع الآيات وتغطي ما تحتها. تظهر عند اختيار آية
+          وتختفي مع ورقة الكلمة/التفسير/المشاركة. */}
+      {selectedAyah != null && !wordSheet && tafsirAyah == null && sharePreviewAyah == null && (
+        <div className="fixed inset-x-0 bottom-0 z-[90] sheet-up" role="dialog" aria-label={`إجراءات الآية ${selectedAyah}`}>
+          <div
+            className="max-w-3xl mx-auto bg-card border-t border-border rounded-t-[1.8rem] shadow-[0_-12px_32px_-12px_rgb(0_0_0/0.35)] px-4 pt-2.5"
+            style={{ paddingBottom: "max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem))" }}
+          >
+            <div className="w-10 h-1.5 rounded-full bg-muted mx-auto mb-2" />
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-extrabold text-foreground">
+                سورة {surah.name} — الآية ﴿{toArabicNum(selectedAyah)}﴾
+              </span>
+              <button
+                onClick={exitAyahMode}
+                className="p-1.5 rounded-full hover:bg-muted text-muted-foreground"
+                aria-label="إغلاق لوحة الآية"
+              >
+                <X className="w-4.5 h-4.5" />
+              </button>
+            </div>
+            <AyahActions
+              surahNumber={surahNumber}
+              ayahNumber={selectedAyah}
+              isFav={isFavourite(surahNumber, selectedAyah)}
+              onToggleFavourite={() => toggleFavourite(surahNumber, selectedAyah)}
+              onTafsir={() => setTafsirAyah(selectedAyah)}
+              onShare={() => setSharePreviewAyah(selectedAyah)}
+              onCopy={() => handleCopyAyah(selectedAyah)}
+              copied={copiedAyah === selectedAyah}
+              memorization={memorization}
+              revealed={revealedAyahs.has(selectedAyah)}
+              onToggleReveal={() => toggleReveal(selectedAyah)}
+              onClose={exitAyahMode}
+            />
+            <HifzRating key={`hifz-${selectedAyah}-${hifzVersion}`} surahNumber={surahNumber} ayahNumber={selectedAyah} />
+          </div>
+        </div>
       )}
 
       {/* Tafsir sheet for the selected ayah */}

@@ -74,35 +74,23 @@ function computeStreak(daily: Record<string, number>): number {
   return streak;
 }
 
-function CircleProgress({ count, target, color }: { count: number; target: number; color: string }) {
-  const radius = 80;
+function CircleProgress({ count, target, size = 200 }: { count: number; target: number; color?: string; size?: number }) {
+  const radius = size / 2 - 10;
   const circumference = 2 * Math.PI * radius;
   const progress = target > 0 ? Math.min(count / target, 1) : 0;
   const offset = circumference * (1 - progress);
-
-  const strokeColors: Record<string, string> = {
-    emerald: "#10b981",
-    amber: "#f59e0b",
-    blue: "#3b82f6",
-    violet: "#8b5cf6",
-    teal: "#14b8a6",
-    rose: "#f43f5e",
-    indigo: "#6366f1",
-    orange: "#f97316",
-    cyan: "#06b6d4",
-    lime: "#84cc16",
-  };
+  const c = size / 2;
 
   return (
-    <svg width="200" height="200" className="rotate-[-90deg]">
-      <circle cx="100" cy="100" r={radius} fill="none" stroke="currentColor" strokeWidth="8" className="text-muted/30" />
+    <svg width={size} height={size} className="rotate-[-90deg]">
+      <circle cx={c} cy={c} r={radius} fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="9" />
       <circle
-        cx="100"
-        cy="100"
+        cx={c}
+        cy={c}
         r={radius}
         fill="none"
-        stroke={strokeColors[color] ?? "#10b981"}
-        strokeWidth="8"
+        stroke="#FFFFFF"
+        strokeWidth="9"
         strokeDasharray={circumference}
         strokeDashoffset={offset}
         strokeLinecap="round"
@@ -462,24 +450,34 @@ export default function TasbeehPage({ darkMode, toggleDarkMode }: TasbeehPagePro
           </button>
         )}
 
-        {/* Main counter */}
-        <div className="flex flex-col items-center gap-4">
-          <div className="relative flex items-center justify-center">
-            <CircleProgress count={remaining} target={target} color={selected.color} />
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <div
+        {/* Main counter — الحلقة وزر الضغط دائرة واحدة كبيرة (1.0.127):
+            لا فراغ ولا «٠» تبدو نقطة سوداء؛ العدد كبير وواضح مع الهدف. */}
+        <div className="flex flex-col items-center gap-3">
+          <div data-testid="tasbeeh-current-dhikr" className={`font-arabic text-2xl ${selected.textColor}`}>{selected.text}</div>
+
+          <button
+            data-testid="tasbeeh-tap"
+            onClick={handleTap}
+            className="relative w-[228px] h-[228px] rounded-full select-none active:scale-[0.97] transition-transform duration-100"
+            aria-label="اضغط للتسبيح"
+          >
+            <span className={`absolute inset-[14px] rounded-full ${selected.bgColor} shadow-2xl`} />
+            <span className="absolute inset-0 flex items-center justify-center">
+              <CircleProgress count={remaining} target={target} color={selected.color} size={228} />
+            </span>
+            <span className="absolute inset-0 flex flex-col items-center justify-center text-white">
+              <span
                 data-testid="tasbeeh-count"
-                className={`font-arabic text-5xl font-bold transition-transform duration-100 ${
-                  isCompleted ? selected.textColor : "text-foreground"
-                } ${flash ? "scale-110" : "scale-100"}`}
+                className={`font-arabic text-6xl font-bold leading-none transition-transform duration-100 ${flash ? "scale-110" : "scale-100"}`}
               >
-                {toArabicNum(remaining)}
-              </div>
-              <div className="text-xs text-muted-foreground mt-1">
-                {laps > 0 && `× ${toArabicNum(laps + 1)}`}
-              </div>
-            </div>
-          </div>
+                {remaining}
+              </span>
+              <span className="text-sm opacity-90 mt-1.5">
+                من {target}{laps > 0 ? ` · الدورة ${laps + 1}` : ""}
+              </span>
+              <span className="text-base mt-1">📿 اضغط</span>
+            </span>
+          </button>
 
           {isCompleted && (
             <div data-testid="tasbeeh-complete" className={`text-sm font-arabic ${selected.textColor} animate-pulse`}>
@@ -487,23 +485,9 @@ export default function TasbeehPage({ darkMode, toggleDarkMode }: TasbeehPagePro
             </div>
           )}
 
-          <div data-testid="tasbeeh-current-dhikr" className={`font-arabic text-xl ${selected.textColor}`}>{selected.text}</div>
           <div data-testid="tasbeeh-goal-line" className="text-sm text-muted-foreground">
-            الهدف: {toArabicNum(target)} — المتبقي: {toArabicNum(target - remaining)}
+            الهدف: {toArabicNum(target)} — أُنجز: {toArabicNum(remaining)} — المتبقي: {toArabicNum(Math.max(target - remaining, 0))}
           </div>
-
-          {/* Tap button */}
-          <button
-            data-testid="tasbeeh-tap"
-            onClick={handleTap}
-            className={`w-44 h-44 rounded-full ${selected.bgColor} text-white text-2xl font-arabic shadow-2xl active:scale-95 transition-transform duration-100 select-none flex flex-col items-center justify-center gap-2`}
-            aria-label="اضغط للتسبيح"
-          >
-            <span className="text-3xl">📿</span>
-            <span className="text-sm opacity-90">اضغط</span>
-          </button>
-
-          <p className="text-xs text-muted-foreground">يمكنك الضغط على مفتاح المسافة أيضاً</p>
         </div>
 
         {/* [1.0.117] هدف الذكر المحدد */}
@@ -641,7 +625,7 @@ export default function TasbeehPage({ darkMode, toggleDarkMode }: TasbeehPagePro
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold">هدف اليوم</span>
             <span data-testid="tasbeeh-today" className="text-xs text-muted-foreground">
-              {toArabicNum(todayCount)} / {toArabicNum(goal)}
+              <bdi dir="ltr" className="tabular-nums">{todayCount} / {goal}</bdi>
             </span>
           </div>
           <div className="h-3 rounded-full bg-muted overflow-hidden">

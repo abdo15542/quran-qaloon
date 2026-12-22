@@ -215,7 +215,7 @@ export default function KhatmaHistoryPage({ darkMode, toggleDarkMode }: KhatmaHi
                 <span className="text-muted-foreground">
                   قرأتَ {toArabicNum(totalCompleted)} سورة من {toArabicNum(TOTAL_SURAHS)}
                 </span>
-                <span className="font-bold text-primary tabular-nums">{toArabicNum(khatmaPct)}٪</span>
+                <span className="font-bold text-primary tabular-nums">{khatmaPct}٪</span>
               </div>
               <div className="w-full bg-muted rounded-full h-3 overflow-hidden">
                 <div

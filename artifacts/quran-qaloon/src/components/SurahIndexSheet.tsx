@@ -79,7 +79,7 @@ export default function SurahIndexSheet({
           />
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         {filtered.length === 0 && (
           <div className="text-center text-sm text-muted-foreground py-10">
             لا توجد سورة بهذا الاسم أو الرقم

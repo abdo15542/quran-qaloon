@@ -199,7 +199,7 @@ export default function AnalyticsPage({ darkMode, toggleDarkMode }: AnalyticsPag
                       {toArabicNum(d.count)}
                     </span>
                     <div
-                      className={`w-full max-w-8 rounded-t-md ${d.count > 0 ? "bg-primary" : "bg-muted"}`}
+                      className={`w-full max-w-8 rounded-t-md ${d.count > 0 ? "bg-primary" : "bg-muted-foreground/40"}`}
                       style={{ height: `${d.count > 0 ? Math.max(8, (d.count / maxWeekCount) * 100) : 3}%` }}
                       data-testid={`week-bar-${d.date}`}
                       data-value={String(d.count)}
@@ -292,7 +292,7 @@ export default function AnalyticsPage({ darkMode, toggleDarkMode }: AnalyticsPag
                         <Headphones className="w-3.5 h-3.5" />
                         {w.listenedFraction === null
                           ? "لم تُستمع بعد"
-                          : `استمعت ${toArabicNum(Math.round(w.listenedFraction * 100))}٪${listenedDays !== null && listenedDays > 0 ? ` · منذ ${toArabicNum(listenedDays)} يوم` : ""}`}
+                          : `استمعت ${Math.round(w.listenedFraction * 100)}٪${listenedDays !== null && listenedDays > 0 ? ` · منذ ${toArabicNum(listenedDays)} يوم` : ""}`}
                       </div>
                     </div>
                   </Link>
@@ -317,7 +317,7 @@ export default function AnalyticsPage({ darkMode, toggleDarkMode }: AnalyticsPag
               قرأت <span className="font-bold" data-testid="forecast-read" data-value={String(forecast.read)}>{toArabicNum(forecast.read)}</span> آية
               من {toArabicNum(forecast.total)}
             </div>
-            <div className="text-sm font-bold text-primary">{toArabicNum(forecast.pct)}٪</div>
+            <div className="text-sm font-bold text-primary tabular-nums">{forecast.pct}٪</div>
           </div>
           <div className="w-full h-2.5 bg-muted rounded-full overflow-hidden mb-2">
             <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${forecast.pct}%` }} />

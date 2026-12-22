@@ -186,7 +186,7 @@ export default function WirdPage({ darkMode, toggleDarkMode }: WirdPageProps) {
               onClick={handleReminderToggle}
               disabled={reminderBusy}
               className={`relative w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${
-                reminderEnabled ? "bg-primary" : "bg-muted"
+                reminderEnabled ? "bg-primary" : "bg-muted-foreground/40"
               }`}
               aria-label="تفعيل التذكير اليومي أو إيقافه"
             >

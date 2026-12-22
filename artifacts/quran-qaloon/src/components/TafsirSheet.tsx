@@ -110,7 +110,7 @@ export default function TafsirSheet({ surahNumber, ayahNumber, onClose }: Tafsir
       </div>
 
       {/* Body (scrollable) */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         <div className="max-w-3xl mx-auto px-5 py-6 space-y-5">
           {/* The ayah itself — fixed size, NOT the .quran-text class:
               .quran-text reads the user's reading font-size variable
@@ -183,7 +183,10 @@ export default function TafsirSheet({ surahNumber, ayahNumber, onClose }: Tafsir
       </div>
 
       {/* Footer: prev / play / next — compact so all five controls fit one row */}
-      <div className="border-t border-border bg-background/95 px-2 py-2">
+      <div
+        className="border-t border-border bg-background/95 px-2 pt-2 shrink-0"
+        style={{ paddingBottom: "max(0.85rem, calc(env(safe-area-inset-bottom, 0px) + 0.6rem))" }}
+      >
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-1.5">
           <button
             onClick={goPrev}

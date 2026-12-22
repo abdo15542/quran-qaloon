@@ -46,7 +46,7 @@ export default function HizbSheet({
           ٦٠ حزبًا — اضغط أي حزب للقفز إلى أول صفحة فيه
         </p>
       </div>
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         {hizbs.map((h) => {
           const startSurah = SURAHS[h.startSurah - 1];
           const endSurah = SURAHS[h.endSurah - 1];

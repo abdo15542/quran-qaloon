@@ -113,10 +113,10 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <div data-testid="hifz-plan-percent" className="font-arabic text-4xl font-bold text-foreground">
-          {toArabicNum(pctText)}٪
+          {pctText}٪
         </div>
         <div className="text-xs text-muted-foreground mt-1">
-          {toArabicNum(done)} / {toArabicNum(total)} آية
+          <bdi dir="ltr" className="tabular-nums">{done} / {total}</bdi> آية
         </div>
       </div>
     </div>

@@ -431,11 +431,17 @@ export default function ReadingMode({
 
   // [1.0.82] تنبيه ربع الحزب عند كل صفحة (مثل الفيديو): تسمية
   // الربع الذي تنتمي إليه أول آية في الصفحة، يظهر ٢٫٥ ثانية.
+  // [1.0.127] يظهر فقط عند تغيّر الربع فعلًا عن الصفحة السابقة —
+  // كان يظهر عند كل قلبة فيغطي آخر سطر باستمرار.
+  const prevQuarterRef = useRef<string | null>(null);
   useEffect(() => {
     if (!firstPageAyah) return;
-    setQuarterToast(
-      quarterLabelForAyah(firstPageAyah.surah, firstPageAyah.ayah.numberInSurah)
-    );
+    const label = quarterLabelForAyah(firstPageAyah.surah, firstPageAyah.ayah.numberInSurah);
+    if (prevQuarterRef.current === label) return;
+    const first = prevQuarterRef.current === null;
+    prevQuarterRef.current = label;
+    if (first) return;
+    setQuarterToast(label);
     const t = window.setTimeout(() => setQuarterToast(null), 2500);
     return () => window.clearTimeout(t);
   }, [firstPageAyah]);
@@ -705,11 +711,11 @@ export default function ReadingMode({
     if (curl && d.dir) {
       curl.style.transition = "none";
       curl.style.transformOrigin = d.dir === 1 ? "left center" : "right center";
-      curl.style.transform = `perspective(1500px) rotateY(${(d.dir === 1 ? -55 : 55) * Math.min(1, p * 1.4)}deg)`;
+      curl.style.transform = ""; // [1.0.127] بلا دوران: انزلاق نظيف فقط
     }
     if (fold) {
       fold.style.transition = "none";
-      fold.style.opacity = String(p);
+      fold.style.opacity = String(p * 0.55);
     }
     const q = Math.round(Math.min(1, Math.abs(eff) / threshold) / 0.05);
     if (q !== lastFilterRef.current && d.dir) {
@@ -907,7 +913,7 @@ export default function ReadingMode({
     }
     if (curl) {
       curl.style.transition = `transform 200ms ${EASE_OUT}`;
-      curl.style.transform = `perspective(1500px) rotateY(${dir === 1 ? -80 : 80}deg)`;
+      curl.style.transform = ""; // [1.0.127] بلا دوران عند الإفلات
     }
     const target = page + dir;
     pendingTargetRef.current = target;
@@ -1163,7 +1169,7 @@ export default function ReadingMode({
           className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-[#01493e]/90 backdrop-blur border border-[#d9a92c]/60 px-3 py-1.5 rounded-full text-xs text-white/90 shadow-md pointer-events-none whitespace-nowrap"
           data-testid="reading-page-pill"
         >
-          مصحف الجماهيرية • صفحة {toArabicNum(page)} / {toArabicNum(JAMAHIRIYA_TOTAL_PAGES)}
+          مصحف الجماهيرية • صفحة <bdi dir="ltr" className="tabular-nums">{page} / {JAMAHIRIYA_TOTAL_PAGES}</bdi>
           {startSurah ? ` • سورة ${startSurah.name}` : ""}
         </div>
       )}
@@ -1267,7 +1273,7 @@ export default function ReadingMode({
                 اضغط على أي آية لتشغيل صوتها، وعلى أي كلمة لمعانيها وجذرها والتفسير
               </span>
               <span className="text-sm text-white bg-white/15 border border-white/25 px-3 py-1.5 rounded-full whitespace-nowrap">
-                صفحة {toArabicNum(page)} / {toArabicNum(JAMAHIRIYA_TOTAL_PAGES)}
+                صفحة <bdi dir="ltr" className="tabular-nums">{page} / {JAMAHIRIYA_TOTAL_PAGES}</bdi>
               </span>
             </div>
             {/* [1.0.81] تكبير/تصغير الخط — يدوي (١٥–٣٦) أو تلقائي
@@ -1418,7 +1424,7 @@ export default function ReadingMode({
           <div className="flex items-center gap-2 text-sm">
             <Sun className="w-4 h-4 text-primary" />
             <span className="flex-1">سطوع الصفحة</span>
-            <span className="text-xs text-muted-foreground">{toArabicNum(brightness)}٪</span>
+            <span className="text-xs text-muted-foreground">{brightness}٪</span>
           </div>
           <input
             type="range"
@@ -1451,7 +1457,7 @@ export default function ReadingMode({
           >
             <div className="font-arabic text-2xl text-primary">ترتيل ليبيا</div>
             <div className="text-sm text-muted-foreground mt-1">
-              الإصدار 1.0.126
+              الإصدار 1.0.127
             </div>
             <p className="text-sm mt-3 leading-relaxed">
               مصحف الجماهيرية — ٦٠٢ صفحة بالترقيم المطبوع، ٧ قرّاء برواية قالون

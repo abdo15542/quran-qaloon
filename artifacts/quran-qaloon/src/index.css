@@ -412,8 +412,8 @@ header.sticky.home-topbar button:hover {
 /* ===== 1.0.126: حركة ودجت الآية + أداء ===== */
 /* انجراف بطيء لمشهد المسجد (Ken Burns) بتحويلات GPU فقط. */
 @keyframes hero-kenburns {
-  from { transform: scale(1.02) translate3d(0, 0, 0); }
-  to { transform: scale(1.1) translate3d(-1.6%, -2.2%, 0); }
+  from { transform: scale(1.03) translate3d(0, 0, 0); }
+  to { transform: scale(1.07) translate3d(-0.8%, -1.2%, 0); }
 }
 .hero-kenburns {
   animation: hero-kenburns 26s ease-in-out infinite alternate;
@@ -421,11 +421,11 @@ header.sticky.home-topbar button:hover {
 }
 /* دخول الآية عند تبديلها: انزلاق خفيف وتلاشٍ. */
 @keyframes hero-verse-in {
-  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 .hero-verse-in {
-  animation: hero-verse-in 0.65s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  animation: hero-verse-in 0.45s cubic-bezier(0.22, 0.9, 0.3, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-kenburns, .hero-verse-in { animation: none; }
@@ -434,4 +434,16 @@ header.sticky.home-topbar button:hover {
 .cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: auto 72px;
+}
+
+/* ===== 1.0.127: أوراق سفلية نظيفة ===== */
+@keyframes sheet-up {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+.sheet-up {
+  animation: sheet-up 0.3s cubic-bezier(0.32, 0.72, 0.24, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-up { animation: none; }
 }

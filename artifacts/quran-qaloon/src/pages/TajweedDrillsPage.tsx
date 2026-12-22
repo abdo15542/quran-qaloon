@@ -244,7 +244,7 @@ export default function TajweedDrillsPage({ darkMode, toggleDarkMode }: Props) {
                 <Target className="w-3.5 h-3.5" /> أفضل نتيجة
               </div>
               <div className="font-arabic text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                {toArabicNum(best)} / {toArabicNum(ROUND_SIZE)}
+                <bdi dir="ltr" className="tabular-nums">{best} / {ROUND_SIZE}</bdi>
               </div>
             </div>
 
@@ -435,7 +435,7 @@ export default function TajweedDrillsPage({ darkMode, toggleDarkMode }: Props) {
                 <Target className="w-3.5 h-3.5" /> أفضل نتيجة
               </div>
               <div className="font-arabic text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                {toArabicNum(best)} / {toArabicNum(ROUND_SIZE)}
+                <bdi dir="ltr" className="tabular-nums">{best} / {ROUND_SIZE}</bdi>
               </div>
             </div>
 

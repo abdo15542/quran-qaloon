@@ -180,7 +180,7 @@ export default function Athkar({ darkMode, toggleDarkMode }: AthkarProps) {
                   onClick={handleMorningToggle}
                   disabled={reminderBusy}
                   className={`relative w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${
-                    morningEnabled ? "bg-primary" : "bg-muted"
+                    morningEnabled ? "bg-primary" : "bg-muted-foreground/40"
                   }`}
                   aria-label="تفعيل تذكير أذكار الصباح أو إيقافه"
                 >
@@ -209,7 +209,7 @@ export default function Athkar({ darkMode, toggleDarkMode }: AthkarProps) {
                   onClick={handleEveningToggle}
                   disabled={reminderBusy}
                   className={`relative w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${
-                    eveningEnabled ? "bg-primary" : "bg-muted"
+                    eveningEnabled ? "bg-primary" : "bg-muted-foreground/40"
                   }`}
                   aria-label="تفعيل تذكير أذكار المساء أو إيقافه"
                 >
@@ -229,7 +229,7 @@ export default function Athkar({ darkMode, toggleDarkMode }: AthkarProps) {
                   onClick={handleAfterPrayerToggle}
                   disabled={reminderBusy}
                   className={`relative w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${
-                    afterPrayerEnabled ? "bg-primary" : "bg-muted"
+                    afterPrayerEnabled ? "bg-primary" : "bg-muted-foreground/40"
                   }`}
                   aria-label="تفعيل تذكير أذكار بعد الصلاة أو إيقافه"
                 >
@@ -258,7 +258,7 @@ export default function Athkar({ darkMode, toggleDarkMode }: AthkarProps) {
                   onClick={handleBedtimeToggle}
                   disabled={reminderBusy}
                   className={`relative w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${
-                    bedtimeEnabled ? "bg-primary" : "bg-muted"
+                    bedtimeEnabled ? "bg-primary" : "bg-muted-foreground/40"
                   }`}
                   aria-label="تفعيل تذكير أذكار النوم أو إيقافه"
                 >

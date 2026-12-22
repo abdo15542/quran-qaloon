@@ -304,7 +304,7 @@ export default function AthkarDetail({ categoryId, darkMode, toggleDarkMode }: A
                         />
                       </div>
                       <div className={`text-xs text-center mt-1 font-sans ${textColorMap[color]}`}>
-                        {toArabicNum(currentCount)} / {toArabicNum(maxCount)}
+                        <bdi dir="ltr" className="tabular-nums">{currentCount} / {maxCount}</bdi>
                       </div>
                     </div>
                   )}

@@ -330,9 +330,7 @@ export default function PrayerTimesPage({ darkMode, toggleDarkMode }: PrayerTime
 
           {mode === "auto" ? (
             <div className="text-center">
-              {locating ? (
-                <div className="text-sm text-muted-foreground">جارٍ تحديد موقعك…</div>
-              ) : coords ? (
+              {coords ? (
                 <div>
                   <div className="flex items-center justify-center gap-1.5 text-base font-arabic text-foreground">
                     <MapPin className="w-4 h-4 text-primary" />
@@ -343,6 +341,12 @@ export default function PrayerTimesPage({ darkMode, toggleDarkMode }: PrayerTime
                     {locatedVia === "network" ? " عبر الشبكة (بدون GPS)" : " عبر GPS"}
                     {" "}— تتغير تلقائيًا عند السفر لمدينة أخرى
                   </div>
+                  {locating && (
+                    <div className="text-[11px] text-muted-foreground mt-1.5 flex items-center justify-center gap-1.5">
+                      <RefreshCw className="w-3 h-3 animate-spin" />
+                      يُحدَّث موقعك في الخلفية…
+                    </div>
+                  )}
                   <button
                     onClick={detectLocation}
                     disabled={locating}
@@ -351,6 +355,11 @@ export default function PrayerTimesPage({ darkMode, toggleDarkMode }: PrayerTime
                     <RefreshCw className="w-3.5 h-3.5" />
                     تحديث الموقع
                   </button>
+                </div>
+              ) : locating ? (
+                <div className="text-sm text-muted-foreground flex items-center justify-center gap-2">
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  جارٍ تحديد موقعك…
                 </div>
               ) : (
                 <div>
@@ -481,7 +490,7 @@ export default function PrayerTimesPage({ darkMode, toggleDarkMode }: PrayerTime
               onClick={handleReminderToggle}
               disabled={reminderBusy}
               className={`relative w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${
-                reminderEnabled ? "bg-primary" : "bg-muted"
+                reminderEnabled ? "bg-primary" : "bg-muted-foreground/40"
               }`}
               aria-label="تفعيل تذكير الصلوات أو إيقافه"
             >
@@ -522,7 +531,7 @@ export default function PrayerTimesPage({ darkMode, toggleDarkMode }: PrayerTime
               onClick={handlePreAlertToggle}
               disabled={!reminderEnabled}
               className={`relative w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${
-                preAlert && reminderEnabled ? "bg-primary" : "bg-muted"
+                preAlert && reminderEnabled ? "bg-primary" : "bg-muted-foreground/40"
               }`}
               aria-label="تفعيل التنبيه قبل الصلاة أو إيقافه"
             >
@@ -544,7 +553,7 @@ export default function PrayerTimesPage({ darkMode, toggleDarkMode }: PrayerTime
               onClick={handleIqamaToggle}
               disabled={!reminderEnabled}
               className={`relative w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${
-                iqamaOn && reminderEnabled ? "bg-primary" : "bg-muted"
+                iqamaOn && reminderEnabled ? "bg-primary" : "bg-muted-foreground/40"
               }`}
               aria-label="تفعيل تنبيه الإقامة أو إيقافه"
             >

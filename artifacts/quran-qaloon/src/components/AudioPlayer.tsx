@@ -190,7 +190,9 @@ export default function AudioPlayer({
           </div>
         )}
 
-        <div className="flex items-center gap-2 mb-2">
+        {/* شريط التقدم باتجاه عالمي (1.0.127): الوقت الحالي يسارًا
+            والمدة يمينًا والتعبئة من اليسار — كان معكوسًا في RTL. */}
+        <div className="flex items-center gap-2 mb-2" dir="ltr">
           <span className="text-xs text-muted-foreground w-10 text-center tabular-nums">
             {formatTime(state.currentTime)}
           </span>
@@ -241,6 +243,7 @@ export default function AudioPlayer({
               value={state.volume}
               onChange={(e) => setVolume(Number(e.target.value))}
               className="w-12 sm:w-16 h-1 accent-primary cursor-pointer"
+              dir="ltr"
             />
           </div>
 
@@ -268,7 +271,7 @@ export default function AudioPlayer({
               ) : state.isPlaying ? (
                 <Pause className="w-5 h-5" />
               ) : (
-                <Play className="w-5 h-5 mr-[-2px]" />
+                <Play className="w-5 h-5 translate-x-[1.5px]" />
               )}
             </button>
 
@@ -309,7 +312,7 @@ export default function AudioPlayer({
               setResumeHidden(true);
               seek(0);
             }}
-            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+            className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-full border border-border bg-background"
           >
             <RotateCcw className="w-3 h-3" />
             <span>إعادة من البداية</span>

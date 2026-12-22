@@ -261,7 +261,7 @@ export default function MonthlyPrayerPage({ darkMode, toggleDarkMode }: MonthlyP
             <button
               onClick={handleKahfToggle}
               className={`relative w-12 h-7 rounded-full transition-colors flex-shrink-0 ${
-                kahfOn ? "bg-primary" : "bg-muted"
+                kahfOn ? "bg-primary" : "bg-muted-foreground/40"
               }`}
               aria-label="تفعيل تذكير الكهف أو إيقافه"
             >
@@ -312,13 +312,14 @@ export default function MonthlyPrayerPage({ darkMode, toggleDarkMode }: MonthlyP
           )}
 
           {/* Month table: one row per day, five prayer columns */}
-          <div className="overflow-x-auto mt-3 -mx-1 px-1">
-            <table className="w-full border-collapse text-center">
+          <div className="mt-3 -mx-1 px-1">
+            <table className="w-full border-collapse text-center table-fixed">
+              <colgroup><col style={{width:"26%"}} /><col style={{width:"14.8%"}} /><col style={{width:"14.8%"}} /><col style={{width:"14.8%"}} /><col style={{width:"14.8%"}} /><col style={{width:"14.8%"}} /></colgroup>
               <thead>
                 <tr className="text-xs text-muted-foreground border-b border-border">
-                  <th className="py-2 px-1 font-arabic font-normal text-right">اليوم</th>
+                  <th className="py-2 px-0.5 font-arabic font-normal text-right text-[11px]">اليوم</th>
                   {(PRAYER_ORDER as PrayerKey[]).map((key) => (
-                    <th key={key} className="py-2 px-1 font-arabic font-normal">
+                    <th key={key} className="py-2 px-0.5 font-arabic font-normal text-[11px]">
                       {PRAYER_NAMES[key]}
                     </th>
                   ))}
@@ -339,7 +340,7 @@ export default function MonthlyPrayerPage({ darkMode, toggleDarkMode }: MonthlyP
                             : "hover:bg-muted/50"
                       }`}
                     >
-                      <td className="py-2.5 px-1 text-right">
+                      <td className="py-2.5 px-0.5 text-right whitespace-nowrap overflow-hidden">
                         <span
                           className={`inline-flex items-center gap-1 font-arabic text-sm ${
                             isToday ? "text-primary font-bold" : "text-foreground"
@@ -362,7 +363,7 @@ export default function MonthlyPrayerPage({ darkMode, toggleDarkMode }: MonthlyP
                       {(PRAYER_ORDER as PrayerKey[]).map((key) => (
                         <td
                           key={key}
-                          className={`py-2.5 px-1 text-sm tabular-nums ${
+                          className={`py-2.5 px-0.5 text-[13px] tabular-nums whitespace-nowrap ${
                             isToday ? "text-primary font-bold" : "text-foreground"
                           }`}
                         >

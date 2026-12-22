@@ -289,7 +289,7 @@ export default function MushafPage({
             السابقة
           </button>
           <span className="text-sm text-muted-foreground bg-card border border-border px-3 py-1.5 rounded-full">
-            صفحة {toArabicNum(page)} / {toArabicNum(604)}
+            صفحة <bdi dir="ltr" className="tabular-nums">{page} / {604}</bdi>
           </span>
           <button
             onClick={() => goTo(page + 1)}

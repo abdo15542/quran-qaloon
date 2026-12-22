@@ -99,7 +99,7 @@ export default function SharePreviewSheet({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl bg-card text-card-foreground shadow-2xl"
+        className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-card text-card-foreground shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

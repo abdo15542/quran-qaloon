@@ -1,54 +1,70 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect, useLayoutEffect, lazy, Suspense, type ComponentType } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { OfflineProvider } from "@/context/OfflineContext";
 import Home from "@/pages/Home";
-const SurahListPage = lazy(() => import("@/pages/SurahListPage"));
-const SurahPlayer = lazy(() => import("@/pages/SurahPlayer"));
-const Athkar = lazy(() => import("@/pages/Athkar"));
-const AthkarDetail = lazy(() => import("@/pages/AthkarDetail"));
-const SearchPage = lazy(() => import("@/pages/SearchPage"));
-const DownloadsPage = lazy(() => import("@/pages/DownloadsPage"));
-const TasbeehPage = lazy(() => import("@/pages/TasbeehPage"));
-const DuasPage = lazy(() => import("@/pages/DuasPage"));
-const RecitersList = lazy(() => import("@/pages/RecitersList"));
-const FavouritesPage = lazy(() => import("@/pages/FavouritesPage"));
-const JuzPage = lazy(() => import("@/pages/JuzPage"));
-const HizbPage = lazy(() => import("@/pages/HizbPage"));
-const MushafPage = lazy(() => import("@/pages/MushafPage"));
-const ReadingMode = lazy(() => import("@/pages/ReadingMode"));
-const WirdPage = lazy(() => import("@/pages/WirdPage"));
-const PrayerTimesPage = lazy(() => import("@/pages/PrayerTimesPage"));
-const StatsPage = lazy(() => import("@/pages/StatsPage"));
-const QiblaPage = lazy(() => import("@/pages/QiblaPage"));
-const AsmaAlHusnaPage = lazy(() => import("@/pages/AsmaAlHusnaPage"));
-const HifzPage = lazy(() => import("@/pages/HifzPage"));
-const AnalyticsPage = lazy(() => import("@/pages/AnalyticsPage"));
-const MutashabihatPage = lazy(() => import("@/pages/MutashabihatPage"));
-const TopicMapPage = lazy(() => import("@/pages/TopicMapPage"));
-const HifzTrainerPage = lazy(() => import("@/pages/HifzTrainerPage"));
-const CompareTafsirPage = lazy(() => import("@/pages/CompareTafsirPage"));
-const ProphetStoriesPage = lazy(() => import("@/pages/ProphetStoriesPage"));
-const DeepStatsPage = lazy(() => import("@/pages/DeepStatsPage"));
-const HifzPlanPage = lazy(() => import("@/pages/HifzPlanPage"));
-const HifzChallengePage = lazy(() => import("@/pages/HifzChallengePage"));
-const RuqyahPage = lazy(() => import("@/pages/RuqyahPage"));
-const TajweedLessonsPage = lazy(() => import("@/pages/TajweedLessonsPage"));
-const HijriCalendarPage = lazy(() => import("@/pages/HijriCalendarPage"));
-const KidsModePage = lazy(() => import("@/pages/KidsModePage"));
-const ReciterComparePage = lazy(() => import("@/pages/ReciterComparePage"));
-const WritingTestPage = lazy(() => import("@/pages/WritingTestPage"));
-const FadaelPage = lazy(() => import("@/pages/FadaelPage"));
-const MakharijPage = lazy(() => import("@/pages/MakharijPage"));
-const MonthlyPrayerPage = lazy(() => import("@/pages/MonthlyPrayerPage"));
-const TafsirSearchPage = lazy(() => import("@/pages/TafsirSearchPage"));
-const PlaylistsPage = lazy(() => import("@/pages/PlaylistsPage"));
-const TajweedDrillsPage = lazy(() => import("@/pages/TajweedDrillsPage"));
-const RevelationOrderPage = lazy(() => import("@/pages/RevelationOrderPage"));
-const KhatmaHistoryPage = lazy(() => import("@/pages/KhatmaHistoryPage"));
-const WaqfGuidePage = lazy(() => import("@/pages/WaqfGuidePage"));
+
+// تحميل صفحة منفصلة مع إعادة محاولة عند فشل جلب الحزمة (1.0.127):
+// فشل واحد كان يترك صفحة فارغة بلا أي واجهة خطأ.
+function lazyRetry<T extends { default: ComponentType<any> }>(
+  factory: () => Promise<T>
+) {
+  return lazy(async () => {
+    try {
+      return await factory();
+    } catch {
+      await new Promise((r) => setTimeout(r, 600));
+      return factory();
+    }
+  });
+}
+
+const SurahListPage = lazyRetry(() => import("@/pages/SurahListPage"));
+const SurahPlayer = lazyRetry(() => import("@/pages/SurahPlayer"));
+const Athkar = lazyRetry(() => import("@/pages/Athkar"));
+const AthkarDetail = lazyRetry(() => import("@/pages/AthkarDetail"));
+const SearchPage = lazyRetry(() => import("@/pages/SearchPage"));
+const DownloadsPage = lazyRetry(() => import("@/pages/DownloadsPage"));
+const TasbeehPage = lazyRetry(() => import("@/pages/TasbeehPage"));
+const DuasPage = lazyRetry(() => import("@/pages/DuasPage"));
+const RecitersList = lazyRetry(() => import("@/pages/RecitersList"));
+const FavouritesPage = lazyRetry(() => import("@/pages/FavouritesPage"));
+const JuzPage = lazyRetry(() => import("@/pages/JuzPage"));
+const HizbPage = lazyRetry(() => import("@/pages/HizbPage"));
+const MushafPage = lazyRetry(() => import("@/pages/MushafPage"));
+const ReadingMode = lazyRetry(() => import("@/pages/ReadingMode"));
+const WirdPage = lazyRetry(() => import("@/pages/WirdPage"));
+const PrayerTimesPage = lazyRetry(() => import("@/pages/PrayerTimesPage"));
+const StatsPage = lazyRetry(() => import("@/pages/StatsPage"));
+const QiblaPage = lazyRetry(() => import("@/pages/QiblaPage"));
+const AsmaAlHusnaPage = lazyRetry(() => import("@/pages/AsmaAlHusnaPage"));
+const HifzPage = lazyRetry(() => import("@/pages/HifzPage"));
+const AnalyticsPage = lazyRetry(() => import("@/pages/AnalyticsPage"));
+const MutashabihatPage = lazyRetry(() => import("@/pages/MutashabihatPage"));
+const TopicMapPage = lazyRetry(() => import("@/pages/TopicMapPage"));
+const HifzTrainerPage = lazyRetry(() => import("@/pages/HifzTrainerPage"));
+const CompareTafsirPage = lazyRetry(() => import("@/pages/CompareTafsirPage"));
+const ProphetStoriesPage = lazyRetry(() => import("@/pages/ProphetStoriesPage"));
+const DeepStatsPage = lazyRetry(() => import("@/pages/DeepStatsPage"));
+const HifzPlanPage = lazyRetry(() => import("@/pages/HifzPlanPage"));
+const HifzChallengePage = lazyRetry(() => import("@/pages/HifzChallengePage"));
+const RuqyahPage = lazyRetry(() => import("@/pages/RuqyahPage"));
+const TajweedLessonsPage = lazyRetry(() => import("@/pages/TajweedLessonsPage"));
+const HijriCalendarPage = lazyRetry(() => import("@/pages/HijriCalendarPage"));
+const KidsModePage = lazyRetry(() => import("@/pages/KidsModePage"));
+const ReciterComparePage = lazyRetry(() => import("@/pages/ReciterComparePage"));
+const WritingTestPage = lazyRetry(() => import("@/pages/WritingTestPage"));
+const FadaelPage = lazyRetry(() => import("@/pages/FadaelPage"));
+const MakharijPage = lazyRetry(() => import("@/pages/MakharijPage"));
+const MonthlyPrayerPage = lazyRetry(() => import("@/pages/MonthlyPrayerPage"));
+const TafsirSearchPage = lazyRetry(() => import("@/pages/TafsirSearchPage"));
+const PlaylistsPage = lazyRetry(() => import("@/pages/PlaylistsPage"));
+const TajweedDrillsPage = lazyRetry(() => import("@/pages/TajweedDrillsPage"));
+const RevelationOrderPage = lazyRetry(() => import("@/pages/RevelationOrderPage"));
+const KhatmaHistoryPage = lazyRetry(() => import("@/pages/KhatmaHistoryPage"));
+const WaqfGuidePage = lazyRetry(() => import("@/pages/WaqfGuidePage"));
 import NotFound from "@/pages/not-found";
 import BottomNav from "@/components/BottomNav";
 import { refreshLocationIfStale, ensurePrayerRemindersScheduled } from "@/data/prayer-times";
@@ -60,8 +76,9 @@ const queryClient = new QueryClient();
 // زمردي صغير — تظهر لجزء من الثانية فقط لأن الحزم داخل التطبيق.
 function PageFallback() {
   return (
-    <div className="min-h-[70vh] flex items-center justify-center" aria-label="جارٍ التحميل">
+    <div className="min-h-[70vh] flex flex-col items-center justify-center gap-3" aria-label="جارٍ التحميل">
       <div className="w-10 h-10 rounded-full border-[3px] border-emerald-700/20 border-t-emerald-700 animate-spin" />
+      <div className="text-sm font-bold text-muted-foreground">جارٍ التحميل…</div>
     </div>
   );
 }
@@ -90,9 +107,20 @@ function AppRoutes() {
   // ?ayah= are skipped: the player scrolls the target ayah into view
   // itself, and a parent scroll-to-top would override it.
   const [location] = useLocation();
+  // نحن من يدير موضع التمرير: منع استعادة المتصفح التلقائية التي
+  // كانت تُعيد الرئيسية منتصف الصفحة عند الرجوع إليها (1.0.127).
   useEffect(() => {
-    if (window.location.search.includes("ayah=")) return;
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+  }, []);
+  useLayoutEffect(() => {
+    // الرئيسية تفتح دائمًا من الأعلى، وأي صفحة بلا ?ayah= كذلك.
+    // روابط ?ayah= يمرّرها المشغّل بنفسه إلى الآية المطلوبة.
+    if (location !== "/" && window.location.search.includes("ayah=")) return;
     window.scrollTo(0, 0);
+    const raf = window.requestAnimationFrame(() => window.scrollTo(0, 0));
+    return () => window.cancelAnimationFrame(raf);
   }, [location]);
 
   // A long-press on a card link must not show the WebView's link-preview
@@ -126,6 +154,13 @@ useEffect(() => {
     void import("@/pages/SurahListPage");
     void import("@/pages/PrayerTimesPage");
     void import("@/pages/Athkar");
+    void import("@/pages/TasbeehPage");
+    void import("@/pages/DuasPage");
+    void import("@/pages/FavouritesPage");
+    void import("@/pages/HijriCalendarPage");
+    void import("@/pages/CompareTafsirPage");
+    void import("@/pages/RecitersList");
+    void import("@/pages/SurahPlayer");
   };
   if (idle) idle(run, { timeout: 4000 });
   else window.setTimeout(run, 2500);

@@ -170,7 +170,7 @@ export default function KidsModePage({ darkMode, toggleDarkMode }: KidsModePageP
           <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-3xl px-4 py-3">
             <Star className="w-7 h-7 text-amber-500 fill-amber-500" />
             <span className="font-arabic text-lg font-bold whitespace-nowrap">
-              نجومي: {toArabicNum(stars.length)} / {toArabicNum(TOTAL_SURAHS)}
+              نجومي: <bdi dir="ltr" className="tabular-nums">{stars.length} / {TOTAL_SURAHS}</bdi>
             </span>
           </div>
         </div>
@@ -266,7 +266,7 @@ export default function KidsModePage({ darkMode, toggleDarkMode }: KidsModePageP
                   <Sparkles className="w-5 h-5 text-amber-500" />
                   اضغط على الآية لإظهار كلمة
                   <span className="text-sm">
-                    ({toArabicNum(revealedCount)} / {toArabicNum(words.length)})
+                    (<bdi dir="ltr" className="tabular-nums">{revealedCount} / {words.length}</bdi>)
                   </span>
                 </div>
               ) : (

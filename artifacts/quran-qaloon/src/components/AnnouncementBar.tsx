@@ -63,7 +63,7 @@ export default function AnnouncementBar({ slim = false }: { slim?: boolean }) {
           </span>
           <div key={current.id} className="flex-1 min-w-0 animate-fade-up">
             <div className="font-bold text-[13px] text-foreground leading-snug truncate">{current.title}</div>
-            <div className="text-[11.5px] text-muted-foreground leading-snug truncate">{current.body}</div>
+            <div className="text-[11.5px] text-muted-foreground leading-snug line-clamp-2">{current.body}</div>
           </div>
           <div className="flex items-center gap-1 shrink-0">
             {visible.map((a, i) => (

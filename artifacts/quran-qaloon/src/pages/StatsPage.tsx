@@ -115,7 +115,7 @@ export default function StatsPage({ darkMode, toggleDarkMode }: StatsPageProps) 
       icon: <BookOpen className="w-5 h-5 text-primary" />,
       label: "المصحف",
       value: `صفحة ${toArabicNum(lastMushafPage)}`,
-      sub: `من ٦٠٢ — ${toArabicNum(mushafPct)}٪`,
+      sub: `من ٦٠٢ — ${mushafPct}٪`,
     },
     {
       icon: <WifiOff className="w-5 h-5 text-emerald-500" />,
@@ -174,7 +174,7 @@ export default function StatsPage({ darkMode, toggleDarkMode }: StatsPageProps) 
               />
             </div>
             <div className="flex justify-between mt-1.5 text-xs text-muted-foreground">
-              <span>{toArabicNum(khatmaPct)}٪ مكتمل</span>
+              <span>{khatmaPct}٪ مكتمل</span>
               <span>{toArabicNum(114 - totalCompleted)} سورة متبقية</span>
             </div>
           </div>
@@ -207,7 +207,7 @@ export default function StatsPage({ darkMode, toggleDarkMode }: StatsPageProps) 
                   <Link key={p.surahNumber} href={`/surah/${p.surahNumber}`}>
                     <div className="flex items-center justify-between py-2 border-b border-border last:border-b-0 cursor-pointer hover:text-primary transition-colors">
                       <span className="font-arabic text-sm text-foreground">{surah.name}</span>
-                      <span className="text-xs text-muted-foreground">{toArabicNum(pct)}٪ مكتمل</span>
+                      <span className="text-xs text-muted-foreground">{pct}٪ مكتمل</span>
                     </div>
                   </Link>
                 );

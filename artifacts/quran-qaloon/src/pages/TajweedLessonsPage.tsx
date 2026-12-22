@@ -150,7 +150,7 @@ export default function TajweedLessonsPage({
               تقدّمك في الدروس
             </span>
             <span className="text-sm text-muted-foreground tabular-nums">
-              {toArabicNum(doneCount)} / {toArabicNum(TOTAL_LESSONS)} درسًا
+              <bdi dir="ltr" className="tabular-nums">{doneCount} / {TOTAL_LESSONS}</bdi> درسًا
             </span>
           </div>
           <div className="h-2.5 bg-muted rounded-full overflow-hidden">

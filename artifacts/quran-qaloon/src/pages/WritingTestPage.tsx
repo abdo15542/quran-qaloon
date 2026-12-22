@@ -341,7 +341,7 @@ export default function WritingTestPage({ darkMode, toggleDarkMode }: Props) {
           <div className="bg-card border border-border rounded-3xl p-3 text-center">
             <div className="text-xs text-muted-foreground mb-1">كلمات صحيحة</div>
             <div className="font-arabic text-xl font-bold text-primary">
-              {toArabicNum(sessionCorrect)} / {toArabicNum(sessionTotal)}
+              <bdi dir="ltr" className="tabular-nums">{sessionCorrect} / {sessionTotal}</bdi>
             </div>
           </div>
           <div className="bg-card border border-border rounded-3xl p-3 text-center">
@@ -537,13 +537,13 @@ export default function WritingTestPage({ darkMode, toggleDarkMode }: Props) {
                     ? "هذه الآية الصحيحة — لم تُحتسب في الجلسة"
                     : result.perfect
                       ? "ممتاز! كتبتَ الآية كاملة صحيحة"
-                      : `أصبتَ ${toArabicNum(result.correct)} من ${toArabicNum(result.total)} كلمة (${toArabicNum(resultPct)}٪)`}
+                      : `أصبتَ ${toArabicNum(result.correct)} من ${toArabicNum(result.total)} كلمة (${resultPct}٪)`}
                 </span>
               </div>
               {sessionTotal > 0 && (
                 <div className="text-sm text-muted-foreground font-arabic">
-                  نتيجة الجلسة حتى الآن: {toArabicNum(sessionCorrect)} / {toArabicNum(sessionTotal)} كلمة
-                  ({toArabicNum(sessionPct)}٪) — {toArabicNum(sessionPerfect)} آية كاملة
+                  نتيجة الجلسة حتى الآن: <bdi dir="ltr" className="tabular-nums">{sessionCorrect} / {sessionTotal}</bdi> كلمة
+                  ({sessionPct}٪) — {toArabicNum(sessionPerfect)} آية كاملة
                 </div>
               )}
             </div>

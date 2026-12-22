@@ -252,7 +252,7 @@ const HeroWidget = memo(function HeroWidget() {
   return (
     <div
       className="relative rounded-[1.6rem] overflow-hidden shadow-[0_10px_24px_-16px_rgb(1_73_62/0.5)] mb-3 cursor-pointer select-none"
-      style={{ height: 170 }}
+      style={{ height: 176 }}
       onClick={() => hero && navigate(`/surah/${hero.surah}?ayah=${hero.ayah}`)}
       onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => {
@@ -272,53 +272,61 @@ const HeroWidget = memo(function HeroWidget() {
       <div className="hero-kenburns absolute inset-0">
         <MosqueSunsetScene />
       </div>
-      <div className="relative h-full flex flex-col items-center px-5 pt-3 pb-7 text-center">
-        <div key={heroIndex} className="hero-verse-in flex flex-col items-center min-h-[104px]">
-          <div
-            className="quran-text"
-            dir="rtl"
-            style={{
-              color: "#123B33",
-              fontSize:
-                hero && hero.text.length > 90
-                  ? "1.12rem"
-                  : hero && hero.text.length > 38
-                    ? "1.32rem"
-                    : "1.75rem",
-              lineHeight: 2.05,
-              textShadow:
-                "0 0 14px rgba(255,248,225,0.95), 0 1px 3px rgba(255,248,225,0.9)",
+      {/* مناطق ثابتة (1.0.127): الآية في منطقة السماء بعيدًا عن
+          المئذنتين، والمرجع والتاريخ في صف واحد أسفلها، والنقاط
+          في الأسفل — لا تراكب مهما طالت الآية أو تحرك المشهد. */}
+      <div className="absolute inset-x-0 top-0 flex items-center justify-center px-16 pt-2" style={{ height: 112 }}>
+        <div
+          key={heroIndex}
+          className="hero-verse-in quran-text text-center rounded-[2rem] px-3 py-1"
+          dir="rtl"
+          style={{
+            color: "#123B33",
+            fontSize:
+              hero && hero.text.length > 90
+                ? "1.02rem"
+                : hero && hero.text.length > 38
+                  ? "1.22rem"
+                  : "1.55rem",
+            lineHeight: 1.95,
+            background:
+              "radial-gradient(ellipse 90% 100% at 50% 50%, rgba(255,248,225,0.82) 0%, rgba(255,248,225,0.45) 55%, rgba(255,248,225,0) 78%)",
+            textShadow: "0 1px 2px rgba(255,248,225,0.9)",
+          }}
+        >
+          {hero ? `﴿ ${hero.text} ﴾` : "﴿ … ﴾"}
+        </div>
+      </div>
+      <div className="absolute inset-x-0 bottom-8 flex items-center justify-center gap-2 px-3">
+        <span
+          className="text-[12.5px] font-bold px-2.5 py-0.5 rounded-full text-white shrink-0"
+          style={{ background: "rgba(6,63,53,0.72)" }}
+        >
+          {hero ? `[${hero.surahName}: ${toArabicNum(hero.ayah)}]` : "…"}
+        </span>
+        <span
+          className="text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full bg-white/80 truncate"
+          style={{ color: "#5B4636" }}
+        >
+          {formatHijriDate(new Date())} — {activeLoc.label}
+        </span>
+      </div>
+      <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5">
+        {(heroSlides.length ? heroSlides : HERO_VERSES).map((_, i) => (
+          <button
+            key={i}
+            aria-label={`الآية ${i + 1}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setHeroIndex(i);
             }}
-          >
-            {hero ? `﴿ ${hero.text} ﴾` : "﴿ … ﴾"}
-          </div>
-          <div className="text-[13px] font-bold mt-0.5" style={{ color: "#5B4636" }}>
-            {hero ? `[${hero.surahName}: ${toArabicNum(hero.ayah)}]` : ""}
-          </div>
-          <div
-            className="text-[11.5px] font-semibold mt-1 px-2.5 py-0.5 rounded-full bg-white/70"
-            style={{ color: "#5B4636" }}
-          >
-            {formatHijriDate(new Date())} — {activeLoc.label}
-          </div>
-        </div>
-        <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5">
-          {(heroSlides.length ? heroSlides : HERO_VERSES).map((_, i) => (
-            <button
-              key={i}
-              aria-label={`الآية ${i + 1}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                setHeroIndex(i);
-              }}
-              className={`h-2 rounded-full transition-[width,background-color] duration-300 ${
-                i === heroIndex % Math.max(heroSlides.length, 1)
-                  ? "w-5 bg-white shadow"
-                  : "w-2 bg-white/55"
-              }`}
-            />
-          ))}
-        </div>
+            className={`h-2 rounded-full transition-[width,background-color] duration-300 ${
+              i === heroIndex % Math.max(heroSlides.length, 1)
+                ? "w-5 bg-white shadow"
+                : "w-2 bg-white/55"
+            }`}
+          />
+        ))}
       </div>
     </div>
   );
@@ -584,7 +592,7 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
         <div className="grid grid-cols-3 gap-2.5 mb-4">
           {tiles.map(({ label, icon: Icon, color, href, action }) => {
             const inner = (
-              <div className="bg-card border border-border rounded-[1.4rem] shadow-[0_4px_12px_-8px_rgb(1_73_62/0.35)] h-[82px] flex flex-col items-center justify-center gap-1.5 px-1 cursor-pointer active:scale-[0.96] transition-transform">
+              <div className="bg-card border border-border rounded-[1.4rem] shadow-[0_4px_12px_-8px_rgb(1_73_62/0.35)] h-[76px] flex flex-col items-center justify-center gap-1 px-1 cursor-pointer active:scale-[0.96] transition-transform">
                 <Icon className="w-9 h-9" style={{ color }} strokeWidth={1.9} />
                 <span className="text-[13px] font-bold text-foreground leading-tight text-center">
                   {label}
@@ -665,7 +673,7 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
             </div>
 
             {/* الأقسام */}
-            <div className="flex-1 overflow-y-auto px-3 py-3">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3" style={{ WebkitOverflowScrolling: "touch", transform: "translateZ(0)" }}>
               {drawerGroups.map((group) => (
                 <div key={group.title} className="mb-4">
                   <div className="section-label text-sm px-1.5 mb-1.5">{group.title}</div>
@@ -721,7 +729,7 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
                     </span>
                     <span className="flex-1 text-[14.5px] font-bold text-foreground">حول التطبيق</span>
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                      الإصدار 1.0.126
+                      الإصدار 1.0.127
                     </span>
                   </div>
                 </div>
