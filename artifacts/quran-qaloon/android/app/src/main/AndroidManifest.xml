@@ -68,6 +68,10 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- In-app update (1.0.131): install the downloaded newer release
+         over the current app. The user grants «السماح من هذا المصدر»
+         once in system settings; no silent installs. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Exact alarms (Android 12+): without this, AlarmManager falls
          back to INEXACT alarms and Doze can delay or skip the adhan —
@@ -85,3 +89,4 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 </manifest>
+

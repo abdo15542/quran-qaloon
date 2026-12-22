@@ -18,6 +18,13 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "auto-theme-1131",
+    kind: "news",
+    title: "مظهر تلقائي وخلفيات جديدة كل يوم",
+    body: "التطبيق يعرف النهار من الليل وحده، وبطاقة الآية بخلفيات دينية تتجدد يوميًا. وعند صدور تحديث سيظهر إشعاره هنا في هذا الشريط.",
+    expiresAt: "2027-01-22",
+  },
+  {
     id: "home-1125",
     kind: "news",
     title: "رئيسية جديدة",

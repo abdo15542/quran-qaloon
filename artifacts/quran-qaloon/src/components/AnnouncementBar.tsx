@@ -1,8 +1,13 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { useLocation } from "wouter";
-import { Bell, ChevronLeft, Lightbulb, Megaphone } from "lucide-react";
+import { Bell, ChevronLeft, Download, Lightbulb, Megaphone, RefreshCw, X } from "lucide-react";
 import { getActiveAnnouncements, type Announcement, type AnnouncementKind } from "@/data/announcements";
 import AnnouncementDetailSheet from "@/components/AnnouncementDetailSheet";
+import {
+  getCurrentUpdate, subscribeUpdate, downloadAndInstallUpdate,
+  installDownloadedUpdate, openInstallPermissionSettings,
+  type UpdateInfo, type DownloadState,
+} from "@/lib/appUpdate";
 
 function kindIcon(kind: AnnouncementKind) {
   if (kind === "news") return <Megaphone className="w-5 h-5 text-white" />;
@@ -30,17 +35,127 @@ function kindTint(kind: AnnouncementKind) {
  * - زر السهم يتنقّل بين الأخبار، والنقاط توضح موضعك، مع حركة ناعمة عند التبديل.
  * تختفي اللوحة كليًا فقط عند عدم وجود أخبار نشطة.
  */
+
+/**
+ * ورقة التحديث (1.0.131): ضغطة واحدة تحمّل الإصدار الجديد وتثبّته
+ * فوق الحالي. أول مرة قد يطلب أندرويد «السماح من هذا المصدر» —
+ * نشرحها بالعربية ونفتح شاشتها، ثم يُثبَّت المحمَّل دون إعادة تحميل.
+ */
+function UpdateSheet({ update, onClose }: { update: UpdateInfo; onClose: () => void }) {
+  const [state, setState] = useState<DownloadState | null>(null);
+  const busy = state?.phase === "downloading";
+  return (
+    <div className="fixed inset-0 z-[70] flex items-end justify-center" role="dialog" aria-label="تحديث جديد">
+      <div className="absolute inset-0 bg-black/45" onClick={busy ? undefined : onClose} />
+      <div className="sheet-up relative w-full max-w-md bg-background rounded-t-[1.8rem] px-5 pt-4 shadow-2xl"
+        style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom, 0px))" }}>
+        <div className="flex items-start gap-3">
+          <span className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 text-white"
+            style={{ background: "linear-gradient(135deg,#0A7D5C,#01493E)" }}>
+            <Download className="w-5 h-5" />
+          </span>
+          <div className="flex-1 min-w-0">
+            <div className="font-extrabold text-[16px] text-foreground">
+              تحديث جديد {update.versionName} متاح
+            </div>
+            <div className="text-[13px] text-muted-foreground leading-relaxed mt-0.5">
+              اضغط الزر فيُحمَّل التحديث ويُثبَّت فوق نسختك الحالية مباشرة —
+              دون حذف التطبيق ودون فقدان أي شيء.
+            </div>
+          </div>
+          <button onClick={onClose} disabled={busy} aria-label="إغلاق"
+            className="p-2 rounded-full hover:bg-muted transition-colors disabled:opacity-40">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {state?.phase === "downloading" && (
+          <div className="mt-4">
+            <div className="flex items-center justify-between text-[12.5px] font-bold text-foreground mb-1.5">
+              <span>جارٍ تحميل التحديث…</span>
+              <span className="tabular-nums">{state.percent}٪</span>
+            </div>
+            <div className="h-2.5 rounded-full bg-muted overflow-hidden">
+              <div className="h-full rounded-full transition-[width] duration-300"
+                style={{ width: `${state.percent}%`, background: "linear-gradient(90deg,#0A7D5C,#01493E)" }} />
+            </div>
+          </div>
+        )}
+
+        {state?.phase === "needs-permission" && (
+          <div className="mt-4 rounded-2xl border border-amber-500/50 bg-amber-400/15 px-4 py-3 text-[13px] leading-relaxed text-foreground">
+            تم تحميل التحديث. أول مرة فقط: فعّل «السماح من هذا المصدر» لترتيل ليبيا
+            في الشاشة التي فُتحت لك، ثم ارجع واضغط «ثبّت الآن».
+          </div>
+        )}
+        {state?.phase === "installing" && (
+          <div className="mt-4 rounded-2xl border border-emerald-500/50 bg-emerald-500/10 px-4 py-3 text-[13px] leading-relaxed text-foreground">
+            بدأ التثبيت — أكمل من شاشة أندرويد التي ظهرت لك.
+          </div>
+        )}
+        {state?.phase === "error" && (
+          <div className="mt-4 rounded-2xl border border-destructive/50 bg-destructive/10 px-4 py-3 text-[13px] leading-relaxed text-foreground">
+            {state.message}
+          </div>
+        )}
+
+        <div className="mt-4 flex gap-2.5">
+          {state?.phase === "needs-permission" ? (
+            <>
+              <button onClick={() => void installDownloadedUpdate(setState)}
+                className="flex-1 py-3 rounded-2xl font-extrabold text-white text-[15px] active:scale-[0.98] transition-transform"
+                style={{ background: "linear-gradient(135deg,#0A7D5C,#01493E)" }}>
+                ثبّت الآن
+              </button>
+              <button onClick={() => void openInstallPermissionSettings()}
+                className="px-4 py-3 rounded-2xl font-bold border border-border bg-card text-foreground text-[14px] active:scale-[0.98] transition-transform">
+                فتح الإعدادات
+              </button>
+            </>
+          ) : (
+            <button
+              disabled={busy || state?.phase === "installing"}
+              onClick={() => void downloadAndInstallUpdate(update, setState)}
+              className="flex-1 py-3 rounded-2xl font-extrabold text-white text-[15px] active:scale-[0.98] transition-transform disabled:opacity-60 flex items-center justify-center gap-2"
+              style={{ background: "linear-gradient(135deg,#0A7D5C,#01493E)" }}>
+              {state?.phase === "error" ? <><RefreshCw className="w-4 h-4" /> إعادة المحاولة</>
+                : busy ? "جارٍ التحميل…"
+                : <><Download className="w-4 h-4" /> حمّل وثبّت الآن</>}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function AnnouncementBar({ slim = false }: { slim?: boolean }) {
   const [, navigate] = useLocation();
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<Announcement | null>(null);
+  const [updateOpen, setUpdateOpen] = useState(false);
+  // إشعار التحديث (1.0.131) يتصدر الشريط دائمًا عند توفر إصدار أحدث.
+  const update = useSyncExternalStore(subscribeUpdate, getCurrentUpdate, getCurrentUpdate);
 
-  const visible = useMemo(() => getActiveAnnouncements(), []);
+  const visible = useMemo<Announcement[]>(() => {
+    const items = getActiveAnnouncements();
+    if (!update) return items;
+    return [
+      {
+        id: "app-update",
+        kind: "news" as const,
+        title: `🔔 تحديث جديد ${update.versionName} متاح`,
+        body: "اضغط هنا ليُحمَّل ويُثبَّت فوق نسختك الحالية فورًا.",
+      },
+      ...items,
+    ];
+  }, [update]);
   if (visible.length === 0) return null;
   const current = visible[index % visible.length];
 
   const open = () => {
-    if (current.link) navigate(current.link);
+    if (current.id === "app-update") setUpdateOpen(true);
+    else if (current.link) navigate(current.link);
     else setSelected(current);
   };
 
@@ -91,6 +206,9 @@ export default function AnnouncementBar({ slim = false }: { slim?: boolean }) {
         {selected && (
           <AnnouncementDetailSheet announcement={selected} onClose={() => setSelected(null)} />
         )}
+        {updateOpen && update && (
+          <UpdateSheet update={update} onClose={() => setUpdateOpen(false)} />
+        )}
       </>
     );
   }
@@ -139,6 +257,9 @@ export default function AnnouncementBar({ slim = false }: { slim?: boolean }) {
       </div>
       {selected && (
         <AnnouncementDetailSheet announcement={selected} onClose={() => setSelected(null)} />
+      )}
+      {updateOpen && update && (
+        <UpdateSheet update={update} onClose={() => setUpdateOpen(false)} />
       )}
     </>
   );

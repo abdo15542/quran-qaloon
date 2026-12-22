@@ -5,7 +5,7 @@ import {
   ScrollText, Download, Users, ListMusic, Brain, Eye, CalendarCheck,
   Trophy, PenLine, GraduationCap, Target, Mic, Baby, BarChart3,
   ChartLine, History, Languages, Share2, Copy, Pause, ShieldCheck,
-  CalendarClock, ListOrdered, Quote, Play,
+  CalendarClock, ListOrdered, Quote, Play, SunMoon,
 } from "lucide-react";
 import { SURAHS } from "@/data/surahs";
 import { getVerseOfDay } from "@/data/verse-of-day";
@@ -23,12 +23,17 @@ import { refreshAfterPrayerAthkar } from "@/hooks/useAthkarReminders";
 import { Capacitor } from "@capacitor/core";
 import { getLastJamahiriyaPage } from "@/data/jamahiriya";
 import AnnouncementBar from "@/components/AnnouncementBar";
+import { HeroSceneArt, HERO_SCENE_RENDER } from "@/components/HeroScenes";
+import { heroScenesForDate } from "@/lib/heroDaily";
+import type { ThemeMode } from "@/lib/theme";
 import { shareText } from "@/lib/shareText";
 import { Link, useLocation } from "wouter";
 
 interface HomeProps {
   darkMode: boolean;
   toggleDarkMode: () => void;
+  themeMode: ThemeMode;
+  onThemeModeChange: (mode: ThemeMode) => void;
 }
 
 function toArabicNum(n: number): string {
@@ -50,184 +55,10 @@ function AppEmblem({ size = 40 }: { size?: number }) {
 }
 
 /**
- * خلفيات ودجت الآية (1.0.130): ستة مشاهد مرسومة بـ SVG داخل الكود —
- * غروب، ليل بنجوم وهلال، فجر وردي، نهار أزرق، شفق بنفسجي، ليل
- * زمردي — تتبدل مع الآيات بتلاشٍ ناعم، تعمل دون إنترنت، ولون نص
- * الآية وخلفته يتكيفان مع كل مشهد ليبقى مقروءًا.
+ * خلفيات ودجت الآية (1.0.131): ستة عشر مشهدًا دينيًا مرسومًا
+ * (HeroScenes) تُختار ستة منها كل يوم بترتيب جديد (heroDaily) —
+ * خلفيات جديدة كل يوم، لا مشهد المسجد وحده.
  */
-interface HeroSceneDef {
-  sky: [string, string, string, string];
-  sun?: { cx: number; cy: number; r: number; core: string; glow: string };
-  moon?: { cx: number; cy: number };
-  stars?: boolean;
-  clouds: string;
-  cloudOpacity: number;
-  birds: string;
-  horizon: string;
-  mosque: string;
-  trees: string;
-  dark: boolean;
-}
-const HERO_SCENES: HeroSceneDef[] = [
-  { // غروب ذهبي
-    sky: ["#BFE3F2", "#FDE9C8", "#F7B267", "#E8835A"],
-    sun: { cx: 322, cy: 118, r: 21, core: "#FFF3C4", glow: "#FFE9A8" },
-    clouds: "#FFFFFF", cloudOpacity: 0.55, birds: "#5B4636",
-    horizon: "#8A5A44", mosque: "#063F35", trees: "#052E27", dark: false,
-  },
-  { // ليل بنجوم وهلال
-    sky: ["#0B1D3A", "#14294F", "#1D3A5F", "#274B73"],
-    moon: { cx: 322, cy: 44 }, stars: true,
-    clouds: "#9DB8D9", cloudOpacity: 0.16, birds: "#0B1D3A",
-    horizon: "#12283F", mosque: "#04141F", trees: "#020D14", dark: true,
-  },
-  { // فجر وردي
-    sky: ["#A99BE0", "#F0A6C0", "#F78FA7", "#EE6E7E"],
-    sun: { cx: 78, cy: 122, r: 19, core: "#FFF0E6", glow: "#FFD9C4" },
-    clouds: "#FFF2F5", cloudOpacity: 0.6, birds: "#7A4A5A",
-    horizon: "#8A4A63", mosque: "#14332F", trees: "#0E2E2A", dark: false,
-  },
-  { // نهار أزرق صافٍ
-    sky: ["#7EC8F2", "#A8DCF7", "#D6F0FB", "#EEF9FF"],
-    sun: { cx: 330, cy: 38, r: 17, core: "#FFFBEA", glow: "#FFF3B0" },
-    clouds: "#FFFFFF", cloudOpacity: 0.9, birds: "#2E5A74",
-    horizon: "#7FA8B8", mosque: "#0A4A3E", trees: "#06382F", dark: false,
-  },
-  { // شفق بنفسجي
-    sky: ["#3B2A63", "#6B3E7E", "#B0536B", "#E8845F"],
-    sun: { cx: 200, cy: 132, r: 24, core: "#FFE3C2", glow: "#FFB37E" },
-    stars: true,
-    clouds: "#E8C9E0", cloudOpacity: 0.28, birds: "#2A1D47",
-    horizon: "#4A2F52", mosque: "#140E2E", trees: "#0D0820", dark: true,
-  },
-  { // ليل زمردي
-    sky: ["#04231E", "#06382F", "#0A4A3E", "#0E5C4C"],
-    moon: { cx: 76, cy: 42 }, stars: true,
-    clouds: "#BFE8D9", cloudOpacity: 0.14, birds: "#04231E",
-    horizon: "#06302A", mosque: "#02150F", trees: "#010D09", dark: true,
-  },
-];
-const HERO_STARS: Array<[number, number, number]> = [
-  [30, 26, 1.6], [72, 14, 1.2], [118, 34, 1.8], [160, 18, 1.1], [205, 40, 1.5],
-  [248, 22, 1.2], [292, 52, 1.4], [352, 20, 1.7], [382, 64, 1.2], [96, 58, 1.1],
-  [226, 66, 1.0], [140, 70, 1.0], [44, 84, 1.1], [366, 96, 1.0],
-];
-
-function HeroScene({ scene, index }: { scene: HeroSceneDef; index: number }) {
-  const skyId = `heroSky${index}`;
-  const sunId = `heroSun${index}`;
-  return (
-    <svg
-      viewBox="0 0 400 200"
-      preserveAspectRatio="xMidYMid slice"
-      className="absolute inset-0 w-full h-full"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={skyId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={scene.sky[0]} />
-          <stop offset="42%" stopColor={scene.sky[1]} />
-          <stop offset="72%" stopColor={scene.sky[2]} />
-          <stop offset="100%" stopColor={scene.sky[3]} />
-        </linearGradient>
-        {scene.sun && (
-          <radialGradient id={sunId} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={scene.sun.core} />
-            <stop offset="55%" stopColor={scene.sun.glow} stopOpacity="0.9" />
-            <stop offset="100%" stopColor={scene.sun.glow} stopOpacity="0" />
-          </radialGradient>
-        )}
-      </defs>
-      <rect width="400" height="200" fill={`url(#${skyId})`} />
-      {scene.stars && (
-        <g fill="#FFF6D8">
-          {HERO_STARS.map(([x, y, r], i) => (
-            <circle key={i} cx={x} cy={y} r={r} opacity={0.55 + (i % 4) * 0.12} />
-          ))}
-        </g>
-      )}
-      {scene.sun && (
-        <>
-          <circle cx={scene.sun.cx} cy={scene.sun.cy} r={scene.sun.r * 2.8} fill={`url(#${sunId})`} />
-          <circle cx={scene.sun.cx} cy={scene.sun.cy} r={scene.sun.r} fill={scene.sun.core} opacity="0.95" />
-        </>
-      )}
-      {scene.moon && (
-        <g>
-          <defs>
-            <mask id={`heroMoon${index}`}>
-              <rect width="400" height="200" fill="black" />
-              <circle cx={scene.moon.cx} cy={scene.moon.cy} r="17" fill="white" />
-              <circle cx={scene.moon.cx + 9} cy={scene.moon.cy - 5} r="14.5" fill="black" />
-            </mask>
-          </defs>
-          <circle cx={scene.moon.cx} cy={scene.moon.cy} r="30" fill="#F2CE6B" opacity="0.14" />
-          <circle cx={scene.moon.cx} cy={scene.moon.cy} r="17" fill="#F7E7B4" mask={`url(#heroMoon${index})`} />
-        </g>
-      )}
-      <g fill={scene.clouds} opacity={scene.cloudOpacity}>
-        <ellipse cx="70" cy="42" rx="42" ry="9" />
-        <ellipse cx="104" cy="34" rx="28" ry="7" />
-        <ellipse cx="300" cy="30" rx="46" ry="8" />
-        <ellipse cx="196" cy="52" rx="34" ry="6" opacity="0.7" />
-      </g>
-      {!scene.dark && (
-        <g stroke={scene.birds} strokeWidth="1.6" fill="none" strokeLinecap="round" opacity="0.75">
-          <path d="M52 66q5-5 10 0q5-5 10 0" />
-          <path d="M84 78q4-4 8 0q4-4 8 0" />
-          <path d="M330 58q4-4 8 0q4-4 8 0" />
-        </g>
-      )}
-      <path
-        d="M0 168 L0 150 L26 150 L26 138 L40 138 L40 150 L64 150 L64 142 L96 142 L96 152 L128 152 L128 144 L160 144 L160 154 L240 154 L240 144 L272 144 L272 152 L304 152 L304 142 L336 142 L336 150 L362 150 L362 140 L378 140 L378 150 L400 150 L400 168 Z"
-        fill={scene.horizon}
-        opacity="0.45"
-      />
-      <g fill={scene.mosque}>
-        <rect x="330" y="86" width="9" height="86" />
-        <rect x="325" y="104" width="19" height="5" rx="2" />
-        <rect x="326" y="126" width="17" height="5" rx="2" />
-        <path d="M334.5 62 L342 86 L327 86 Z" />
-        <rect x="333.6" y="52" width="1.8" height="12" />
-        <rect x="61" y="86" width="9" height="86" />
-        <rect x="56" y="104" width="19" height="5" rx="2" />
-        <rect x="57" y="126" width="17" height="5" rx="2" />
-        <path d="M65.5 62 L73 86 L58 86 Z" />
-        <rect x="64.6" y="52" width="1.8" height="12" />
-        <path d="M96 172 v-22 a24 24 0 0 1 48 0 v22 Z" />
-        <path d="M256 172 v-22 a24 24 0 0 1 48 0 v22 Z" />
-        <rect x="118.8" y="118" width="2.4" height="10" />
-        <rect x="278.8" y="118" width="2.4" height="10" />
-        <path d="M148 172 v-26 a52 46 0 0 1 104 0 v26 Z" />
-        <path d="M200 96 c3 6 3 10 0 14 c-3-4-3-8 0-14Z" />
-        <rect x="198.8" y="80" width="2.4" height="18" />
-        <rect x="84" y="158" width="232" height="20" />
-        <rect x="40" y="168" width="320" height="14" />
-      </g>
-      <g fill="#F2CE6B">
-        <path d="M203.5 72a6 6 0 1 0 4.4 9.8 7.2 7.2 0 0 1-4.4-9.8Z" />
-        <path d="M68.6 44a4.4 4.4 0 1 0 3.2 7.2 5.3 5.3 0 0 1-3.2-7.2Z" />
-        <path d="M337.6 44a4.4 4.4 0 1 0 3.2 7.2 5.3 5.3 0 0 1-3.2-7.2Z" />
-      </g>
-      <g fill="#F2CE6B" opacity="0.95">
-        <path d="M192 178 v-9 a8 8 0 0 1 16 0 v9 Z" />
-        <path d="M158 178 v-7 a6 6 0 0 1 12 0 v7 Z" />
-        <path d="M230 178 v-7 a6 6 0 0 1 12 0 v7 Z" />
-        <path d="M112 178 v-6 a5 5 0 0 1 10 0 v6 Z" />
-        <path d="M278 178 v-6 a5 5 0 0 1 10 0 v6 Z" />
-        <circle cx="65.5" cy="118" r="2.4" />
-        <circle cx="334.5" cy="118" r="2.4" />
-      </g>
-      <g fill={scene.trees}>
-        <path d="M0 200 v-16 q30-12 62-4 q40-10 84 0 q54-10 108 0 q54-10 84 0 q34-8 62 2 v18 Z" />
-        <circle cx="26" cy="178" r="13" />
-        <circle cx="374" cy="176" r="15" />
-        <circle cx="348" cy="184" r="10" />
-        <circle cx="52" cy="186" r="9" />
-      </g>
-    </svg>
-  );
-}
 
 /* آيات بطاقة الويدج: تُقرأ من النص المضمّن برواية قالون، لا تُكتب يدويًا. */
 const HERO_VERSES: Array<[number, number]> = [
@@ -320,6 +151,9 @@ const HeroWidget = memo(function HeroWidget() {
     }).filter((v) => v.text);
   }, [quran]);
   const hero = heroSlides[heroIndex % Math.max(heroSlides.length, 1)];
+  // مشاهد اليوم الستة — تتجدد كل يوم (1.0.131).
+  const dailyScenes = useMemo(() => heroScenesForDate(new Date()), []);
+  const activeScene = HERO_SCENE_RENDER[dailyScenes[heroIndex % dailyScenes.length]];
 
   useEffect(() => {
     if (heroSlides.length < 2) return;
@@ -350,14 +184,14 @@ const HeroWidget = memo(function HeroWidget() {
       aria-label="آية — اضغط للانتقال إليها"
     >
       <div className="hero-kenburns absolute inset-0">
-        {HERO_SCENES.map((scene, i) => (
+        {dailyScenes.map((sceneId, i) => (
           <div
-            key={i}
+            key={sceneId}
             className="absolute inset-0 transition-opacity duration-[900ms] ease-in-out"
-            style={{ opacity: i === heroIndex % HERO_SCENES.length ? 1 : 0 }}
+            style={{ opacity: i === heroIndex % dailyScenes.length ? 1 : 0 }}
             aria-hidden="true"
           >
-            <HeroScene scene={scene} index={i} />
+            <HeroSceneArt id={sceneId} uid={`hero${i}-`} />
           </div>
         ))}
       </div>
@@ -370,7 +204,7 @@ const HeroWidget = memo(function HeroWidget() {
           className="hero-verse-in quran-text text-center rounded-[2rem] px-3 py-1"
           dir="rtl"
           style={{
-            color: HERO_SCENES[heroIndex % HERO_SCENES.length].dark ? "#F7EFDA" : "#123B33",
+            color: activeScene.dark ? "#F7EFDA" : "#123B33",
             fontSize:
               hero && hero.text.length > 90
                 ? "1.02rem"
@@ -378,10 +212,10 @@ const HeroWidget = memo(function HeroWidget() {
                   ? "1.22rem"
                   : "1.55rem",
             lineHeight: 1.95,
-            background: HERO_SCENES[heroIndex % HERO_SCENES.length].dark
+            background: activeScene.dark
               ? "radial-gradient(ellipse 90% 100% at 50% 50%, rgba(4,20,28,0.55) 0%, rgba(4,20,28,0.30) 55%, rgba(4,20,28,0) 78%)"
               : "radial-gradient(ellipse 90% 100% at 50% 50%, rgba(255,248,225,0.82) 0%, rgba(255,248,225,0.45) 55%, rgba(255,248,225,0) 78%)",
-            textShadow: HERO_SCENES[heroIndex % HERO_SCENES.length].dark
+            textShadow: activeScene.dark
               ? "0 1px 3px rgba(0,0,0,0.8)"
               : "0 1px 2px rgba(255,248,225,0.9)",
             transition: "color 0.6s ease",
@@ -553,7 +387,7 @@ const VerseOfDayCard = memo(function VerseOfDayCard() {
   );
 });
 
-export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
+export default function Home({ darkMode, themeMode, onThemeModeChange }: HomeProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const { totalCompleted, isKhatmaComplete } = useKhatma();
@@ -830,24 +664,48 @@ export default function Home({ darkMode, toggleDarkMode }: HomeProps) {
               <div className="mb-2">
                 <div className="section-label text-sm px-1.5 mb-1.5">التطبيق</div>
                 <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-[0_4px_12px_-8px_rgb(1_73_62/0.3)]">
-                  <button
-                    onClick={toggleDarkMode}
-                    className="w-full flex items-center gap-3 px-3.5 py-2.5 text-right hover:bg-muted/60 active:bg-muted transition-colors"
-                  >
-                    <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#4755691F", color: "#475569" }}>
-                      {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-                    </span>
-                    <span className="flex-1 text-[14.5px] font-bold text-foreground">
-                      {darkMode ? "الوضع النهاري" : "الوضع الليلي"}
-                    </span>
-                  </button>
+                  <div className="px-3.5 py-2.5">
+                    <div className="flex items-center gap-3">
+                      <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#4755691F", color: "#475569" }}>
+                        <SunMoon className="w-5 h-5" />
+                      </span>
+                      <span className="flex-1 text-[14.5px] font-bold text-foreground">المظهر</span>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                        {darkMode ? "ليلي الآن" : "نهاري الآن"}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5 mt-2.5" role="radiogroup" aria-label="المظهر">
+                      {([
+                        { mode: "auto" as ThemeMode, label: "تلقائي", icon: SunMoon },
+                        { mode: "light" as ThemeMode, label: "نهاري", icon: Sun },
+                        { mode: "dark" as ThemeMode, label: "ليلي", icon: Moon },
+                      ]).map(({ mode, label, icon: Icon }) => (
+                        <button
+                          key={mode}
+                          role="radio"
+                          aria-checked={themeMode === mode}
+                          onClick={() => onThemeModeChange(mode)}
+                          className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-bold border transition-colors active:scale-[0.97] ${
+                            themeMode === mode
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "bg-muted/50 text-foreground border-border"
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" /> {label}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="text-[11.5px] text-muted-foreground mt-2 leading-relaxed">
+                      التلقائي: نهاري من الشروق إلى المغرب، وليلي في الليل — حسب موقعك.
+                    </div>
+                  </div>
                   <div className="flex items-center gap-3 px-3.5 py-2.5 border-t border-border/70">
                     <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#01493E1F", color: "#01493E" }}>
                       <Quote className="w-5 h-5" />
                     </span>
                     <span className="flex-1 text-[14.5px] font-bold text-foreground">حول التطبيق</span>
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                      الإصدار 1.0.130
+                      الإصدار 1.0.131
                     </span>
                   </div>
                 </div>

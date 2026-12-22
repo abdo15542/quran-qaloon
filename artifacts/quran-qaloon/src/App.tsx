@@ -68,6 +68,8 @@ const WaqfGuidePage = lazyRetry(() => import("@/pages/WaqfGuidePage"));
 import NotFound from "@/pages/not-found";
 import BottomNav from "@/components/BottomNav";
 import { refreshLocationIfStale, ensurePrayerRemindersScheduled } from "@/data/prayer-times";
+import { getThemeMode, setThemeMode, resolveDark, type ThemeMode } from "@/lib/theme";
+import { checkForUpdate } from "@/lib/appUpdate";
 
 const queryClient = new QueryClient();
 
@@ -84,22 +86,50 @@ function PageFallback() {
 }
 
 function AppRoutes() {
-  const [darkMode, setDarkMode] = useState(() => {
-    if (typeof window !== "undefined") {
-      return window.matchMedia("(prefers-color-scheme: dark)").matches;
-    }
-    return false;
-  });
+  // المظهر (1.0.131): تلقائي افتراضيًا — نهاري من الشروق إلى المغرب
+  // وليلي فيما عداه بموقع المستخدم — أو نهاري/ليلي ثابت باختياره من
+  // قائمة الثلاث شرطات. ينقلب حيًّا عند عبور الحد والتطبيق مفتوح،
+  // وعند العودة إليه من الخلفية.
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(() => getThemeMode());
+  const [darkMode, setDarkMode] = useState<boolean>(() => resolveDark(getThemeMode()));
 
   useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
+    document.documentElement.classList.toggle("dark", darkMode);
   }, [darkMode]);
 
-  const toggleDarkMode = () => setDarkMode((d) => !d);
+  useEffect(() => {
+    const apply = () => setDarkMode(resolveDark(themeMode));
+    apply();
+    const t = window.setInterval(apply, 30000);
+    const onVisible = () => {
+      if (!document.hidden) apply();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [themeMode]);
+
+  const changeThemeMode = (mode: ThemeMode) => {
+    setThemeMode(mode);
+    setThemeModeState(mode);
+    setDarkMode(resolveDark(mode));
+  };
+
+  // زر الشمس/القمر في الصفحات: اختيار يدوي صريح يثبّت الوضع المقابل.
+  const toggleDarkMode = () => changeThemeMode(darkMode ? "light" : "dark");
+
+  // فحص التحديثات (1.0.131): عند الفتح، صامت ومقيّد بمرة كل ٦ ساعات؛
+  // إن وُجد أحدث ظهر في شريط الإعلانات أعلى الرئيسية.
+  useEffect(() => {
+    const idle = (window as any).requestIdleCallback as
+      | ((cb: () => void, opts?: { timeout: number }) => number)
+      | undefined;
+    const run = () => { void checkForUpdate(); };
+    if (idle) idle(run, { timeout: 5000 });
+    else window.setTimeout(run, 3000);
+  }, []);
 
   // On every route change, return to the top of the page — the app is a
   // SPA and the scroll position otherwise carries over (opening a surah
@@ -196,6 +226,8 @@ useEffect(() => {
       if (isActive) {
         refreshLocationIfStale().catch(() => {});
         ensurePrayerRemindersScheduled().catch(() => {});
+        setDarkMode(resolveDark(getThemeMode()));
+        void checkForUpdate();
       }
     }).then((h) => {
       resumeHandle = h;
@@ -211,7 +243,11 @@ useEffect(() => {
       <div className={location === "/" ? "pb-2" : "pb-28"}>
         <Suspense fallback={<PageFallback />}>
         <Switch>
-          <Route path="/" component={() => <Home darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
+          {/* أطفال لا component: تغيير المظهر يعيد رسم App، وبـ component
+              تُركَّب الرئيسية من جديد فتُغلق قائمة الثلاث شرطات (1.0.131). */}
+          <Route path="/">
+            {() => <Home darkMode={darkMode} toggleDarkMode={toggleDarkMode} themeMode={themeMode} onThemeModeChange={changeThemeMode} />}
+          </Route>
           <Route path="/surahs" component={() => <SurahListPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
           <Route path="/surah/:number">
             {(params) => {

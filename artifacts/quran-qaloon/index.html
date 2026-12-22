@@ -11,9 +11,7 @@
          البدء داخل #root يستبدله React عند أول رسم. -->
     <style>
       html, body { margin: 0; padding: 0; background: #FCFAF3; }
-      @media (prefers-color-scheme: dark) {
-        html, body { background: #0D1714; }
-      }
+      html.dark, html.dark body { background: #0D1714; }
       #boot-splash {
         min-height: 100dvh;
         display: flex;
@@ -24,16 +22,32 @@
         font-family: system-ui, sans-serif;
       }
       #boot-splash .name { font-size: 26px; font-weight: 800; color: #01493E; }
-      @media (prefers-color-scheme: dark) {
-        #boot-splash .name { color: #F2CE6B; }
-      }
+      html.dark #boot-splash .name { color: #F2CE6B; }
       #boot-splash .sub { font-size: 13px; color: #6B7A72; }
     </style>
     <script>
-      // الوضع الليلي قبل أول رسم حتى لا يومض الفاتح (1.0.127).
-      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        document.documentElement.classList.add("dark");
-      }
+      // المظهر قبل أول رسم حتى لا يومض عكسه (1.0.131): الإعداد
+      // المحفوظ (تلقائي/نهاري/ليلي)، وفي التلقائي حدود شروق/مغرب
+      // اليوم المحفوظة من آخر تشغيل، وإلا تقدير بالساعة.
+      (function () {
+        try {
+          var mode = localStorage.getItem("tarteel_theme_mode");
+          var dark;
+          if (mode === "dark") dark = true;
+          else if (mode === "light") dark = false;
+          else {
+            var sun = JSON.parse(localStorage.getItem("tarteel_theme_sun") || "null");
+            var now = new Date();
+            if (sun && sun.d === now.toDateString()) {
+              dark = now.getTime() < sun.sunrise || now.getTime() >= sun.maghrib;
+            } else {
+              var h = now.getHours();
+              dark = h < 6 || h >= 19;
+            }
+          }
+          if (dark) document.documentElement.classList.add("dark");
+        } catch (e) { /* الافتراضي نهاري */ }
+      })();
     </script>
   </head>
   <body>
