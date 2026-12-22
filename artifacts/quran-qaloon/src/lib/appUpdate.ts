@@ -16,8 +16,8 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor
  * المؤقت في كل طلب)، وصامت عند انقطاع الإنترنت. هذا الاستثناء الوحيد للإنترنت
  * بجانب تحميل الصوت، وبأمر صريح من المستخدم.
  */
-export const CURRENT_VERSION_CODE = 134;
-export const CURRENT_VERSION_NAME = "1.0.134";
+export const CURRENT_VERSION_CODE = 135;
+export const CURRENT_VERSION_NAME = "1.0.135";
 
 const VERSION_JSON_URL =
   "https://raw.githubusercontent.com/abdo15542/quran-qaloon/main/version.json";
@@ -77,6 +77,19 @@ function setCurrentUpdate(u: UpdateInfo | null) {
 
 export function getCurrentUpdate(): UpdateInfo | null {
   return currentUpdate;
+}
+
+/**
+ * (1.0.135) إعادة تحقق محلية فورية: إن صارت النسخة المثبّتة مساوية
+ * لإشعار التحديث أو أحدث منه، يُمحى الإشعار فورًا — دون انتظار
+ * الشبكة ودون إعادة تشغيل. شكوى المستخدم: حدّث التطبيق وبقيت
+ * كلمة «تحديث جديد» ظاهرة. يُستدعى عند كل فحص وعودة للتطبيق،
+ * وحتى عند فشل جلب الشبكة.
+ */
+export async function revalidateUpdateNotice(): Promise<void> {
+  if (!currentUpdate) return;
+  const installed = Math.max(CURRENT_VERSION_CODE, await installedVersionCode());
+  if (currentUpdate.versionCode <= installed) setCurrentUpdate(null);
 }
 
 export function subscribeUpdate(fn: () => void): () => void {
@@ -157,6 +170,9 @@ let checkInFlight: Promise<UpdateCheckResult> | null = null;
 export function checkForUpdateDetailed(force = false): Promise<UpdateCheckResult> {
   if (checkInFlight) return checkInFlight;
   checkInFlight = (async (): Promise<UpdateCheckResult> => {
+    // (1.0.135) أولًا: إن كنّا قد حدّثنا فعلًا، امحُ الإشعار فورًا
+    // محليًا قبل أي حدّ تكرار أو شبكة.
+    await revalidateUpdateNotice();
     try {
       if (!force) {
         const last = Number(localStorage.getItem(LAST_CHECK_KEY) ?? 0);
@@ -172,14 +188,19 @@ export function checkForUpdateDetailed(force = false): Promise<UpdateCheckResult
     }
     try {
       const [latest, installed] = await Promise.all([fetchLatest(), installedVersionCode()]);
-      if (!latest) return { status: "error" };
+      if (!latest) {
+        await revalidateUpdateNotice();
+        return { status: "error" };
+      }
       if (latest.versionCode > installed) {
         setCurrentUpdate(latest);
         return { status: "update", update: latest };
       }
-      if (currentUpdate && currentUpdate.versionCode <= installed) setCurrentUpdate(null);
+      // وصلنا لأحدث نسخة: الإشعار يختفي فورًا (1.0.135).
+      setCurrentUpdate(null);
       return { status: "latest" };
     } catch {
+      await revalidateUpdateNotice();
       return { status: "error" };
     }
   })().finally(() => {
@@ -201,6 +222,7 @@ export type DownloadState =
   | { phase: "downloading"; percent: number }
   | { phase: "installing" }
   | { phase: "needs-permission" }
+  | { phase: "not-ready" }
   | { phase: "error"; message: string };
 
 /** تحميل التحديث وتثبيته فوق الحالي، مع تقدم التحميل. */
@@ -220,6 +242,7 @@ export async function downloadAndInstallUpdate(
     );
     const res = await AppUpdate.downloadAndInstall({ url: update.url });
     if (res.state === "needs-permission") onState({ phase: "needs-permission" });
+    else if (res.state === "not-ready") onState({ phase: "not-ready" });
     else onState({ phase: "installing" });
   } catch (e) {
     onState({
@@ -238,6 +261,7 @@ export async function installDownloadedUpdate(
   try {
     const res = await AppUpdate.installDownloaded();
     if (res.state === "needs-permission") onState({ phase: "needs-permission" });
+    else if (res.state === "not-ready") onState({ phase: "not-ready" });
     else onState({ phase: "installing" });
   } catch {
     onState({ phase: "error", message: "لم نجد ملف التحديث المحمَّل — أعد التحميل." });

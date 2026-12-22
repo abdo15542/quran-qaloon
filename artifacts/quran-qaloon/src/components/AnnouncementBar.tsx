@@ -93,6 +93,12 @@ export function UpdateSheet({ update, onClose }: { update: UpdateInfo; onClose: 
             بدأ التثبيت — أكمل من شاشة أندرويد التي ظهرت لك.
           </div>
         )}
+        {state?.phase === "not-ready" && (
+          <div className="mt-4 rounded-2xl border border-amber-500/50 bg-amber-400/15 px-4 py-3 text-[13px] leading-relaxed text-foreground">
+            التحديث الجديد يُجهَّز الآن على الخادم ولم يكتمل ملفه بعد —
+            انتظر بضع دقائق ثم اضغط «حمّل وثبّت الآن» مجددًا.
+          </div>
+        )}
         {state?.phase === "error" && (
           <div className="mt-4 rounded-2xl border border-destructive/50 bg-destructive/10 px-4 py-3 text-[13px] leading-relaxed text-foreground">
             {state.message}
@@ -118,7 +124,7 @@ export function UpdateSheet({ update, onClose }: { update: UpdateInfo; onClose: 
               onClick={() => void downloadAndInstallUpdate(update, setState)}
               className="flex-1 py-3 rounded-2xl font-extrabold text-white text-[15px] active:scale-[0.98] transition-transform disabled:opacity-60 flex items-center justify-center gap-2"
               style={{ background: "linear-gradient(135deg,#0A7D5C,#01493E)" }}>
-              {state?.phase === "error" ? <><RefreshCw className="w-4 h-4" /> إعادة المحاولة</>
+              {state?.phase === "error" || state?.phase === "not-ready" ? <><RefreshCw className="w-4 h-4" /> إعادة المحاولة</>
                 : busy ? "جارٍ التحميل…"
                 : <><Download className="w-4 h-4" /> حمّل وثبّت الآن</>}
             </button>

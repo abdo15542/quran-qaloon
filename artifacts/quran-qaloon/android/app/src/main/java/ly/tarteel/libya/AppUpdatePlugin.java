@@ -117,6 +117,17 @@ public class AppUpdatePlugin extends Plugin {
 
     private void finishInstall(PluginCall call) {
         JSObject ret = new JSObject();
+        // (1.0.135) The update notice appears as soon as version.json is
+        // pushed, but the CI artifact needs a few minutes — tapping early
+        // used to download and reinstall the SAME version, so the notice
+        // correctly stayed and the user thought updating did nothing.
+        // Refuse to install an APK that is not newer than the installed
+        // app; JS tells the user it is still being prepared.
+        if (!downloadedIsNewer()) {
+            ret.put("state", "not-ready");
+            call.resolve(ret);
+            return;
+        }
         if (!canRequestInstalls()) {
             openPermissionScreen();
             ret.put("state", "needs-permission");
@@ -126,6 +137,24 @@ public class AppUpdatePlugin extends Plugin {
         launchInstaller(updateFile());
         ret.put("state", "installing");
         call.resolve(ret);
+    }
+
+    /** True only if the downloaded APK is strictly newer than the installed app. */
+    private boolean downloadedIsNewer() {
+        try {
+            PackageInfo archive = getContext().getPackageManager()
+                .getPackageArchiveInfo(updateFile().getAbsolutePath(), 0);
+            if (archive == null) return false;
+            PackageInfo installed = getContext().getPackageManager()
+                .getPackageInfo(getContext().getPackageName(), 0);
+            long archiveCode = Build.VERSION.SDK_INT >= 28
+                ? archive.getLongVersionCode() : archive.versionCode;
+            long installedCode = Build.VERSION.SDK_INT >= 28
+                ? installed.getLongVersionCode() : installed.versionCode;
+            return archiveCode > installedCode;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private void launchInstaller(File apk) {

@@ -240,7 +240,9 @@ useEffect(() => {
         refreshLocationIfStale().catch(() => {});
         ensurePrayerRemindersScheduled().catch(() => {});
         setDarkMode(resolveDark(getThemeMode()));
-        void checkForUpdate();
+        // (1.0.135) عودة للتطبيق — خصوصًا بعد تثبيت تحديث: فحص فوري
+        // قسري حتى يختفي إشعار التحديث لحظة الوصول للنسخة الجديدة.
+        void checkForUpdate(true);
       }
     }).then((h) => {
       resumeHandle = h;
